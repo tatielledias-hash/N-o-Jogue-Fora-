@@ -79,8 +79,20 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 
 |ID    | Descrição do Requisito  | Prioridade |
 |------|-----------------------------------------|----|
-|RF-001| Permitir que o usuário cadastre tarefas | ALTA | 
-|RF-002| Emitir um relatório de tarefas no mês   | MÉDIA |
+|RF-001| O sistema deve permitir que novos usuários realizem cadastro informando nome, e-mail, senha e tipo de perfil (doador, beneficiário ou ambos).| ALTA | 
+|RF-002| O sistema deve permitir autenticação por login e senha e a visualização do perfil do usuário.  | ALTA |
+|RF-003| O sistema deve conceder automaticamente 10 fichas (créditos) para a conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
+|RF-004| O sistema deve permitir o cadastro de peças informando obrigatoriamente: categoria, estado de conservação, nível (Comum ou Premium) e fotos. | ALTA |
+|RF-005| O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais (opcional, mas recomendado para segurança). | MÉDIA |
+|RF-006| O sistema deve exibir uma vitrine/listagem pública de todos os itens disponíveis para doação, permitindo filtros por categoria, localização ou tipo. | ALTA |
+|RF-007| O usuário interessado em receber um item deve poder solicitar a troca utilizando as fichas do seu saldo. | ALTA |
+|RF-008| O sistema deve debitar a quantidade correspondente de fichas do saldo do usuário solicitante ao confirmar a aquisição de um item. | ALTA |
+|RF-009| O sistema deve exigir que o usuário informe seu endereço (ou CEP/código postal) durante o cadastro para verificar se ele pertence à área geográfica da comunidade atendida. | ALTA |
+|RF-010| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
+|RF-011| O sistema deve impedir que usuários de fora da área cadastrada realizem solicitações ou anúncios, exibindo uma mensagem informativa de que o aplicativo é exclusivo para os moradores daquela comunidade. | ALTA |
+|RF-012| O sistema pode estabelecer um teto de fichas que um usuário pode acumular por doações em um determinado período para evitar abusos ou cadastros de itens fictícios. | BAIXA |
+|RF-013| O histórico de transações do usuário deve detalhar claramente a origem das fichas ganhas, identificando qual item doado gerou aquela bonificação específica. | ALTA |
+|RF-014| O sistema deve creditar as fichas na conta do doador somente após a confirmação de que a doação foi concluída e entregue com sucesso ao destinatário (validada por ambas as partes ou por um moderador da comunidade). | ALTA |
 
 ### Requisitos não Funcionais
 
@@ -88,21 +100,18 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 |-------|-------------------------|----|
 |RNF-001| O sistema deve ser responsivo para rodar em um dispositivos móvel | MÉDIA | 
 |RNF-002| Deve processar requisições do usuário em no máximo 3s |  BAIXA | 
+|RNF-003| O sistema de banco de dados utilizado para persistência de dados deve ser o MongoDB. | ALTA |
+|RNF-004| O aplicativo mobile deve ser desenvolvido em React Native para suporte multiplataforma (iOS e Android).	| ALTA |
+|RNF-005| O backend da aplicação deve ser desenvolvido utilizando o framework NestJS. | ALTA |
+|RNF-006| A arquitetura do frontend deve utilizar uma estrutura de componentes reutilizáveis para manutenibilidade do código. | ALTA |
+|RNF-007| O gerenciamento de estado global da aplicação mobile deve ser feito utilizando a Context API. | MÉDIA |
+|RNF-008| A interface de usuário (UI) do aplicativo deve ser construída utilizando a biblioteca React Native Paper. | MÉDIA |
+|RNF-009| O sistema de navegação entre as telas do aplicativo deve ser implementado com a biblioteca React Navigation. | MÉDIA |
+|RNF-010| A comunicação entre o aplicativo e a API backend deve ser protegida por tokens de autenticação (JWT). | ALTA |
+|RNF-011| As senhas dos usuários devem ser armazenadas de forma criptografada no banco de dados utilizando algoritmos seguros (como bcrypt). | ALTA |
+|RNF-012| O aplicativo móvel deve ser compatível com as versões vigentes dos sistemas operacionais Android (a partir da versão 10) e iOS (a partir da versão 14). | ALTA |
 
-Com base nas Histórias de Usuário, enumere os requisitos da sua solução. Classifique esses requisitos em dois grupos:
 
-- [Requisitos Funcionais
- (RF)](https://pt.wikipedia.org/wiki/Requisito_funcional):
- correspondem a uma funcionalidade que deve estar presente na
-  plataforma (ex: cadastro de usuário).
-- [Requisitos Não Funcionais
-  (RNF)](https://pt.wikipedia.org/wiki/Requisito_n%C3%A3o_funcional):
-  correspondem a uma característica técnica, seja de usabilidade,
-  desempenho, confiabilidade, segurança ou outro (ex: suporte a
-  dispositivos iOS e Android).
-Lembre-se que cada requisito deve corresponder à uma e somente uma
-característica alvo da sua solução. Além disso, certifique-se de que
-todos os aspectos capturados nas Histórias de Usuário foram cobertos.
 
 ## Restrições
 
@@ -112,12 +121,12 @@ O projeto está restrito pelos itens apresentados na tabela a seguir.
 |--|-------------------------------------------------------|
 |01| O projeto deverá ser entregue até o final do semestre |
 |02| Não pode ser desenvolvido um módulo de backend        |
+|03| O sistema deve ser desenvolvido exclusivamente pelos integrantes do grupo. |
+|04| O sistema deve ser compatível com dispositivos móveis (suporte multiplataforma iOS e Android). |
+|05| O projeto deve ser desenvolvido com ferramentas e tecnologias gratuitas (como React Native, NestJS e MongoDB). |
+|06| O sistema deve possuir uma interface simples e de fácil utilização (utilizando componentes do React Native Paper). |
 
-Enumere as restrições à sua solução. Lembre-se de que as restrições geralmente limitam a solução candidata.
 
-> **Links Úteis**:
-> - [O que são Requisitos Funcionais e Requisitos Não Funcionais?](https://codificar.com.br/requisitos-funcionais-nao-funcionais/)
-> - [O que são requisitos funcionais e requisitos não funcionais?](https://analisederequisitos.com.br/requisitos-funcionais-e-requisitos-nao-funcionais-o-que-sao/)
 
 ## Diagrama de Casos de Uso
 

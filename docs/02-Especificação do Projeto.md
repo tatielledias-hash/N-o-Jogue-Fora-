@@ -8,37 +8,124 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 ## Personas
 
-Pedro Paulo tem 26 anos, é arquiteto recém-formado e autônomo. Pensa em se desenvolver profissionalmente através de um mestrado fora do país, pois adora viajar, é solteiro e sempre quis fazer um intercâmbio. Está buscando uma agência que o ajude a encontrar universidades na Europa que aceitem alunos estrangeiros.
+<details>
+<summary><b>Persona 1:</b> clique para ver detalhes
 
-Enumere e detalhe as personas da sua solução. Para tanto, baseie-se tanto nos documentos disponibilizados na disciplina e/ou nos seguintes links:
+| | Perfil | Objetivo |
+| :---: | :--- | :--- |
+| <img src="img/Personas/persona-1.jfif" width="65" height="65" style="border-radius: 50%;" alt="Marina Silva"> | **Marina Silva** (24 anos)<br>*Estudante de Pós-Graduação* | **Evitar o desperdício de alimentos**<br>Economizar com itens do dia a dia antes de viagens de campo. |
 
-> **Links Úteis**:
-> - [Rock Content](https://rockcontent.com/blog/personas/)
-> - [Hotmart](https://blog.hotmart.com/pt-br/como-criar-persona-negocio/)
-> - [O que é persona?](https://resultadosdigitais.com.br/blog/persona-o-que-e/)
-> - [Persona x Público-alvo](https://flammo.com.br/blog/persona-e-publico-alvo-qual-a-diferenca/)
-> - [Mapa de Empatia](https://resultadosdigitais.com.br/blog/mapa-da-empatia/)
-> - [Mapa de Stalkeholders](https://www.racecomunicacao.com.br/blog/como-fazer-o-mapeamento-de-stakeholders/)
->
-Lembre-se que você deve ser enumerar e descrever precisamente e personalizada todos os clientes ideais que sua solução almeja.
+</summary>
+
+<br>
+
+| &nbsp; | &nbsp; |
+| :--- | :--- |
+| **Localização / Formação** | Belo Horizonte, MG • Graduação em Biologia (Cursando Pós-Graduação) |
+| **Descrição** | Marina mora sozinha em um apartamento alugado perto do campus. Por conta da rotina acadêmica, viaja com frequência para trabalhos de campo aos finais de semana. Muitas vezes percebe que comprou comida em excesso ou que alguns alimentos na geladeira vão estragar antes que possa retornar. É habituada a utilizar aplicativos de delivery, mapas e serviços digitais pelo celular. |
+| **Dores** | Sente culpa ao ter que jogar alimentos em bom estado no lixo. Acha burocrático e constrangedor tentar oferecer pequenas quantidades de comida (como frutas ou leite lacrado) em grupos genéricos de redes sociais, além de se preocupar com a segurança ao marcar encontros com desconhecidos. |
+| **Expectativas** | Encontrar uma forma rápida e prática de repassar alimentos em excesso para vizinhos próximos antes de viajar. Espera uma plataforma com confirmação segura de retirada para não perder tempo. |
+
+</details>
+
+<details>
+<summary><b>Persona 2:</b> clique para ver detalhes
+
+| | Perfil | Objetivo |
+| :---: | :--- | :--- |
+| <img src="img/Personas/persona-2.jfif" width="65" height="65" style="border-radius: 50%;" alt="Carlos Eduardo"> | **Carlos Eduardo** (30 anos)<br>*Analista de Suporte em TI* | **Equipar o novo apartamento gastando pouco**<br>Doar itens e móveis que não utiliza mais no bairro. |
+
+</summary>
+
+<br>
+
+| &nbsp; | &nbsp; |
+| :--- | :--- |
+| **Localização / Formação** | Belo Horizonte, MG • Tecnólogo em Redes de Computadores |
+| **Descrição** | Carlos acabou de se mudar para o seu primeiro apartamento alugado. Com o orçamento apertado por conta dos custos de mudança, precisa de alguns móveis e itens básicos para casa (como uma escrivaninha e utensílios). Ao mesmo tempo, acumulou caixas de roupas e eletrônicos antigos que deseja desapegar. |
+| **Dores** | Dificuldade de encontrar móveis usados em bom estado a custo zero no próprio bairro. Medo de cair em golpes em sites de venda tradicionais e falta de um espaço direto onde possa manifestar o que precisa sem julgamentos. |
+| **Expectativas** | Usar a aba de demandas para pedir itens específicos para a comunidade do bairro. Deseja acumular fichas doando seus artigos parados para resgatar o que necessita para sua casa. |
+
+</details>
+
+<details>
+<summary><b>Persona 3:</b> clique para ver detalhes
+
+| | Perfil | Objetivo |
+| :---: | :--- | :--- |
+| <img src="img/Personas/persona-3.jfif" width="65" height="65" style="border-radius: 50%;" alt="Helena Santos"> | **Helena Santos** (58 anos)<br>*Professora Aposentada* | **Desapegar de objetos acumulados com segurança**<br>Ajudar vizinhos repassando itens em ótimo estado. |
+
+</summary>
+
+<br>
+
+| &nbsp; | &nbsp; |
+| :--- | :--- |
+| **Localização / Formação** | Belo Horizonte, MG • Licenciatura em Pedagogia |
+| **Descrição** | Helena mora há mais de 20 anos no mesmo bairro. Com os filhos adultos morando fora, acumula objetos em ótimo estado (livros, roupas e artigos de decoração) que não têm mais utilidade em sua rotina, mas dos quais possui apego e gostaria que fossem bem aproveitados por vizinhos. |
+| **Dores** | Acha aplicativos tradicionais muito poluídos, difíceis de navegar e cheios de propagandas. Sente receio de divulgar seu endereço completo para estranhos ou marcar entregas sem nenhum tipo de controle de segurança. |
+| **Expectativas** | Uma interface simples, com letras legíveis e navegação direta. Quer a praticidade de combinar a entrega em locais seguros (como a portaria do seu prédio) e validação via QR Code para se sentir protegida. |
+
+</details>
+
+<details>
+<summary><b>Persona 4:</b> clique para ver detalhes
+
+| | Perfil | Objetivo |
+| :---: | :--- | :--- |
+| <img src="img/Personas/persona-4.jfif" width="65" height="65" style="border-radius: 50%;" alt="Juliana Rocha"> | **Juliana Rocha** (42 anos)<br>*Enfermeira* | **Praticar o consumo consciente e repassar itens infantis**<br>Resgatar artigos para pets acumulando fichas. |
+
+</summary>
+
+<br>
+
+| &nbsp; | &nbsp; |
+| :--- | :--- |
+| **Localização / Formação** | Belo Horizonte, MG • Pós-Graduação em Enfermagem |
+| **Descrição** | Mãe de duas crianças em fase de crescimento rápido, Juliana vê roupas, brinquedos e materiais escolares deixarem de ser utilizados mesmo estando em bom estado. Engajada com causas ambientais, busca dar um destino sustentável a esses itens dentro da própria comunidade em vez de simplesmente descartá-los. |
+| **Dores** | Frustração com o acúmulo constante de sacolas de itens infantis seminovos em casa. Falta de tempo na rotina (corrida de plantões no hospital) para ficar negociando doações de forma demorada ou burocrática. |
+| **Expectativas** | Conseguir cadastrar doações de forma rápida pelo celular e receber fichas em troca para resgatar artigos para o cachorro da família no próprio bairro. |
+
+</details>
+
+<details>
+<summary><b>Persona 5:</b> clique para ver detalhes
+
+| | Perfil | Objetivo |
+| :---: | :--- | :--- |
+| <img src="img/Personas/persona-5.jfif" width="65" height="65" style="border-radius: 50%;" alt="Marcelo Mendes"> | **Marcelo Mendes** (21 anos)<br>*Estagiário de Marketing* | **Encontrar e repassar itens do dia a dia**<br>Praticar a troca colaborativa no ambiente universitário. |
+
+</summary>
+
+<br>
+
+| &nbsp; | &nbsp; |
+| :--- | :--- |
+| **Localização / Formação** | Belo Horizonte, MG • Ensino Superior Cursando |
+| **Descrição** | Marcelo divide um apartamento com outros dois estudantes. Por ter uma rotina dinâmica de estudos e estágio, costuma ter objetos de uso temporário parados no quarto (como livros didáticos do semestre passado ou utensílios) e busca uma forma prática de trocá-los por coisas úteis para a república. |
+| **Dores** | Achar burocrático negociar vendas de itens de pequeno valor em marketplaces tradicionais. Receio de acumular objetos sem uso na república ou de resgatar itens que não correspondam às fotos do anúncio. |
+| **Expectativas** | Anunciar rapidamente objetos parados para acumular fichas e resgatar itens de interesse para a sua rotina acadêmica e doméstica, contando com avaliações transparentes da comunidade. |
+
+</details>
+
 
 ## Histórias de Usuários
 
 Com base na análise das personas forma identificadas as seguintes histórias de usuários:
 
-|EU COMO... `PERSONA`| QUERO/PRECISO ... `FUNCIONALIDADE` |PARA ... `MOTIVO/VALOR`                 |
-|--------------------|------------------------------------|----------------------------------------|
-|Usuário do sistema  | Registrar minhas tarefas           | Não esquecer de fazê-las               |
-|Administrador       | Alterar permissões                 | Permitir que possam administrar contas |
+|EU COMO... `PERSONA`| QUERO/PRECISO ... `FUNCIONALIDADE` |PARA ... `MOTIVO/VALOR`                               |
+|--------------------|------------------------------------|------------------------------------------------------|
+|Marina Silva        | Publicar anúncios de alimentos perto do vencimento marcando como "Resgate Urgente" e definindo prazo limite de retirada | Evitar o desperdício de comida antes das minhas viagens de campo e repassar os itens rapidamente. |
+|Marina Silva        | Explorar e reservar alimentos disponíveis perto de mim (como frutas, vegetais ou itens de mercearia) | Economizar com itens do dia a dia e aproveitar doações da vizinhança na minha rotina acadêmica. |
+|Carlos Eduardo      | Publicar um pedido específico de móvel/objeto no mural de demandas com raio de alcance local | Encontrar itens que preciso para meu novo apartamento sem custo financeiro. |
+|Carlos Eduardo      | Visualizar meu saldo de créditos e o histórico de ganhos por doações feitas | Entender quantas retiradas posso realizar e ser incentivado a desapegar de artigos parados. |
+|Helena Santos       | Cadastrar a doação de um objeto (foto, categoria, descrição e estado) usando uma interface simples e com boa legibilidade | Desapegar de itens acumulados de forma segura, sem depender de familiares para me ajudar a usar o app. |
+|Helena Santos       | Combinar um ponto de entrega seguro e validar a retirada por leitura de QR Code | Ter certeza de que o item foi entregue à pessoa certa sem expor meus dados ou endereço. |
+|Juliana Rocha       | Cadastrar doações de objetos e roupas em poucos passos selecionando a categoria apropriada | Liberar espaço em casa sem perder tempo negociando em processos burocráticos. |
+|Juliana Rocha       | Resgatar itens para pets e utilidades domésticas utilizando os créditos acumulados com minhas doações | Suprir necessidades da família de forma sustentável e colaborativa. |
+|Marcelo Mendes      | Publicar doações de itens parados na república para acumular créditos de colaboração | Poder resgatar novos objetos e utilidades de meu interesse sem precisar comprar. |
+|Marcelo Mendes      | Consultar as avaliações do doador e o estado de conservação no anúncio antes de reservar | Garantir a procedência e a qualidade do item que pretendo retirar. |
 
-Apresente aqui as histórias de usuário que são relevantes para o projeto de sua solução. As Histórias de Usuário consistem em uma ferramenta poderosa para a compreensão e elicitação dos requisitos funcionais e não funcionais da sua aplicação. Se possível, agrupe as histórias de usuário por contexto, para facilitar consultas recorrentes à essa parte do documento.
-
-> **Links Úteis**:
-> - [Histórias de usuários com exemplos e template](https://www.atlassian.com/br/agile/project-management/user-stories)
-> - [Como escrever boas histórias de usuário (User Stories)](https://medium.com/vertice/como-escrever-boas-users-stories-hist%C3%B3rias-de-usu%C3%A1rios-b29c75043fac)
-> - [User Stories: requisitos que humanos entendem](https://www.luiztools.com.br/post/user-stories-descricao-de-requisitos-que-humanos-entendem/)
-> - [Histórias de Usuários: mais exemplos](https://www.reqview.com/doc/user-stories-example.html)
-> - [9 Common User Story Mistakes](https://airfocus.com/blog/user-story-mistakes/)
 
 ## Modelagem do Processo de Negócio 
 

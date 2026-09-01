@@ -34,13 +34,24 @@ O grupo de trabalho pode fazer uso de questionários, entrevistas e dados estat�
 
 ## Público-Alvo
 
-Descreva quem serão as pessoas que usarão a sua aplicação indicando os diferentes perfis. O objetivo aqui não é definir quem serão os clientes ou quais serão os papéis dos usuários na aplicação. A ideia é, dentro do possível, conhecer um pouco mais sobre o perfil dos usuários: conhecimentos prévios, relação com a tecnologia, relações
-hierárquicas, etc.
+O público-alvo da aplicação é composto por moradores de comunidades locais e bairros urbanos, englobando perfis de diferentes faixas etárias, níveis de familiaridade com a tecnologia e dinâmicas de vida, unificados pelo interesse em praticidade, economia local ou sustentabilidade:
 
-Adicione informações sobre o público-alvo por meio de uma descrição textual, diagramas de personas e mapa de stakeholders.
+* **Usuários Jovens e Adultos (18 a 40 anos):** Possuem, em geral, alta familiaridade com smartphones e aplicativos de mobilidade, delivery e redes sociais. Estão habituados à economia compartilhada e buscam praticidade no dia a dia, seja para se desfazer rapidamente de itens antes de viagens/mudanças ou para encontrar objetos e economizar em novas fases da vida (estudantes, jovens morando sozinhos).
+* **Usuários Adultos e Idosos (40 anos ou mais):** Apresentam diferentes níveis de familiaridade com smartphones e aplicativos, podendo necessitar de uma interface mais simples, intuitiva e com boa legibilidade. Costumam ter rotinas mais estáveis no bairro e acumular objetos de valor utilitário ou sentimental ao longo do tempo, buscando uma forma segura e prática de doar esses itens para vizinhos sem complicações operacionais.
+* **Usuários com Foco em Sustentabilidade e Consumo Consciente:** Perfis de diversas faixas etárias ativamente engajados na redução do desperdício doméstico. São pessoas preocupadas com o descarte correto de alimentos excedentes e a reciclagem de objetos, valorizando o sentimento de pertencimento, a ajuda mútua e a economia circular na própria comunidade.
 
-> **Links Úteis**:
-> - [Público-alvo](https://blog.hotmart.com/pt-br/publico-alvo/)
-> - [Como definir o público alvo](https://exame.com/pme/5-dicas-essenciais-para-definir-o-publico-alvo-do-seu-negocio/)
-> - [Público-alvo: o que é, tipos, como definir seu público e exemplos](https://klickpages.com.br/blog/publico-alvo-o-que-e/)
-> - [Qual a diferença entre público-alvo e persona?](https://rockcontent.com/blog/diferenca-publico-alvo-e-persona/)
+---
+
+### Mapa de Stakeholders
+
+**1. Externos à Organização de Desenvolvimento**
+* **Clientes / Patrocinadores:** Comunidade local e Associações de Moradores (que aprovam o impacto social da solução).
+* **Usuários Diretos:** Moradores do bairro (doadores e receptores de itens/alimentos).
+* **Usuários Indiretos:** Familiares dos moradores que se beneficiam dos itens resgatados.
+* **Público Geral e Reguladores:** Órgãos de Vigilância Sanitária e a Legislação Vigente (Lei nº 14.016/2020 sobre doação de alimentos).
+
+**2. Internos à Organização (Fora do Projeto Direto)**
+* **Professores e Avaliadores Acadêmicos:** Garantem o alinhamento metodológico e a qualidade do projeto de software.
+
+**3. Internos ao Projeto**
+* **Equipe de Desenvolvimento:** Alunos responsáveis pela Engenharia de Requisitos, UI/UX Design, Front-end, Back-end e Banco de Dados.

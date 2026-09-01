@@ -1,29 +1,27 @@
 message: Please cite this software using these metadata.
-title:
+title: Não Joga Fora - Plataforma Colaborativa de Economia Circular
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
+  - family-names: Gonçalves Campos
+    given-names: Ana Clara
+  - family-names: Gambaroto
+    given-names: Igor
+  - family-names: Blausius da Cruz
+    given-names: Jessica Mayara
+  - family-names: Faria Vieira
+    given-names: Maíra 
+  - family-names: Rocha Valente
+    given-names: Mona 
+  - family-names: Fernandes Dias
+    given-names: Tatielle 
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
-  - name-suffix: Professor
-    affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Fritzke Junior
+    given-names: Udo
 keywords:
-  - 
-  - 
-repository-code: 
+  - Resgate de Alimentos
+  - Economia Circular
+  - Consumo Consciente
+  - Geolocalização Comunitaria
+repository-code: https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t2-pmv-ads-2026-2-e3-proj-mov-t2-mfariav
 version: 1.0.0
-date-released: 2023-10-31
+date-released: 2026-12-06

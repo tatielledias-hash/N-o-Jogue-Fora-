@@ -1,23 +1,28 @@
-# TÍTULO DO PROJETO
+# NÃO JOGA FORA
 
-`CURSO`
+`Análise e Desenvolvimento de Sistemas - PUC Minas`
 
-`DISCIPLINA`
+`DESENVOLVIMENTO DE UMA APLICAÇÃO MÓVEL EM UM AMBIENTE DE NEGÓCIO`
 
-`SEMESTRE`
+`2º semestre/2026`
 
-Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo desenvolvido.
+O projeto “Não Joga Fora” consiste no desenvolvimento de uma aplicação móvel colaborativa baseada em geolocalização, destinada a facilitar a doação e o reaproveitamento de alimentos e objetos entre usuários. A plataforma permitirá que os usuários publiquem itens que não utilizam mais, encontrem doações disponíveis em sua região e manifestem interesse em realizar o resgate, sem envolver transações financeiras.
+
+A aplicação também contará com um Mural de Demandas, no qual os usuários poderão publicar pedidos de itens que procuram, além de recursos de geolocalização, definição de raio de interesse, sistema de fichas, confirmação da retirada por QR Code e avaliação entre usuários. O projeto busca incentivar práticas sustentáveis, reduzir o desperdício e o descarte desnecessário e contribuir para a economia circular local.
+
 
 ## Integrantes
 
-* Nome completo do aluno 1
-* Nome completo do aluno 2
-* Nome completo do aluno 3
-* Nome completo do aluno 4
+* Ana Clara Gonçalves Campos
+* Igor Gambaroto
+* Jessica Blausius da Cruz
+* Tatielle Fernandes Dias
+* Maíra Faria Vieira
+* Mona Rocha Valente
 
 ## Orientador
 
-* Nome completo do professor 1
+* Udo Fritzke Junior
 
 ## Instruções de utilização
 

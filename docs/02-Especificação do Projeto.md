@@ -33,7 +33,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 | | Perfil | Objetivo |
 | :---: | :--- | :--- |
-| <img src="img/Personas/persona-2.jfif" width="65" height="65" style="border-radius: 50%;" alt="Carlos Eduardo"> | **Carlos Eduardo** (30 anos)<br>*Analista de Suporte em TI* | **Equipar o novo apartamento gastando pouco**<br>Doar itens e móveis que não utiliza mais no bairro. |
+| <img src="img/Personas/persona-2.jfif" width="65" height="65" style="border-radius: 50%;" alt="Carlos Eduardo"> | **Carlos Eduardo** (30 anos)<br>*Analista de Suporte em TI* | **Equipar o novo apartamento gastando pouco**<br>Doar itens e móveis que não utiliza mais. |
 
 </summary>
 
@@ -44,7 +44,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 | **Localização / Formação** | Belo Horizonte, MG • Tecnólogo em Redes de Computadores |
 | **Descrição** | Carlos acabou de se mudar para o seu primeiro apartamento alugado. Com o orçamento apertado por conta dos custos de mudança, precisa de alguns móveis e itens básicos para casa (como uma escrivaninha e utensílios). Ao mesmo tempo, acumulou caixas de roupas e eletrônicos antigos que deseja desapegar. |
 | **Dores** | Dificuldade de encontrar móveis usados em bom estado a custo zero no próprio bairro. Medo de cair em golpes em sites de venda tradicionais e falta de um espaço direto onde possa manifestar o que precisa sem julgamentos. |
-| **Expectativas** | Usar a aba de demandas para pedir itens específicos para a comunidade do bairro. Deseja acumular fichas doando seus artigos parados para resgatar o que necessita para sua casa. |
+| **Expectativas** | Usar o mural de demandas para pedir itens específicos de que precisa para seu novo apartamento e doar os artigos parados que acumulou na mudança, ajudando a movimentar recursos úteis dentro do próprio bairro. |
 
 </details>
 
@@ -53,7 +53,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 | | Perfil | Objetivo |
 | :---: | :--- | :--- |
-| <img src="img/Personas/persona-3.jfif" width="65" height="65" style="border-radius: 50%;" alt="Helena Santos"> | **Helena Santos** (58 anos)<br>*Professora Aposentada* | **Desapegar de objetos acumulados com segurança**<br>Ajudar vizinhos repassando itens em ótimo estado. |
+| <img src="img/Personas/persona-3.jfif" width="65" height="65" style="border-radius: 50%;" alt="Helena Santos"> | **Helena Santos** (58 anos)<br>*Professora Aposentada* | **Desapegar de objetos acumulados ao longo dos anos**<br>Garantir que os itens sejam bem aproveitados. |
 
 </summary>
 
@@ -73,7 +73,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 | | Perfil | Objetivo |
 | :---: | :--- | :--- |
-| <img src="img/Personas/persona-4.jfif" width="65" height="65" style="border-radius: 50%;" alt="Juliana Rocha"> | **Juliana Rocha** (42 anos)<br>*Enfermeira* | **Praticar o consumo consciente e repassar itens infantis**<br>Resgatar artigos para pets acumulando fichas. |
+| <img src="img/Personas/persona-4.jfif" width="65" height="65" style="border-radius: 50%;" alt="Juliana Rocha"> | **Juliana Rocha** (42 anos)<br>*Enfermeira* | **Praticar o consumo consciente e repassar itens infantis**<br>Resgatar artigos para pets. |
 
 </summary>
 
@@ -118,7 +118,7 @@ Com base na análise das personas forma identificadas as seguintes histórias de
 |Marina Silva        | Publicar anúncios de alimentos perto do vencimento marcando como "Resgate Urgente" e definindo prazo limite de retirada | Evitar o desperdício de comida antes das minhas viagens de campo e repassar os itens rapidamente. |
 |Marina Silva        | Explorar e reservar alimentos disponíveis perto de mim (como frutas, vegetais ou itens de mercearia) | Economizar com itens do dia a dia e aproveitar doações da vizinhança na minha rotina acadêmica. |
 |Carlos Eduardo      | Publicar um pedido específico de móvel/objeto no mural de demandas com raio de alcance local | Encontrar itens que preciso para meu novo apartamento sem custo financeiro. |
-|Carlos Eduardo      | Visualizar meu saldo de créditos e o histórico de ganhos por doações feitas | Entender quantas retiradas posso realizar e ser incentivado a desapegar de artigos parados. |
+|Carlos Eduardo      | Acompanhar o status das minhas doações realizadas e das minhas solicitações no mural | Saber se meus itens parados já ajudaram alguém e monitorar o andamento das minhas demandas no bairro. |
 |Helena Santos       | Cadastrar a doação de um objeto (foto, categoria, descrição e estado) usando uma interface simples e com boa legibilidade | Desapegar de itens acumulados de forma segura, sem depender de familiares para me ajudar a usar o app. |
 |Helena Santos       | Combinar um ponto de entrega seguro e validar a retirada por leitura de QR Code | Ter certeza de que o item foi entregue à pessoa certa sem expor meus dados ou endereço. |
 |Juliana Rocha       | Cadastrar doações de objetos e roupas em poucos passos selecionando a categoria apropriada | Liberar espaço em casa sem perder tempo negociando em processos burocráticos. |

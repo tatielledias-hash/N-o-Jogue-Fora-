@@ -166,20 +166,19 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 
 |ID    | Descrição do Requisito  | Prioridade |
 |------|-----------------------------------------|----|
-|RF-001| O sistema deve permitir que novos usuários realizem cadastro informando nome, e-mail, senha e tipo de perfil (doador, beneficiário ou ambos).| ALTA | 
+|RF-001| O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail e endereço (ou CEP/código postal). | ALTA | 
 |RF-002| O sistema deve permitir autenticação por login e senha e a visualização do perfil do usuário.  | ALTA |
-|RF-003| O sistema deve conceder automaticamente 10 fichas (créditos) para a conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
-|RF-004| O sistema deve permitir o cadastro de peças informando obrigatoriamente: categoria, estado de conservação, nível (Comum ou Premium) e fotos. | ALTA |
-|RF-005| O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais (opcional, mas recomendado para segurança). | MÉDIA |
-|RF-006| O sistema deve exibir uma vitrine/listagem pública de todos os itens disponíveis para doação, permitindo filtros por categoria, localização ou tipo. | ALTA |
-|RF-007| O usuário interessado em receber um item deve poder solicitar a troca utilizando as fichas do seu saldo. | ALTA |
-|RF-008| O sistema deve debitar a quantidade correspondente de fichas do saldo do usuário solicitante ao confirmar a aquisição de um item. | ALTA |
-|RF-009| O sistema deve exigir que o usuário informe seu endereço (ou CEP/código postal) durante o cadastro para verificar se ele pertence à área geográfica da comunidade atendida. | ALTA |
-|RF-010| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
-|RF-011| O sistema deve impedir que usuários de fora da área cadastrada realizem solicitações ou anúncios, exibindo uma mensagem informativa de que o aplicativo é exclusivo para os moradores daquela comunidade. | ALTA |
-|RF-012| O sistema pode estabelecer um teto de fichas que um usuário pode acumular por doações em um determinado período para evitar abusos ou cadastros de itens fictícios. | BAIXA |
-|RF-013| O histórico de transações do usuário deve detalhar claramente a origem das fichas ganhas, identificando qual item doado gerou aquela bonificação específica. | ALTA |
-|RF-014| O sistema deve creditar as fichas na conta do doador somente após a confirmação de que a doação foi concluída e entregue com sucesso ao destinatário (validada por ambas as partes ou por um moderador da comunidade). | ALTA |
+|RF-003| O sistema deve conceder automaticamente 10 fichas  à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
+|RF-004| O sistema deve permitir o cadastro de itens para doação, exigindo obrigatoriamente: título, descrição, categoria (alimentos, casa, roupas, pet, higiene), fotos/status e data de validade obrigatória para alimentos/higiene (com sinalização visual automática de urgência para prazos curtos) e estado de conservação para os demais itens. | ALTA |
+|RF-005| O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais (opcional, mas recomendado para segurança). | BAIXA |
+|RF-006| O sistema deve exibir uma listagem das doações disponíveis, permitindo filtros por categoria, localização e status de urgência. | ALTA |
+|RF-007| O sistema deve permitir que o usuário interessado solicite o resgate de uma doação disponível, utilizando as fichas do seu saldo. | ALTA |
+| RF-008 | O sistema deve debitar o saldo de fichas do usuário solicitante apenas ao confirmar a aquisição de itens publicados há menos de 48 horas, sendo isentos de fichas os itens publicados há mais tempo e os atendimentos originados pelo Mural de Demandas. | ALTA | | ALTA |
+|RF-009| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
+|RF-010| O sistema deve manter um histórico de transações do usuário, registrando todas as operações de doação, resgate e as fichas ganhas ou debitadas.  | BAIXA |
+|RF-011| O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas definindo um raio de alcance geográfico configurável para a visibilidade do pedido. | ALTA |
+|RF-012| O sistema deve dispor um campo para feedbacks e comentários entre doador e receptor. | ALTA |
+|RF-013| O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. | ALTA |
 
 ### Requisitos não Funcionais
 
@@ -207,11 +206,10 @@ O projeto está restrito pelos itens apresentados na tabela a seguir.
 |ID| Restrição                                             |
 |--|-------------------------------------------------------|
 |01| O projeto deverá ser entregue até o final do semestre |
-|02| Não pode ser desenvolvido um módulo de backend        |
-|03| O sistema deve ser desenvolvido exclusivamente pelos integrantes do grupo. |
-|04| O sistema deve ser compatível com dispositivos móveis (suporte multiplataforma iOS e Android). |
-|05| O projeto deve ser desenvolvido com ferramentas e tecnologias gratuitas (como React Native, NestJS e MongoDB). |
-|06| O sistema deve possuir uma interface simples e de fácil utilização (utilizando componentes do React Native Paper). |
+|02| O sistema deve ser desenvolvido exclusivamente pelos integrantes do grupo. |
+|03| O sistema deve ser compatível com dispositivos móveis (suporte multiplataforma iOS e Android). |
+|04| O projeto deve ser desenvolvido com ferramentas e tecnologias gratuitas (como React Native, NestJS e MongoDB). |
+|05| O sistema deve possuir uma interface simples e de fácil utilização (utilizando componentes do React Native Paper). |
 
 
 

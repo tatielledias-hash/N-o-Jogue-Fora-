@@ -122,8 +122,8 @@ Com base na análise das personas forma identificadas as seguintes histórias de
 |Helena Santos       | Cadastrar a doação de um objeto (foto, categoria, descrição e estado) usando uma interface simples e com boa legibilidade | Desapegar de itens acumulados de forma segura, sem depender de familiares para me ajudar a usar o app. |
 |Helena Santos       | Combinar um ponto de entrega seguro e validar a retirada por leitura de QR Code | Ter certeza de que o item foi entregue à pessoa certa sem expor meus dados ou endereço. |
 |Juliana Rocha       | Cadastrar doações de objetos e roupas em poucos passos selecionando a categoria apropriada | Liberar espaço em casa sem perder tempo negociando em processos burocráticos. |
-|Juliana Rocha       | Resgatar itens para pets e utilidades domésticas utilizando os créditos acumulados com minhas doações | Suprir necessidades da família de forma sustentável e colaborativa. |
-|Marcelo Mendes      | Publicar doações de itens parados na república para acumular créditos de colaboração | Poder resgatar novos objetos e utilidades de meu interesse sem precisar comprar. |
+|Juliana Rocha       | Resgatar itens para pets e utilidades domésticas utilizando as fichas ganhas com minhas doações | Suprir necessidades da família de forma sustentável e colaborativa. |
+|Marcelo Mendes      | Publicar doações de itens parados na república para ganhar fichas de colaboração | Poder resgatar novos objetos e utilidades de meu interesse sem precisar comprar. |
 |Marcelo Mendes      | Consultar as avaliações do doador e o estado de conservação no anúncio antes de reservar | Garantir a procedência e a qualidade do item que pretendo retirar. |
 
 

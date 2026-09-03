@@ -131,11 +131,27 @@ Com base na análise das personas, foram identificadas as seguintes histórias d
 
 ### Análise da Situação Atual
 
-Apresente aqui os problemas existentes que viabilizam sua proposta. Apresente o modelo do sistema como ele funciona hoje. Caso sua proposta seja inovadora e não existam processos claramente definidos, apresente como as tarefas que o seu sistema pretende implementar são executadas atualmente, mesmo que não se utilize tecnologia computacional. 
+Atualmente, as doações de objetos, roupas, itens para o lar, produtos para pets e alimentos são realizadas de forma manual, descentralizada e fragmentada, o que dificulta a comunicação entre doadores, ONGs e abrigos,  tornando o processo de coleta, organização e distribuição desses recursos menos eficiente.
 
 ### Descrição Geral da Proposta
 
-Apresente aqui uma descrição da sua proposta abordando seus limites e suas ligações com as estratégias e objetivos do negócio. Apresente aqui as oportunidades de melhorias.
+**Falta de Centralização**: O doador não sabe exatamente quem está precisando de quê. Ele costuma recorrer a grupos de redes sociais (WhatsApp, Facebook) ou postagens isoladas, o que gera muita poluição de informação e baixo alcance.
+
+**Logística Desorganizada**: Muitas vezes, doações em grandes volumes de um mesmo tipo de doação  vão para o mesmo lugar (ex: excesso de agasalhos no inverno), enquanto itens essenciais como objetos  para pets ou alimentos não perecíveis faltam em abrigos menores.
+
+**Falta de Rastreabilidade e Validade**:  Alimentos e rações doados às vezes chegam próximos ou vencidos porque não há um controle de triagem automatizado.
+
+**Dificuldade de Transporte**: O doador tem o item (um móvel ou uma grande quantidade de roupas), mas não sabe como levá-lo até a instituição, gerando desistência da doação.
+
+### Oportunidades de Melhorias
+**ConectaDoação**, planeja-se implementar as seguintes melhorias:
+
+**Geolocalização:** Integração com mapas para otimizar a rota de entrega entre doador e receptor.
+
+**Alertas de Urgência**:Notificações em tempo real para ONGs sobre itens recém-cadastrados.
+
+**Controle Inteligente de Validade**:  Um algoritmo que avisa automaticamente o doador ou o administrador se um alimento ou ração cadastrada estiver muito próxima da data de vencimento, priorizando a entrega rápida.
+
 
 ### Processo 1 – NOME DO PROCESSO
 

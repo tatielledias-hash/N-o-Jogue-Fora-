@@ -166,25 +166,24 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 
 |ID    | Descrição do Requisito  | Prioridade |
 |------|-----------------------------------------|----|
-|RF-001| O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail e endereço (ou CEP/código postal). | ALTA | 
+|RF-001| O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail, senha e endereço (ou CEP/código postal). | ALTA | 
 |RF-002| O sistema deve permitir autenticação por login e senha e a visualização do perfil do usuário.  | ALTA |
 |RF-003| O sistema deve conceder automaticamente 10 fichas  à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
 |RF-004| O sistema deve permitir o cadastro de itens para doação, exigindo obrigatoriamente: título, descrição, categoria (alimentos, casa, roupas, pet, higiene), fotos/status e data de validade obrigatória para alimentos/higiene (com sinalização visual automática de urgência para prazos curtos) e estado de conservação para os demais itens. | ALTA |
 |RF-005| O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais (opcional, mas recomendado para segurança). | BAIXA |
-|RF-006| O sistema deve exibir uma listagem das doações disponíveis, permitindo filtros por categoria, localização e status de urgência. | ALTA |
-|RF-007| O sistema deve permitir que o usuário interessado solicite o resgate de uma doação disponível, utilizando as fichas do seu saldo. | ALTA |
-| RF-008 | O sistema deve debitar o saldo de fichas do usuário solicitante apenas ao confirmar a aquisição de itens publicados há menos de 48 horas, sendo isentos de fichas os itens publicados há mais tempo e os atendimentos originados pelo Mural de Demandas. | ALTA | | ALTA |
-|RF-009| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
-|RF-010| O sistema deve manter um histórico de transações do usuário, registrando todas as operações de doação, resgate e as fichas ganhas ou debitadas.  | BAIXA |
-|RF-011| O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas definindo um raio de alcance geográfico configurável para a visibilidade do pedido. | ALTA |
-|RF-012| O sistema deve dispor um campo para feedbacks e comentários entre doador e receptor. | ALTA |
-|RF-013| O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. | ALTA |
+|RF-006| O sistema deve exibir uma listagem de doações disponíveis e de demandas, permitindo filtros por categoria, localização e status de urgência. | ALTA |
+| RF-007 | O sistema deve debitar o saldo de fichas do usuário solicitante apenas ao confirmar a aquisição de itens publicados há menos de 48 horas, sendo isentos de fichas os itens publicados há mais tempo e os atendimentos originados pelo Mural de Demandas. | ALTA | | ALTA |
+|RF-008| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
+|RF-009| O sistema deve manter um histórico de transações do usuário, registrando todas as operações de doação, resgate e as fichas ganhas ou debitadas.  | BAIXA |
+|RF-010| O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas definindo um raio de alcance geográfico configurável para a visibilidade do pedido. | ALTA |
+|RF-011| O sistema deve dispor de um campo para feedbacks e comentários entre doador e receptor. | ALTA |
+|RF-012| O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. | ALTA |
 
 ### Requisitos não Funcionais
 
 |ID     | Descrição do Requisito  |Prioridade |
 |-------|-------------------------|----|
-|RNF-001| O sistema deve ser responsivo para rodar em um dispositivos móvel | MÉDIA | 
+|RNF-001| O sistema deve ser responsivo para rodar em um dispositivo móvel | MÉDIA | 
 |RNF-002| Deve processar requisições do usuário em no máximo 3s |  BAIXA | 
 |RNF-003| O sistema de banco de dados utilizado para persistência de dados deve ser o MongoDB. | ALTA |
 |RNF-004| O aplicativo mobile deve ser desenvolvido em React Native para suporte multiplataforma (iOS e Android).	| ALTA |

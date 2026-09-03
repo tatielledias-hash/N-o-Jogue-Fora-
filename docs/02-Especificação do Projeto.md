@@ -84,7 +84,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 | **Localização / Formação** | Belo Horizonte, MG • Pós-Graduação em Enfermagem |
 | **Descrição** | Mãe de duas crianças em fase de crescimento rápido, Juliana vê roupas, brinquedos e materiais escolares deixarem de ser utilizados mesmo estando em bom estado. Engajada com causas ambientais, busca dar um destino sustentável a esses itens dentro da própria comunidade em vez de simplesmente descartá-los. |
 | **Dores** | Frustração com o acúmulo constante de sacolas de itens infantis seminovos em casa. Falta de tempo na rotina (corrida de plantões no hospital) para ficar negociando doações de forma demorada ou burocrática. |
-| **Expectativas** | Conseguir cadastrar doações de forma rápida pelo celular e receber fichas em troca para resgatar artigos para o cachorro da família no próprio bairro. |
+| **Expectativas** | Cadastrar doações de objetos e roupas em poucos passos e utilizar as fichas disponíveis para solicitar o resgate de itens para o cachorro da família no próprio bairro. |
 
 </details>
 
@@ -93,7 +93,7 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 
 | | Perfil | Objetivo |
 | :---: | :--- | :--- |
-| <img src="img/Personas/persona-5.jfif" width="65" height="65" style="border-radius: 50%;" alt="Marcelo Mendes"> | **Marcelo Mendes** (21 anos)<br>*Estagiário de Marketing* | **Encontrar e repassar itens do dia a dia**<br>Praticar a troca colaborativa no ambiente universitário. |
+| <img src="img/Personas/persona-5.jfif" width="65" height="65" style="border-radius: 50%;" alt="Marcelo Mendes"> | **Marcelo Mendes** (21 anos)<br>*Estagiário de Marketing* | **Encontrar e repassar itens do dia a dia**<br>Praticar o reaproveitamento e a colaboração no ambiente universitário. |
 
 </summary>
 
@@ -102,16 +102,16 @@ Apresente uma visão geral do que será abordado nesta parte do documento, enume
 | &nbsp; | &nbsp; |
 | :--- | :--- |
 | **Localização / Formação** | Belo Horizonte, MG • Ensino Superior Cursando |
-| **Descrição** | Marcelo divide um apartamento com outros dois estudantes. Por ter uma rotina dinâmica de estudos e estágio, costuma ter objetos de uso temporário parados no quarto (como livros didáticos do semestre passado ou utensílios) e busca uma forma prática de trocá-los por coisas úteis para a república. |
+| **Descrição** | Marcelo divide um apartamento com outros dois estudantes. Por ter uma rotina dinâmica de estudos e estágio, costuma ter objetos de uso temporário parados no quarto (como livros didáticos do semestre passado ou utensílios) e busca uma forma prática de repassá-los e encontrar itens úteis para a república. |
 | **Dores** | Achar burocrático negociar vendas de itens de pequeno valor em marketplaces tradicionais. Receio de acumular objetos sem uso na república ou de resgatar itens que não correspondam às fotos do anúncio. |
-| **Expectativas** | Anunciar rapidamente objetos parados para acumular fichas e resgatar itens de interesse para a sua rotina acadêmica e doméstica, contando com avaliações transparentes da comunidade. |
+| **Expectativas** | Anunciar rapidamente objetos parados na república e encontrar itens de interesse para sua rotina acadêmica e doméstica, contando com avaliações transparentes da comunidade. |
 
 </details>
 
 
 ## Histórias de Usuários
 
-Com base na análise das personas forma identificadas as seguintes histórias de usuários:
+Com base na análise das personas, foram identificadas as seguintes histórias de usuários:
 
 |EU COMO... `PERSONA`| QUERO/PRECISO ... `FUNCIONALIDADE` |PARA ... `MOTIVO/VALOR`                               |
 |--------------------|------------------------------------|------------------------------------------------------|
@@ -122,8 +122,8 @@ Com base na análise das personas forma identificadas as seguintes histórias de
 |Helena Santos       | Cadastrar a doação de um objeto (foto, categoria, descrição e estado) usando uma interface simples e com boa legibilidade | Desapegar de itens acumulados de forma segura, sem depender de familiares para me ajudar a usar o app. |
 |Helena Santos       | Combinar um ponto de entrega seguro e validar a retirada por leitura de QR Code | Ter certeza de que o item foi entregue à pessoa certa sem expor meus dados ou endereço. |
 |Juliana Rocha       | Cadastrar doações de objetos e roupas em poucos passos selecionando a categoria apropriada | Liberar espaço em casa sem perder tempo negociando em processos burocráticos. |
-|Juliana Rocha       | Resgatar itens para pets e utilidades domésticas utilizando as fichas ganhas com minhas doações | Suprir necessidades da família de forma sustentável e colaborativa. |
-|Marcelo Mendes      | Publicar doações de itens parados na república para ganhar fichas de colaboração | Poder resgatar novos objetos e utilidades de meu interesse sem precisar comprar. |
+|Juliana Rocha       | Resgatar itens para pets e utilidades domésticas utilizando as fichas disponíveis na minha conta | Suprir necessidades da família de forma sustentável e colaborativa. |
+|Marcelo Mendes      | Publicar doações de itens parados na república para dar utilidade a objetos que não utilizo mais | Poder resgatar novos objetos e utilidades de meu interesse sem precisar comprar. |
 |Marcelo Mendes      | Consultar as avaliações do doador e o estado de conservação no anúncio antes de reservar | Garantir a procedência e a qualidade do item que pretendo retirar. |
 
 
@@ -164,20 +164,23 @@ As tabelas que se seguem apresentam os requisitos funcionais e não funcionais q
 
 ### Requisitos Funcionais
 
-|ID    | Descrição do Requisito  | Prioridade |
+| ID | Descrição do Requisito | Prioridade |
 |------|-----------------------------------------|----|
-|RF-001| O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail, senha e endereço (ou CEP/código postal). | ALTA | 
-|RF-002| O sistema deve permitir autenticação por login e senha e a visualização do perfil do usuário.  | ALTA |
-|RF-003| O sistema deve conceder automaticamente 10 fichas  à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
-|RF-004| O sistema deve permitir o cadastro de itens para doação, exigindo obrigatoriamente: título, descrição, categoria (alimentos, casa, roupas, pet, higiene), fotos/status e data de validade obrigatória para alimentos/higiene (com sinalização visual automática de urgência para prazos curtos) e estado de conservação para os demais itens. | ALTA |
-|RF-005| O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais (opcional, mas recomendado para segurança). | BAIXA |
-|RF-006| O sistema deve exibir uma listagem de doações disponíveis e de demandas, permitindo filtros por categoria, localização e status de urgência. | ALTA |
-| RF-007 | O sistema deve debitar o saldo de fichas do usuário solicitante apenas ao confirmar a aquisição de itens publicados há menos de 48 horas, sendo isentos de fichas os itens publicados há mais tempo e os atendimentos originados pelo Mural de Demandas. | ALTA | | ALTA |
-|RF-008| O sistema deve calcular e exibir a distância estimada (ex: em quilômetros ou blocos) entre o usuário que solicita o item e o endereço do doador. | ALTA |
-|RF-009| O sistema deve manter um histórico de transações do usuário, registrando todas as operações de doação, resgate e as fichas ganhas ou debitadas.  | BAIXA |
-|RF-010| O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas definindo um raio de alcance geográfico configurável para a visibilidade do pedido. | ALTA |
-|RF-011| O sistema deve dispor de um campo para feedbacks e comentários entre doador e receptor. | ALTA |
-|RF-012| O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. | ALTA |
+| RF-001 | O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail, senha e endereço (ou CEP/código postal). | ALTA |
+| RF-002 | O sistema deve permitir autenticação por login e senha e a visualização do perfil do usuário. | ALTA |
+| RF-003 | O sistema deve conceder automaticamente 10 fichas à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. | ALTA |
+| RF-004 | O sistema deve permitir o cadastro de itens para doação, exigindo obrigatoriamente: título, descrição, categoria (alimentos, casa, roupas, pet, higiene), fotos/status e data de validade obrigatória para alimentos/higiene (com sinalização visual automática de urgência para prazos curtos) e estado de conservação para os demais itens. | ALTA |
+| RF-005 | O sistema deve enviar um e-mail de confirmação ou validar o acesso antes de liberar o uso das fichas iniciais. | BAIXA |
+| RF-006 | O sistema deve exibir uma listagem de doações disponíveis e de demandas, permitindo filtros por categoria, localização e status de urgência. | ALTA |
+| RF-007 | O sistema deve permitir que o usuário solicite o resgate de uma doação disponível. | ALTA |
+| RF-008 | O sistema deve exigir o consumo de uma ficha para solicitar o resgate de uma doação publicada há menos de 48 horas. | ALTA |
+| RF-009 | O sistema deve permitir o resgate de uma doação sem consumo de ficha quando ela estiver publicada há mais de 48 horas sem nenhuma solicitação de resgate. | ALTA |
+| RF-010 | O sistema deve calcular e exibir a distância estimada entre o usuário e o endereço ou local definido para retirada da doação. | ALTA |
+| RF-011 | O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas, definindo um raio de alcance geográfico configurável para a visibilidade do pedido. | ALTA |
+| RF-012 | O sistema deve manter um histórico das doações, resgates e movimentações de fichas realizadas pelo usuário. | BAIXA |
+| RF-013 | O sistema deve permitir avaliações e feedbacks entre os usuários após a conclusão de uma doação. | ALTA |
+| RF-014 | O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. | ALTA |
+| RF-015 | O sistema deve adicionar fichas ao saldo do usuário após a confirmação de uma doação concluída, conforme as regras definidas pela plataforma. | MÉDIA |
 
 ### Requisitos não Funcionais
 

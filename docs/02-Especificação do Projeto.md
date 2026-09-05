@@ -127,31 +127,23 @@ Com base na análise das personas, foram identificadas as seguintes histórias d
 |Marcelo Mendes      | Consultar as avaliações do doador e o estado de conservação no anúncio antes de reservar | Garantir a procedência e a qualidade do item que pretendo retirar. |
 
 
-## Modelagem do Processo de Negócio 
+## Modelagem do Processo de Negócio
 
 ### Análise da Situação Atual
 
-Atualmente, as doações de objetos, roupas, itens para o lar, produtos para pets e alimentos são realizadas de forma manual, descentralizada e fragmentada, o que dificulta a comunicação entre doadores, ONGs e abrigos,  tornando o processo de coleta, organização e distribuição desses recursos menos eficiente.
+Atualmente, o repasse de alimentos, roupas, móveis e outros objetos ocorre de forma descentralizada, principalmente por meio de redes sociais e grupos de mensagens. Isso dificulta encontrar pessoas interessadas próximas e organizar o processo de retirada.
 
 ### Descrição Geral da Proposta
 
-**Falta de Centralização**: O doador não sabe exatamente quem está precisando de quê. Ele costuma recorrer a grupos de redes sociais (WhatsApp, Facebook) ou postagens isoladas, o que gera muita poluição de informação e baixo alcance.
-
-**Logística Desorganizada**: Muitas vezes, doações em grandes volumes de um mesmo tipo de doação  vão para o mesmo lugar (ex: excesso de agasalhos no inverno), enquanto itens essenciais como objetos  para pets ou alimentos não perecíveis faltam em abrigos menores.
-
-**Falta de Rastreabilidade e Validade**:  Alimentos e rações doados às vezes chegam próximos ou vencidos porque não há um controle de triagem automatizado.
-
-**Dificuldade de Transporte**: O doador tem o item (um móvel ou uma grande quantidade de roupas), mas não sabe como levá-lo até a instituição, gerando desistência da doação.
+O processo proposto centraliza as doações em uma plataforma, permitindo cadastrar itens, visualizar publicações próximas, demonstrar interesse e combinar a retirada diretamente entre os usuários.
 
 ### Oportunidades de Melhorias
-**ConectaDoação**, planeja-se implementar as seguintes melhorias:
 
-**Geolocalização:** Integração com mapas para otimizar a rota de entrega entre doador e receptor.
-
-**Alertas de Urgência**:Notificações em tempo real para ONGs sobre itens recém-cadastrados.
-
-**Controle Inteligente de Validade**:  Um algoritmo que avisa automaticamente o doador ou o administrador se um alimento ou ração cadastrada estiver muito próxima da data de vencimento, priorizando a entrega rápida.
-
+- **Geolocalização:** facilitar a busca por doações e demandas próximas.
+- **Mural de Demandas:** permitir a publicação de pedidos de itens específicos.
+- **Sistema de Fichas:** organizar as solicitações de resgate conforme as regras da plataforma.
+- **QR Code:** confirmar a retirada e a conclusão da doação.
+- **Avaliações:** permitir feedback entre os usuários após a conclusão da doação.
 
 ### Processo 1 – NOME DO PROCESSO
 
@@ -248,7 +240,7 @@ As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de
 
 A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais aos demais artefatos do projeto (Personas, Histórias de Usuário e Casos de Uso), permitindo rastrear a origem e a cobertura de cada requisito do sistema.
 
-## RF x UC
+###  RF x UC
 
 | ID Requisito | Descrição Resumida | Persona Relacionada | História de Usuário Relacionada | Caso de Uso Relacionado |
 |---|---|---|---|---|
@@ -268,7 +260,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RF-014 | Leitura de QR Code para validar resgate/entrega | Helena Santos | Combinar ponto de entrega seguro e validar retirada por QR Code | UC09 - Validar Entrega |
 | RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
 
-## RNF
+###  RNF
 
 | ID Requisito | Descrição Resumida | Requisitos Funcionais Relacionados | Elemento do Sistema Afetado |
 |---|---|---|---|

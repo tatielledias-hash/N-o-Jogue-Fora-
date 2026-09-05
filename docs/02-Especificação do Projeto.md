@@ -248,7 +248,7 @@ As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de
 
 A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais aos demais artefatos do projeto (Personas, Histórias de Usuário e Casos de Uso), permitindo rastrear a origem e a cobertura de cada requisito do sistema.
 
-## Requisitos Funcionais
+## RF x UC
 
 | ID Requisito | Descrição Resumida | Persona Relacionada | História de Usuário Relacionada | Caso de Uso Relacionado |
 |---|---|---|---|---|
@@ -259,8 +259,8 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RF-005 | Confirmação de acesso antes de liberar fichas iniciais | Todas (regra geral do sistema) | Não associada a uma história específica, regra de segurança aplicada a qualquer cadastro | UC01 - Cadastrar Usuário |
 | RF-006 | Listagem de doações e demandas com filtros | Marina Silva | Explorar e reservar alimentos disponíveis perto de mim | UC04 - Listar Doações/Demandas |
 | RF-007 | Solicitação de resgate de doação disponível | Marina Silva, Juliana Rocha | Explorar e reservar alimentos / Resgatar itens para pets e utilidades domésticas | UC05 - Solicitar Resgate |
-| RF-008 | Consumo de ficha para resgate de doação recente (<48h) | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer resgate feito em menos de 48h | UC05 - Solicitar Resgate |
-| RF-009 | Resgate sem ficha para doação >48h sem solicitação | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer resgate feito após 48h sem solicitação | UC05 - Solicitar Resgate |
+| RF-008 | Consumo de ficha para resgate de doação recente (<48h) | Todas (regra geral do sistema) | Não associada a uma história específica, regra de negócio aplicada a qualquer resgate feito em menos de 48h | UC05 - Solicitar Resgate |
+| RF-009 | Resgate sem ficha para doação >48h sem solicitação | Todas (regra geral do sistema) | Não associada a uma história específica, regra de negócio aplicada a qualquer resgate feito após 48h sem solicitação | UC05 - Solicitar Resgate |
 | RF-010 | Cálculo e exibição da distância até o local de retirada | Marina Silva | Explorar e reservar alimentos disponíveis perto de mim | UC04 - Listar Doações/Demandas |
 | RF-011 | Publicação de pedido no Mural de Demandas com raio de alcance | Carlos Eduardo | Publicar um pedido específico de móvel/objeto no mural de demandas | UC06 - Publicar Demanda |
 | RF-012 | Histórico de doações, resgates e movimentações de fichas | Carlos Eduardo | Acompanhar o status das minhas doações realizadas e solicitações | UC07 - Consultar Histórico |
@@ -268,7 +268,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RF-014 | Leitura de QR Code para validar resgate/entrega | Helena Santos | Combinar ponto de entrega seguro e validar retirada por QR Code | UC09 - Validar Entrega |
 | RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
 
-## Requisitos Não Funcionais
+## RNF
 
 | ID Requisito | Descrição Resumida | Requisitos Funcionais Relacionados | Elemento do Sistema Afetado |
 |---|---|---|---|
@@ -285,8 +285,9 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RNF-011 | Senhas armazenadas com criptografia (bcrypt) | RF-001, RF-002 | Segurança / Banco de Dados |
 | RNF-012 | Compatibilidade Android 10+ e iOS 14+ | Todos os RF | Aplicativo Mobile |
 
-> **Observação**: os Casos de Uso (UC01 a UC09) referenciados nesta matriz serão detalhados no Diagrama de Casos de Uso, apresentado anteriormente.
+> Planilha de apoio disponível em: [Matriz_de_Rastreabilidade.xlsx](docs/Matriz_de_Rastreabilidade.xlsx)
 
+> **Observação**: os Casos de Uso (UC01 a UC09) referenciados nesta matriz serão detalhados no Diagrama de Casos de Uso, apresentado anteriormente.
 
 # Gerenciamento de Projeto
 

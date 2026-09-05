@@ -277,7 +277,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RNF-011 | Senhas armazenadas com criptografia (bcrypt) | RF-001, RF-002 | Segurança / Banco de Dados |
 | RNF-012 | Compatibilidade Android 10+ e iOS 14+ | Todos os RF | Aplicativo Mobile |
 
-> Planilha de apoio disponível em: [Matriz_de_Rastreabilidade.xlsx](docs/Matriz_de_Rastreabilidade.xlsx)
+> Planilha de apoio disponível em: [Matriz_de_Rastreabilidade.xlsx](Matriz_de_Rastreabilidade.xlsx)
 
 > **Observação**: os Casos de Uso (UC01 a UC09) referenciados nesta matriz serão detalhados no Diagrama de Casos de Uso, apresentado anteriormente.
 
@@ -297,9 +297,15 @@ O acompanhamento das etapas de desenvolvimento do sistema foi estruturado a part
 
 ## Gerenciamento de Equipe
 
-O gerenciamento adequado de tarefas contribuirá para que o projeto alcance altos níveis de produtividade. Por isso, é fundamental que ocorra a gestão de tarefas e de pessoas, de modo que os times envolvidos no projeto possam ser facilmente gerenciados. 
+O gerenciamento adequado de tarefas contribuirá para que o projeto alcance bons níveis de produtividade. Para isso, as atividades foram distribuídas entre os integrantes durante a etapa de concepção e especificação, enquanto as etapas seguintes serão realizadas de forma colaborativa por toda a equipe.
 
-![Simple Project Timeline](img/02-project-timeline.png)
+### Distribuição de Responsabilidades
+
+A distribuição das responsabilidades e o cronograma de execução das atividades estão apresentados no quadro abaixo.
+
+![Gerenciamento de Equipe - Cronograma por Responsável](img/gerenciamento-equipe-cronograma.png)
+
+**Figura X — Gerenciamento de equipe e cronograma por responsável (2026).**
 
 ## Gestão de Orçamento
 

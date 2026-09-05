@@ -246,16 +246,46 @@ As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de
 
 # Matriz de Rastreabilidade
 
-A matriz de rastreabilidade é uma ferramenta usada para facilitar a visualização dos relacionamento entre requisitos e outros artefatos ou objetos, permitindo a rastreabilidade entre os requisitos e os objetivos de negócio. 
+A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais aos demais artefatos do projeto (Personas, Histórias de Usuário e Casos de Uso), permitindo rastrear a origem e a cobertura de cada requisito do sistema.
 
-A matriz deve contemplar todos os elementos relevantes que fazem parte do sistema, conforme a figura meramente ilustrativa apresentada a seguir.
+## Requisitos Funcionais
 
-![Exemplo de matriz de rastreabilidade](img/02-matriz-rastreabilidade.png)
+| ID Requisito | Descrição Resumida | Persona Relacionada | História de Usuário Relacionada | Caso de Uso Relacionado |
+|---|---|---|---|---|
+| RF-001 | Cadastro de usuário (nome, e-mail, senha, endereço) | Todas | Pré-requisito para uso da plataforma | UC01 - Cadastrar Usuário |
+| RF-002 | Autenticação (login/senha) e visualização de perfil | Todas | Pré-requisito para uso da plataforma | UC02 - Autenticar Usuário |
+| RF-003 | Concessão automática de 10 fichas no cadastro | Todas | Pré-requisito para uso da plataforma | UC01 - Cadastrar Usuário |
+| RF-004 | Cadastro de item para doação com categoria, fotos e validade | Marina Silva, Helena Santos, Juliana Rocha, Marcelo Mendes | Publicar anúncios de alimentos perto do vencimento / Cadastrar doação de objeto / Cadastrar doações em poucos passos / Publicar doações de itens parados | UC03 - Cadastrar Doação |
+| RF-005 | Confirmação de acesso antes de liberar fichas iniciais | Todas (regra geral do sistema) | Não associada a uma história específica, regra de segurança aplicada a qualquer cadastro | UC01 - Cadastrar Usuário |
+| RF-006 | Listagem de doações e demandas com filtros | Marina Silva | Explorar e reservar alimentos disponíveis perto de mim | UC04 - Listar Doações/Demandas |
+| RF-007 | Solicitação de resgate de doação disponível | Marina Silva, Juliana Rocha | Explorar e reservar alimentos / Resgatar itens para pets e utilidades domésticas | UC05 - Solicitar Resgate |
+| RF-008 | Consumo de ficha para resgate de doação recente (<48h) | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer resgate feito em menos de 48h | UC05 - Solicitar Resgate |
+| RF-009 | Resgate sem ficha para doação >48h sem solicitação | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer resgate feito após 48h sem solicitação | UC05 - Solicitar Resgate |
+| RF-010 | Cálculo e exibição da distância até o local de retirada | Marina Silva | Explorar e reservar alimentos disponíveis perto de mim | UC04 - Listar Doações/Demandas |
+| RF-011 | Publicação de pedido no Mural de Demandas com raio de alcance | Carlos Eduardo | Publicar um pedido específico de móvel/objeto no mural de demandas | UC06 - Publicar Demanda |
+| RF-012 | Histórico de doações, resgates e movimentações de fichas | Carlos Eduardo | Acompanhar o status das minhas doações realizadas e solicitações | UC07 - Consultar Histórico |
+| RF-013 | Avaliações e feedbacks entre usuários | Marcelo Mendes | Consultar as avaliações do doador antes de reservar | UC08 - Avaliar Usuário |
+| RF-014 | Leitura de QR Code para validar resgate/entrega | Helena Santos | Combinar ponto de entrega seguro e validar retirada por QR Code | UC09 - Validar Entrega |
+| RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
 
-> **Links Úteis**:
-> - [Artigo Engenharia de Software 13 - Rastreabilidade](https://www.devmedia.com.br/artigo-engenharia-de-software-13-rastreabilidade/12822/)
-> - [Verificação da rastreabilidade de requisitos usando a integração do IBM Rational RequisitePro e do IBM ClearQuest Test Manager](https://developer.ibm.com/br/tutorials/requirementstraceabilityverificationusingrrpandcctm/)
-> - [IBM Engineering Lifecycle Optimization – Publishing](https://www.ibm.com/br-pt/products/engineering-lifecycle-optimization/publishing/)
+## Requisitos Não Funcionais
+
+| ID Requisito | Descrição Resumida | Requisitos Funcionais Relacionados | Elemento do Sistema Afetado |
+|---|---|---|---|
+| RNF-001 | Responsividade para dispositivos móveis | Todos os RF | Interface (Frontend) |
+| RNF-002 | Processamento de requisições em até 3s | Todos os RF | Desempenho Geral do Sistema |
+| RNF-003 | Banco de dados MongoDB para persistência | Todos os RF que persistem dados | Camada de Persistência |
+| RNF-004 | Desenvolvimento em React Native (iOS/Android) | Todos os RF | Aplicativo Mobile (Frontend) |
+| RNF-005 | Backend desenvolvido em NestJS | Todos os RF | Camada de Backend/API |
+| RNF-006 | Componentes reutilizáveis no frontend | Todos os RF | Arquitetura do Frontend |
+| RNF-007 | Gerenciamento de estado com Context API | Todos os RF | Estado Global da Aplicação |
+| RNF-008 | Interface construída com React Native Paper | Todos os RF | Interface (Frontend) |
+| RNF-009 | Navegação com React Navigation | Todos os RF | Navegação entre Telas |
+| RNF-010 | Comunicação protegida por token JWT | RF-002, RF-007, RF-008, RF-009, RF-011, RF-014 | Segurança / API |
+| RNF-011 | Senhas armazenadas com criptografia (bcrypt) | RF-001, RF-002 | Segurança / Banco de Dados |
+| RNF-012 | Compatibilidade Android 10+ e iOS 14+ | Todos os RF | Aplicativo Mobile |
+
+> **Observação**: os Casos de Uso (UC01 a UC09) referenciados nesta matriz serão detalhados no Diagrama de Casos de Uso, apresentado anteriormente.
 
 
 # Gerenciamento de Projeto

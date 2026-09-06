@@ -25,18 +25,12 @@ Criar uma aplicação de economia circular que conecta pessoas que possuem alime
 * **Promover práticas sustentáveis:** contribuindo para a economia circular e para a diminuição do descarte desnecessário. 
 * **Permitir que o doador informe as condições do item ou alimento antes de disponibilizá-lo.** 
 
- 
-> **Links Úteis**:
-> - [Objetivo geral e objetivo específico: como fazer e quais verbos utilizar](https://blog.mettzer.com/diferenca-entre-objetivo-geral-e-objetivo-especifico/)
 
 ## Justificativa
 
-Descreva a importância ou a motivação para trabalhar com esta aplicação que você escolheu. Indique as razões pelas quais você escolheu seus objetivos específicos ou as razões para aprofundar em certos aspectos do software.
+O crescimento do consumo e da utilização de recursos naturais tem intensificado problemas relacionados ao desperdício, à geração de resíduos e ao descarte inadequado de produtos. Segundo o Programa das Nações Unidas para o Meio Ambiente (PNUMA), a extração global de recursos naturais triplicou nas últimas cinco décadas, passando de aproximadamente 30 bilhões de toneladas em 1970 para mais de 106 bilhões de toneladas atualmente. Esse aumento está diretamente relacionado à expansão dos padrões de produção e consumo e ao crescimento da quantidade de materiais que entram e saem do sistema econômico na forma de produtos, resíduos e emissões. O PNUMA alerta ainda que, sem mudanças nos atuais padrões de produção e consumo, a extração de recursos poderá crescer cerca de 60% até 2060, aumentando os impactos ambientais e econômicos. 
+O desenvolvimento da plataforma colaborativa justifica-se pela criação de uma ponte tecnológica direta, sem intermediação financeira, acelerando o ciclo de reaproveitamento de recursos. Ao concentrar a prática investigativa em geolocalização e engajamento comunitário, o projeto busca reduzir o atrito logístico — um dos principais gargalos do voluntariado e da doação local. 
 
-O grupo de trabalho pode fazer uso de questionários, entrevistas e dados estatísticos, que podem ser apresentados, com o objetivo de esclarecer detalhes do problema que será abordado pelo grupo.
-
-> **Links Úteis**:
-> - [Como montar a justificativa](https://guiadamonografia.com.br/como-montar-justificativa-do-tcc/)
 
 ## Público-Alvo
 

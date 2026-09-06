@@ -16,9 +16,15 @@ Nesse momento, o grupo pode optar por fazer uso  de ferramentas como Design Thin
 
 ## Objetivos
 
-Aqui você deve descrever os objetivos do trabalho indicando que o objetivo geral é desenvolver um software para solucionar o problema apresentado acima. 
+Criar uma aplicação de economia circular que conecta pessoas que possuem alimentos e objetos sem uso a pessoas que precisam desses itens, facilitando doações locais por meio da geolocalização e incentivando o consumo consciente, a redução do desperdício e a colaboração  
 
-Apresente também alguns (pelo menos 2) objetivos específicos dependendo de onde você vai querer concentrar a sua prática investigativa, ou como você vai aprofundar no seu trabalho.
+
+* **Reduzir o desperdício de alimentos,:** permitindo que produtos que não serão utilizados sejam doados a pessoas próximas. 
+* **Promover a reutilização de objetos:** Dando uma nova finalidade a itens que estão parados ou sem uso 
+* **Conectar oferta e demanda local:** aproximando quem deseja doar de quem realmente precisa. 
+* **Promover práticas sustentáveis:** contribuindo para a economia circular e para a diminuição do descarte desnecessário. 
+* **Permitir que o doador informe as condições do item ou alimento antes de disponibilizá-lo.** 
+
  
 > **Links Úteis**:
 > - [Objetivo geral e objetivo específico: como fazer e quais verbos utilizar](https://blog.mettzer.com/diferenca-entre-objetivo-geral-e-objetivo-especifico/)

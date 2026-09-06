@@ -19,6 +19,7 @@ Nesse momento, o grupo pode optar por fazer uso  de ferramentas como Design Thin
 
 > **Links Úteis**:
 > - [Objetivos, Problema de pesquisa e Justificativa](https://medium.com/@versioparole/objetivos-problema-de-pesquisa-e-justificativa-c98c8233b9c3)
+> - [Objetivos e Justificativa](https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16)
 > - [Matriz Certezas, Suposições e Dúvidas](https://medium.com/educa%C3%A7%C3%A3o-fora-da-caixa/matriz-certezas-suposi%C3%A7%C3%B5es-e-d%C3%BAvidas-fa2263633655)
 > - [Brainstorming](https://www.euax.com.br/2018/09/brainstorming/)
 
@@ -27,12 +28,15 @@ Nesse momento, o grupo pode optar por fazer uso  de ferramentas como Design Thin
 Criar uma aplicação de economia circular que conecta pessoas que possuem alimentos e objetos sem uso a pessoas que precisam desses itens, facilitando doações locais por meio da geolocalização e incentivando o consumo consciente, a redução do desperdício e a colaboração  
 
 
-* **Reduzir o desperdício de alimentos,:** permitindo que produtos que não serão utilizados sejam doados a pessoas próximas. 
+* **Reduzir o desperdício de alimentos,:** Permitindo que produtos que não serão utilizados sejam disponibilizados para doações.
 * **Promover a reutilização de objetos:** Dando uma nova finalidade a itens que estão parados ou sem uso 
-* **Conectar oferta e demanda local:** aproximando quem deseja doar de quem realmente precisa. 
-* **Promover práticas sustentáveis:** contribuindo para a economia circular e para a diminuição do descarte desnecessário. 
+* **Conectar oferta e demanda local:** Aproximando quem deseja doar de quem procura determinados itens. 
+* **Promover práticas sustentáveis:** Contribuindo para a economia circular e para a diminuição do descarte desnecessário.  
 * **Permitir que o doador informe as condições do item ou alimento antes de disponibilizá-lo.** 
-
+* **Criar um mural de demandas:** Permitindo que os usuários publiquem itens que estão procurando e facilitando a conexão com pessoas que possam realizar essas doações.
+ 
+> **Links Úteis**:
+[Objetivos](https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16)
 
 ## Justificativa
 
@@ -40,7 +44,7 @@ O crescimento do consumo e da utilização de recursos naturais tem intensificad
 O desenvolvimento da plataforma colaborativa justifica-se pela criação de uma ponte tecnológica direta, sem intermediação financeira, acelerando o ciclo de reaproveitamento de recursos. Ao concentrar a prática investigativa em geolocalização e engajamento comunitário, o projeto busca reduzir o atrito logístico — um dos principais gargalos do voluntariado e da doação local.
 
 > **Links Úteis**:
-> - [Justificativa]((https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16/)).
+[Justificativa](https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16)
  
 ## Público-Alvo
 

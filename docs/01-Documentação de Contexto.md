@@ -40,7 +40,7 @@ O crescimento do consumo e da utilização de recursos naturais tem intensificad
 O desenvolvimento da plataforma colaborativa justifica-se pela criação de uma ponte tecnológica direta, sem intermediação financeira, acelerando o ciclo de reaproveitamento de recursos. Ao concentrar a prática investigativa em geolocalização e engajamento comunitário, o projeto busca reduzir o atrito logístico — um dos principais gargalos do voluntariado e da doação local.
 
 > **Links Úteis**:
-> - [Justificativa]((https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16/))
+> - [Justificativa]((https://wedocs.unep.org/items/3ec5991f-1ab2-4d54-9000-c9d3cee81d16/)).
  
 ## Público-Alvo
 

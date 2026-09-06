@@ -1,8 +1,3 @@
 # Referências
 
-Inclua todas as referências (livros, artigos, sites, etc) utilizados no desenvolvimento do trabalho.
-
-> **Links Úteis**:
-> - [Formato ABNT](https://www.normastecnicas.com/abnt/trabalhos-academicos/referencias/)
-> - [Referências Bibliográficas da ABNT](https://comunidade.rockcontent.com/referencia-bibliografica-abnt/)
-> - [Referências Bibliográficas da ABNT](https://wedocs.unep.org/bitstream/handle/20.500.11822/44901/Global-Resource-Outlook_2024)
+PROGRAMA DAS NAÇÕES UNIDAS PARA O MEIO AMBIENTE (PNUMA). Global Resources Outlook 2024: Bend the trend – Pathways to a liveable planet as resource use spikes. Nairobi: UNEP, 2024. Disponível em: https://www.unep.org/resources/Global-Resource-Outlook-2024. Acesso em: 1 set. 2026.

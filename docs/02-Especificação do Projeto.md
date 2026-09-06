@@ -260,7 +260,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RF-014 | Leitura de QR Code para validar resgate/entrega | Helena Santos | Combinar ponto de entrega seguro e validar retirada por QR Code | UC09 - Validar Entrega |
 | RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
 
-###  RNF
+###  RNF x RF
 
 | ID Requisito | Descrição Resumida | Requisitos Funcionais Relacionados | Elemento do Sistema Afetado |
 |---|---|---|---|
@@ -277,7 +277,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RNF-011 | Senhas armazenadas com criptografia (bcrypt) | RF-001, RF-002 | Segurança / Banco de Dados |
 | RNF-012 | Compatibilidade Android 10+ e iOS 14+ | Todos os RF | Aplicativo Mobile |
 
-> Planilha de apoio disponível em: [Matriz_de_Rastreabilidade.xlsx](Matriz_de_Rastreabilidade.xlsx)
+> Planilha de apoio disponível em: [Matriz de Rastreabilidade](Matriz_de_Rastreabilidade.xlsx)
 
 > **Observação**: os Casos de Uso (UC01 a UC09) referenciados nesta matriz serão detalhados no Diagrama de Casos de Uso, apresentado anteriormente.
 

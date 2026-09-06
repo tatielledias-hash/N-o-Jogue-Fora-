@@ -1,7 +1,5 @@
 # Especificações do Projeto
 
-<span style="color:red">Pré-requisitos: <a href="1-Documentação de Contexto.md"> Documentação de Contexto</a></span>
-
 Definição do problema e ideia de solução a partir da perspectiva do usuário. É composta pela definição do  diagrama de personas, histórias de usuários, requisitos funcionais e não funcionais além das restrições do projeto.
 
 Apresente uma visão geral do que será abordado nesta parte do documento, enumerando as técnicas e/ou ferramentas utilizadas para realizar a especificações do projeto
@@ -258,7 +256,7 @@ A matriz de rastreabilidade relaciona os Requisitos Funcionais e Não Funcionais
 | RF-012 | Histórico de doações, resgates e movimentações de fichas | Carlos Eduardo | Acompanhar o status das minhas doações realizadas e solicitações | UC07 - Consultar Histórico |
 | RF-013 | Avaliações e feedbacks entre usuários | Marcelo Mendes | Consultar as avaliações do doador antes de reservar | UC08 - Avaliar Usuário |
 | RF-014 | Leitura de QR Code para validar resgate/entrega | Helena Santos | Combinar ponto de entrega seguro e validar retirada por QR Code | UC09 - Validar Entrega |
-| RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica — regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
+| RF-015 | Adição de fichas após confirmação de doação concluída | Todas (regra geral do sistema) | Não associada a uma história específica - regra de negócio aplicada a qualquer doação confirmada | UC09 - Validar Entrega |
 
 ###  RNF x RF
 
@@ -304,8 +302,7 @@ O gerenciamento adequado de tarefas contribuirá para que o projeto alcance bons
 A distribuição das responsabilidades e o cronograma de execução das atividades estão apresentados no quadro abaixo.
 
 ![Gerenciamento de Equipe - Cronograma por Responsável](img/gerenciamento-equipe-cronograma.png)
-
-**Figura X — Gerenciamento de equipe e cronograma por responsável (2026).**
+**Figura - Gerenciamento de equipe e cronograma por responsável (2026).**
 
 ## Gestão de Orçamento
 

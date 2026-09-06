@@ -2,10 +2,18 @@
 
 Texto descritivo com a visão geral do projeto abordado. Inclui o contexto, o problema, os objetivos, a justificativa e o público-alvo do projeto.
 
+O projeto propõe o desenvolvimento do aplicativo “Não Joga Fora”, uma plataforma colaborativa destinada a conectar moradores que desejam doar ou receber alimentos e objetos sem a realização de transações financeiras. A solução utilizará a localização dos usuários para aproximar pessoas da mesma região, tornando o processo de doação mais rápido, acessível e seguro.
+Entre os principais recursos estão o resgate de alimentos excedentes, a doação de objetos como móveis, roupas e utensílios, e o Mural de Demandas, no qual os moradores poderão publicar pedidos específicos de itens para que outros membros da comunidade possam colaborar. Para garantir a rotatividade e incentivar a colaboração, o sistema conta com uma mecânica pontual de fichas, exigidas apenas para a reserva imediata de itens recém-anunciados. Também estão previstos mecanismos de confirmação da entrega e avaliação entre os usuários, contribuindo para maior segurança e confiabilidade nas interações.
+Assim, o aplicativo busca reduzir o desperdício, incentivar a reutilização de recursos e fortalecer a colaboração entre os usuários, transformando itens que seriam descartados em oportunidades de benefício para outras pessoas. Dessa forma, a proposta alia tecnologia, responsabilidade social e economia circular em uma solução voltada às necessidades da comunidade.
+
 ## Problema
 Nesse momento você deve apresentar o problema que a sua aplicação deve  resolver. No entanto, não é a hora de comentar sobre a aplicação.
 
 Descreva também o contexto em que essa aplicação será usada, se  houver: empresa, tecnologias, etc. Novamente, descreva apenas o que de  fato existir, pois ainda não é a hora de apresentar requisitos  detalhados ou projetos.
+
+O principal problema identificado é a dificuldade de redistribuir, dentro da própria comunidade, alimentos excedentes e objetos que ainda podem ser utilizados. Atualmente, a ausência de canais diretos dificulta que esses recursos cheguem rapidamente a pessoas interessadas em reaproveitá-los. Como consequência, alimentos em boas condições podem ser desperdiçados e objetos úteis podem ser descartados, mesmo quando poderiam receber uma nova finalidade.
+Esse problema também envolve questões de praticidade e segurança. Pessoas que desejam doar podem ter dificuldade para encontrar interessados próximos, enquanto aquelas que precisam de determinado item nem sempre possuem uma maneira adequada de manifestar sua necessidade. Além disso, existe a preocupação com a segurança nas interações e nas entregas, especialmente quando não há mecanismos de controle ou confiança entre os envolvidos.
+Portanto, identifica-se a necessidade de melhorar a conexão entre pessoas que possuem recursos sem uso e pessoas que podem aproveitá-los, reduzindo o desperdício, facilitando a reutilização e fortalecendo a colaboração local.
 
 Nesse momento, o grupo pode optar por fazer uso  de ferramentas como Design Thinking, que permite um olhar de ponta a ponta para o problema.
 

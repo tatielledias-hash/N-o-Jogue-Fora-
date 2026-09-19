@@ -157,7 +157,7 @@ Como oportunidade de melhoria deste processo, destaca-se a validação das infor
 
 Apresente aqui o nome e as oportunidades de melhorias para o processo 2. Em seguida, apresente o modelo do processo 2, descrito no padrão BPMN.
 
-![Processo 2](img/02-bpmn-proc2.png)
+![Processo 2](img/02-bpmn-proc2.jpg)
 
 ## Indicadores de Desempenho
 

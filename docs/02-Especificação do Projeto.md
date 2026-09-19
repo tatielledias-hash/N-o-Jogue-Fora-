@@ -151,7 +151,7 @@ Como oportunidade de melhoria deste processo, destaca-se a validação das infor
 
 
 
-![Processo 1](img/02-bpmn-proc1.png)
+![Processo 1](img/02-bpmn-proc1.jpg)
 
 ### Processo 2 – NOME DO PROCESSO
 

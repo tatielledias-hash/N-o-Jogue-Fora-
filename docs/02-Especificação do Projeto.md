@@ -143,9 +143,13 @@ O processo proposto centraliza as doações em uma plataforma, permitindo cadast
 - **QR Code:** confirmar a retirada e a conclusão da doação.
 - **Avaliações:** permitir feedback entre os usuários após a conclusão da doação.
 
-### Processo 1 – NOME DO PROCESSO
+### Processo 1 – Cadastro e Publicação de Item para Doação.
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 1. Em seguida, apresente o modelo do processo 1, descrito no padrão BPMN. 
+O processo de Cadastro e Publicação de Item para Doação permite que o usuário doador cadastre um item que não utiliza mais, adicionando informações sobre ele e anexando fotos ou vídeos. O sistema valida os dados informados antes da publicação, contribuindo para que os itens sejam disponibilizados de forma organizada para outros usuários da plataforma.
+
+Como oportunidade de melhoria deste processo, destaca-se a validação das informações antes da publicação, reduzindo cadastros incompletos ou incorretos e facilitando a disponibilização dos itens para reaproveitamento.
+
+
 
 ![Processo 1](img/02-bpmn-proc1.png)
 

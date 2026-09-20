@@ -153,9 +153,15 @@ Como oportunidade de melhoria deste processo, destaca-se a validação das infor
 
 ![Processo 1](img/02-bpmn-proc1.jpg)
 
-### Processo 2 – NOME DO PROCESSO
+### Processo 2 – Solicitação e Reaproveitamento de Item
 
-Apresente aqui o nome e as oportunidades de melhorias para o processo 2. Em seguida, apresente o modelo do processo 2, descrito no padrão BPMN.
+O processo de Solicitação e Reaproveitamento de Item permite que o usuário solicitante consulte os itens disponíveis, selecione um item e realize a solicitação. O sistema verifica a disponibilidade do item e, após a confirmação, utiliza a leitura e validação do QR Code para confirmar a entrega ou o resgate do item doado.
+
+Após a validação do QR Code, o sistema atualiza o status do item para doado, registra o item como reaproveitado e permite que os usuários realizem avaliações e enviem feedbacks após a conclusão da doação.
+
+Como oportunidades de melhoria deste processo, destacam-se a validação do QR Code para tornar a confirmação da entrega mais segura, a atualização automática do status do item para evitar solicitações de itens já doados e a utilização de avaliações e feedbacks para melhorar a experiência e a confiança entre os usuários.
+
+
 
 ![Processo 2](img/02-bpmn-proc2.jpg)
 

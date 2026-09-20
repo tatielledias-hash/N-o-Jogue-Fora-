@@ -170,7 +170,7 @@ Como oportunidades de melhoria deste processo, destacam-se a validação do QR C
 Os indicadores de desempenho do projeto Não Joga Fora permitem acompanhar a eficiência do processo de doação e o reaproveitamento dos itens disponibilizados na plataforma.
 
 ![Indicadores de Desempenho](img/02-indic-desemp.jpg)
-Obs.: todas as informações para gerar os indicadores devem estar no diagrama de classe a ser apresentado a posteriori. 
+
 
 ## Requisitos
 

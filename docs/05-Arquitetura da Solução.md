@@ -37,7 +37,19 @@ Entregar um arquivo banco.sql contendo os scripts de criação das tabelas do ba
 
 ## Tecnologias Utilizadas
 
-Descreva aqui qual(is) tecnologias você vai usar para resolver o seu problema, ou seja, implementar a sua solução. Liste todas as tecnologias envolvidas, linguagens a serem utilizadas, serviços web, frameworks, bibliotecas, IDEs de desenvolvimento, e ferramentas.
+Para o desenvolvimento do projeto Não Joga Fora, são utilizadas tecnologias e ferramentas que auxiliam no desenvolvimento, versionamento, documentação e testes da aplicação.
+
+- **React Native**: Framework utilizado para o desenvolvimento da interface da aplicação móvel.
+
+- **NestJS**: Framework utilizado no desenvolvimento do back-end, responsável pela lógica da aplicação e pela comunicação entre a interface e o banco de dados.
+  
+- **MongoDB**: Banco de dados não relacional utilizado para o armazenamento das informações do sistema.
+- **Expo**: Plataforma utilizada para desenvolvimento e testes da aplicação móvel, permitindo visualizar e executar o projeto em dispositivos móveis.
+
+- **Git**: Sistema de controle de versão utilizado para gerenciar e acompanhar as alterações realizadas no projeto.
+- **GitHub**: Plataforma utilizada para armazenar e compartilhar os arquivos do projeto, permitindo o versionamento e o trabalho colaborativo entre os integrantes da equipe.
+
+- **Camunda Modeler**: Ferramenta utilizada para criação e modelagem dos processos BPMN do projeto.
 
 Apresente também uma figura explicando como as tecnologias estão relacionadas ou como uma interação do usuário com o sistema vai ser conduzida, por onde ela passa até retornar uma resposta ao usuário.
 

@@ -153,7 +153,7 @@ Como oportunidade de melhoria deste processo, destaca-se a validação das infor
 
 ![Processo 1](img/02-bpmn-proc1.jpg)
 
-### Processo 2 – Solicitação e Reaproveitamento de Item
+### Processo 2 – Resgate de Item
 
 O processo de Solicitação e Reaproveitamento de Item permite que o usuário solicitante consulte os itens disponíveis, selecione um item e realize a solicitação. O sistema verifica a disponibilidade do item e, após a confirmação, utiliza a leitura e validação do QR Code para confirmar a entrega ou o resgate do item doado.
 

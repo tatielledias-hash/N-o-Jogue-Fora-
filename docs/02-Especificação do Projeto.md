@@ -165,6 +165,12 @@ Como oportunidades de melhoria deste processo, destacam-se a validação do QR C
 
 ![Processo 2](img/02-bpmn-proc2.jpg)
 
+### Processo 3 – Processo de Doação Antes da Implementação do Projeto Não Joga Fora
+
+O processo apresenta como a doação de itens era realizada antes da implementação do projeto Não Joga Fora. O fluxo demonstra a busca por uma pessoa ou ONG interessada e as possíveis situações quando não é possível encontrar alguém para receber a doação, como guardar ou descartar o item.
+
+![Processo 3](img/02-bpmn-proc3.jpg)
+
 ## Indicadores de Desempenho
 
 Os indicadores de desempenho do projeto Não Joga Fora permitem acompanhar a eficiência do processo de doação e o reaproveitamento dos itens disponibilizados na plataforma.

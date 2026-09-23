@@ -51,7 +51,10 @@ Para o desenvolvimento do projeto Não Joga Fora, são utilizadas tecnologias e 
 
 - **Camunda Modeler**: Ferramenta utilizada para criação e modelagem dos processos BPMN do projeto.
 
-Apresente também uma figura explicando como as tecnologias estão relacionadas ou como uma interação do usuário com o sistema vai ser conduzida, por onde ela passa até retornar uma resposta ao usuário.
+A figura a seguir apresenta a interação entre as principais tecnologias utilizadas no projeto Não Joga Fora, demonstrando o fluxo de uma solicitação realizada pelo usuário, seu processamento pela aplicação e o retorno da resposta.
+
+![Arquitetura da Solução](img/05-arquitetura-solucao..jpg)
+
 
 ## Hospedagem
 

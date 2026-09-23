@@ -112,6 +112,27 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 <br>
 
 
+**Cenário 5: Leitura de QR Code para confirmação de entrega**
+- **Objetivo:** Verificar a usabilidade e a acessibilidade do recurso de leitura de QR Code via câmera para validação presencial do resgate.
+- **Contexto:** O doador e o recebedor estão reunidos presencialmente para realizar a entrega do item doado e precisam validar a transação no aplicativo.
+- **Tarefa(s):**
+  - Acessar a funcionalidade de leitor de QR Code no aplicativo.
+  - Apontar a câmera do dispositivo para o QR Code gerado pelo outro usuário.
+  - Aguardar a leitura e a mensagem de confirmação de conclusão.
+- **Critério(s) de Sucesso:**
+  - A ferramenta de leitor de QR Code é acessada em até 2 toques na tela.
+  - A câmera reconhece o código sem travamentos ou demora excessiva.
+  - A tela exibe uma mensagem clara de sucesso informando que a doação foi concluída.
+
+
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Usuário 5 | | | | | |
+
+
+<br>
+
+
 **Cenário 6: Publicação e visualização de pedido no Mural de Demandas**
 - **Objetivo:** Avaliar a clareza e a facilidade do fluxo de publicação de necessidades no Mural de Demandas com delimitação de raio geográfico.
 - **Contexto:** O usuário precisa de um item específico que não encontrou para doação e decide publicar um pedido de ajuda no Mural de Demandas para os moradores da região.
@@ -126,15 +147,6 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O pedido é publicado com sucesso e fica visível na listagem de solicitações.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 5 | | | | | |
-
-
-<br>
-
-
-**Cenário 6**: O usuário precisa de um item específico que não encontrou para doação e decide publicar um pedido no Mural de Demandas, definindo o raio de alcance geográfico desejado para que os moradores próximos possam ajudar.         
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 6 | | | | | |

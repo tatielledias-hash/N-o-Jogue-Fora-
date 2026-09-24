@@ -58,7 +58,13 @@ A figura a seguir apresenta a interação entre as principais tecnologias utiliz
 
 ## Hospedagem
 
-Explique como a hospedagem e o lançamento da plataforma foi feita.
+O projeto Não Joga Fora encontra-se em fase de desenvolvimento. O código-fonte e os arquivos do projeto são armazenados e versionados no GitHub, permitindo o trabalho colaborativo entre os integrantes da equipe.
+
+A aplicação móvel está sendo desenvolvida com React Native e Expo. Durante o desenvolvimento, o Expo é utilizado para executar e testar a aplicação em dispositivos móveis.
+
+O back-end, desenvolvido em NestJS, é responsável pelo processamento das requisições da aplicação e pela comunicação com o banco de dados MongoDB.
+
+A hospedagem definitiva da aplicação será definida pela equipe de acordo com as necessidades técnicas do projeto. Até o momento, o desenvolvimento, o versionamento e os testes da aplicação são realizados utilizando as ferramentas descritas anteriormente.
 
 > **Links Úteis**:
 >

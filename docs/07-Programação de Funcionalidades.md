@@ -2,21 +2,50 @@
 
 **Pré-requisitos:** Especificação do Projeto, Projeto de Interface, Metodologia, Arquitetura da Solução.
 
-Nesta etapa, é apresentado o planejamento de mapeamento entre os Requisitos Funcionais (RF) e Não Funcionais (RNF) do projeto **Não Joga Fora** e as estruturas, telas e artefatos de código a serem desenvolvidos nas etapas subsequentes.
+Nesta etapa, é apresentado o mapeamento entre os Requisitos Funcionais (RF) e Não Funcionais (RNF) definidos na **Especificação do Projeto** e os artefatos de código desenvolvidos nas etapas de implementação do projeto **Não Joga Fora** (aplicativo mobile em **React Native** e backend em **NestJS + MongoDB**).
 
 ---
-## 1. Mapeamento de Requisitos x Artefatos Planejados
 
-| Requisito Atendido | Artefatos a Serem Criados (React Native) | Estrutura de Dados / Armazenamento Planejado | Instruções para Futuro Acesso e Teste |
+## 1. Mapeamento de Requisitos x Artefatos Desenvolvidos
+
+| Requisito Atendido | Artefatos Criados | Estrutura de Dados / Persistência | Instruções para Acesso e Teste |
 | :--- | :--- | :--- | :--- |
-| **RF-001: Gestão de Usuários** *(Cadastro e Perfil)* | `src/screens/RegisterScreen.js`<br>`src/screens/LoginScreen.js`<br>`src/services/auth.js` | AsyncStorage: Chave `@NaoJogaFora:usuarios` | 1. Executar o app via Expo / Metro Bundler.<br>2. Navegar até a tela de Cadastro e criar uma nova conta.<br>3. Checar no AsyncStorage se o perfil foi criado com o saldo inicial de fichas. |
-| **RF-002: Publicação de Doações** *(Alimentos e Objetos)* | `src/screens/CreateDonationScreen.js`<br>`src/components/DonationCard.js` | AsyncStorage: Chave `@NaoJogaFora:itens_doacao` | 1. Acessar a aba "Anunciar".<br>2. Preencher título, categoria, foto (via `expo-image-picker`) e localização.<br>3. Confirmar a exibição do card no Feed Principal. |
-| **RF-003: Mural de Demandas** *(Pedidos da Comunidade)* | `src/screens/DemandsScreen.js`<br>`src/components/DemandCard.js` | AsyncStorage: Chave `@NaoJogaFora:demandas` | 1. Acessar a aba "Mural de Demandas".<br>2. Publicar um pedido de item específico.<br>3. Verificar a atualização em tempo real da lista pública no aplicativo. |
-| **RF-004: Reserva e Sistema de Fichas** | `src/screens/DonationDetailsScreen.js`<br>`src/services/tokens.js` | AsyncStorage: Chaves `@NaoJogaFora:usuarios` e `@NaoJogaFora:fichas` | 1. Abrir os detalhes de uma doação recente.<br>2. Tocar no botão "Reservar com Ficha".<br>3. Validar a redução de 1 ficha no perfil e a alteração do status para "Reservado". |
-| **RF-005: Confirmação de Entrega e Avaliação** | `src/screens/MyDonationsScreen.js`<br>`src/components/RatingModal.js` | AsyncStorage: Chaves `@NaoJogaFora:avaliacoes` | 1. Acessar "Minhas Doações/Reservas" e marcar o item como entregue.<br>2. Atribuir nota e avaliação sobre o outro usuário através do modal de feedback. |
-| **RNF-001: Geolocalização e Proximidade** | `src/services/location.js` | `expo-location` + AsyncStorage (`@NaoJogaFora:user_coords`) | 1. Conceder permissão de localização no dispositivo/emulador.<br>2. Verificar se as doações exibidas são ordenadas por proximidade geográfica. |
+| **RF-001:** Cadastro de Usuários<br>**RF-002:** Autenticação e Perfil<br>**RF-003:** Concessão de 10 Fichas Iniciais<br>**RF-005:** Validação de Acesso | `src/screens/RegisterScreen.jsx`<br>`src/screens/LoginScreen.jsx`<br>`src/screens/ProfileScreen.jsx`<br>`src/contexts/AuthContext.jsx`<br>`backend/src/auth/*`<br>`backend/src/users/*` | **MongoDB:** Coleção `Users`<br>**Estado Global:** `AuthContext`<br>**Storage Local:** `@NaoJogaFora:token` (AsyncStorage) | 1. Abrir o aplicativo móvel.<br>2. Acessar a tela de Cadastro e registrar um novo usuário informando nome, e-mail, senha e endereço/CEP.<br>3. Confirmar a concessão automática de 10 fichas iniciais no perfil.<br>4. Realizar o login e verificar as informações de perfil. |
+| **RF-004:** Cadastro de Doações (Categorias, Fotos e Validade com Alerta) | `src/screens/CreateDonationScreen.jsx`<br>`src/components/DonationForm.jsx`<br>`backend/src/donations/*` | **MongoDB:** Coleção `Donations` | 1. Clicar em "Anunciar Doação".<br>2. Preencher título, descrição, categoria e anexar fotos.<br>3. Para a categoria alimentos/higiene, informar a data de validade e observar o selo visual de "Resgate Urgente" ativado automaticamente para prazos curtos. |
+| **RF-006:** Listagem e Filtros de Doações/Demandas<br>**RF-010:** Cálculo de Distância Estimada | `src/screens/HomeScreen.jsx`<br>`src/components/DonationCard.jsx`<br>`src/services/locationService.js`<br>`backend/src/donations/*` | **MongoDB:** Coleção `Donations`<br>**Serviço:** API do Expo Location | 1. Navegar pelo feed da tela inicial.<br>2. Utilizar os filtros no topo da tela para filtrar por categoria, urgência e localização.<br>3. Verificar a indicação em quilômetros até o local de retirada de cada item. |
+| **RF-007:** Solicitação de Resgate<br>**RF-008:** Exigência de Ficha (< 48h)<br>**RF-009:** Resgate Gratuito (> 48h) | `src/screens/DonationDetailsScreen.jsx`<br>`src/contexts/TokenContext.jsx`<br>`backend/src/transactions/*` | **MongoDB:** Coleção `Transactions` e atualização em `Users` | 1. Selecionar um item recém-anunciado (< 48h) e solicitar o resgate, confirmando o débito de 1 ficha do saldo.<br>2. Selecionar um item cadastrado há mais de 48h sem solicitações e confirmar que o resgate é efetuado sem consumo de fichas. |
+| **RF-011:** Mural de Demandas com Raio Geográfico | `src/screens/DemandsScreen.jsx`<br>`src/screens/CreateDemandScreen.jsx`<br>`backend/src/demands/*` | **MongoDB:** Coleção `Demands` | 1. Acessar o "Mural de Demandas".<br>2. Criar uma nova solicitação de item ajustando a barra de raio de alcance (km).<br>3. Confirmar a exibição da demanda para outros usuários situados dentro do raio delimitado. |
+| **RF-012:** Histórico de Doações e Fichas | `src/screens/HistoryScreen.jsx`<br>`backend/src/history/*` | **MongoDB:** Coleções `Transactions` e `Donations` | 1. Acessar a aba "Histórico" no menu principal ou perfil.<br>2. Consultar o extrato de doações efetuadas, itens resgatados e entradas/saídas no saldo de fichas. |
+| **RF-013:** Avaliações entre Usuários<br>**RF-015:** Recompensa de Fichas por Doação Concluída | `src/screens/RatingScreen.jsx`<br>`src/components/RatingModal.jsx`<br>`backend/src/ratings/*` | **MongoDB:** Coleção `Ratings` | 1. Finalizar o resgate de um item.<br>2. Atribuir uma nota (estrelas) e um comentário para o usuário parceiro.<br>3. Verificar no extrato do doador o crédito de fichas de recompensa concedido pela doação concluída. |
+| **RF-014:** Leitura de QR Code para Validação de Resgate/Entrega | `src/screens/QRCodeScannerScreen.jsx`<br>`src/components/QRCodeGenerator.jsx` | Módulo de Câmera (Expo Camera / BarCodeScanner) | 1. No ponto de encontro, o doador exibe o QR Code gerado na tela do item.<br>2. O receptor abre a funcionalidade "Escanear QR Code" no app e aponta a câmera.<br>3. Confirmar a leitura, a mudança de status do item para "Doado" e a conclusão do resgate. |
+| **RNF-001 a RNF-012:** Responsividade, Segurança e Arquitetura | Arquitetura geral do app móvel e API backend | **Stack:** React Native Paper, React Navigation, Context API, NestJS, MongoDB (Mongoose), JWT, bcrypt | 1. Testar o tempo de resposta nas requisições da API (limite de até 3s).<br>2. Confirmar a proteção de rotas privadas por token JWT e criptografia de senhas (bcrypt).<br>3. Validar a navegação fluida e o layout responsivo em dispositivos Android e iOS. |
 
 ---
+
+## 2. Estrutura de Dados (MongoDB JSON Schemas)
+
+Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS utilizando Mongoose e persitidas no banco de dados MongoDB:
+
+### Coleção de Usuários (`Users`)
+```json
+[
+  {
+    "_id": "60d5ec49f1b2c12d881e4001",
+    "nome": "Marina Silva",
+    "email": "marina@email.com",
+    "senhaHash": "$2b$10$e8T1A...",
+    "endereco": {
+      "cep": "30100-000",
+      "coordenadas": {
+        "latitude": -19.9167,
+        "longitude": -43.9345
+      }
+    },
+    "saldoFichas": 10,
+    "avaliacaoMedia": 4.9,
+    "criadoEm": "2026-09-24T10:00:00Z"
+  }
+]---
 > **Links Úteis**:
 >
 > - [Trabalhando com HTML5 Local Storage e JSON](https://www.devmedia.com.br/trabalhando-com-html5-local-storage-e-json/29045)

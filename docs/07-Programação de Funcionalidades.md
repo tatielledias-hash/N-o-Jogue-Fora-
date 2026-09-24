@@ -1,6 +1,9 @@
-# Programação de Funcionalidades
+Programação de Funcionalidades
 
-<span style="color:red">Pré-requisitos: <a href="2-Especificação do Projeto.md"> Especificação do Projeto</a></span>, <a href="3-Projeto de Interface.md"> Projeto de Interface</a>, <a href="4-Metodologia.md"> Metodologia</a>, <a href="3-Projeto de Interface.md"> Projeto de Interface</a>, <a href="5-Arquitetura da Solução.md"> Arquitetura da Solução</a>
+**Pré-requisitos:** Especificação do Projeto, Projeto de Interface, Metodologia, Arquitetura da Solução.
+
+Nesta etapa, é apresentado o planejamento de mapeamento entre os Requisitos Funcionais (RF) e Não Funcionais (RNF) do projeto **Não Joga Fora** e 
+as estruturas, telas e artefatos de código a serem desenvolvidos nas etapas subsequentes.
 
 Implementação do sistema descritas por meio dos requisitos funcionais e/ou não funcionais. Deve relacionar os requisitos atendidos os artefatos criados (código fonte) além das estruturas de dados utilizadas e as instruções para acesso e verificação da implementação que deve estar funcional no ambiente de hospedagem.
 

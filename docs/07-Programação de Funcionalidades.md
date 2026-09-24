@@ -6,7 +6,7 @@ Nesta etapa, é apresentado o mapeamento entre os Requisitos Funcionais (RF) e N
 
 ---
 
-## 1. Mapeamento de Requisitos x Artefatos Desenvolvidos
+## 1. Mapeamento de Requisitos 
 
 | Requisito Atendido | Artefatos Criados | Estrutura de Dados / Persistência | Instruções para Acesso e Teste |
 | :--- | :--- | :--- | :--- |

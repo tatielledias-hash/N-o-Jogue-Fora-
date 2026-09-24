@@ -24,7 +24,7 @@ Nesta etapa, é apresentado o mapeamento entre os Requisitos Funcionais (RF) e N
 
 ## 2. Estrutura de Dados (MongoDB JSON Schemas)
 
-Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS utilizando Mongoose e persitidas no banco de dados MongoDB:
+Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS utilizando Mongoose e persistidas no banco de dados MongoDB:
 
 ### Coleção de Usuários (`Users`)
 ```json
@@ -46,40 +46,3 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "criadoEm": "2026-09-24T10:00:00Z"
   }
 ]
-### Coleção de Doações (`Donations`)
-[
-  {
-    "_id": "60d5ec49f1b2c12d881e4002",
-    "titulo": "Pacote de Arroz 5kg",
-    "descricao": "Pacote lacrado, dentro do prazo de validade",
-    "categoria": "alimentos",
-    "fotos": ["[https://servidor.com/imagem1.jpg](https://servidor.com/imagem1.jpg)"],
-    "validade": "2026-10-15T00:00:00Z",
-    "statusUrgencia": true,
-    "estadoConservacao": "Novo",
-    "doadorId": "60d5ec49f1b2c12d881e4001",
-    "status": "DISPONIVEL",
-    "dataPublicacao": "2026-09-24T10:00:00Z"
-  }
-]
-
-[
-  {
-    "_id": "60d5ec49f1b2c12d881e4003",
-    "solicitanteId": "60d5ec49f1b2c12d881e4001",
-    "titulo": "Escrivaninha ou mesa pequena de estudos",
-    "categoria": "casa",
-    "descricao": "Necessário para montar cantinho de estudos no novo apartamento",
-    "raioAlcanceKm": 5,
-    "status": "ABERTO",
-    "dataCriacao": "2026-09-24T12:00:00Z"
-  }
-]
----
-> **Links Úteis**:
->
-> - [Trabalhando com HTML5 Local Storage e JSON](https://www.devmedia.com.br/trabalhando-com-html5-local-storage-e-json/29045)
-> - [JSON Tutorial](https://www.w3resource.com/JSON)
-> - [JSON Data Set Sample](https://opensource.adobe.com/Spry/samples/data_region/JSONDataSetSample.html)
-> - [JSON - Introduction (W3Schools)](https://www.w3schools.com/js/js_json_intro.asp)
-> - [JSON Tutorial (TutorialsPoint)](https://www.tutorialspoint.com/json/index.htm)

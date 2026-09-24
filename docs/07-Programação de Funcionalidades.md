@@ -27,6 +27,7 @@ Nesta etapa, é apresentado o mapeamento entre os Requisitos Funcionais (RF) e N
 Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS utilizando Mongoose e persistidas no banco de dados MongoDB:
 
 ### Coleção de Usuários (`Users`)
+```json
 [
   {
     "_id": "60d5ec49f1b2c12d881e4001",

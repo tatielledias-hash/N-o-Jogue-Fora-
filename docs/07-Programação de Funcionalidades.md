@@ -27,7 +27,6 @@ Nesta etapa, é apresentado o mapeamento entre os Requisitos Funcionais (RF) e N
 Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS utilizando Mongoose e persistidas no banco de dados MongoDB:
 
 ### Coleção de Usuários (`Users`)
-```json
 [
   {
     "_id": "60d5ec49f1b2c12d881e4001",
@@ -46,3 +45,48 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "criadoEm": "2026-09-24T10:00:00Z"
   }
 ]
+
+### Coleção de Doações (`Donations`)
+[
+  {
+    "_id": "60d5ec49f1b2c12d881e4002",
+    "titulo": "Pacote de Arroz 5kg",
+    "descricao": "Pacote lacrado, dentro do prazo de validade",
+    "categoria": "alimentos",
+    "fotos": ["https://servidor.com/imagem1.jpg"],
+    "validade": "2026-10-15T00:00:00Z",
+    "statusUrgencia": true,
+    "estadoConservacao": "Novo",
+    "doadorId": "60d5ec49f1b2c12d881e4001",
+    "status": "DISPONIVEL",
+    "dataPublicacao": "2026-09-24T10:00:00Z"
+  }
+]
+
+### Coleção do Mural de Demandas (`Demands`)
+[
+  {
+    "_id": "60d5ec49f1b2c12d881e4003",
+    "solicitanteId": "60d5ec49f1b2c12d881e4001",
+    "titulo": "Roupas infantis de frio (tamanho 4 a 6)",
+    "categoria": "roupas",
+    "descricao": "Preciso de agasalhos ou blusas de frio seminovas para doação na comunidade",
+    "raioAlcanceKm": 5,
+    "status": "ABERTO",
+    "dataCriacao": "2026-09-24T12:00:00Z"
+  }
+]
+
+---
+
+## 3. Evidências de Planejamento e Acompanhamento
+
+> **Nota:** Como a etapa atual contempla o planejamento técnico e a documentação dos artefatos (com desenvolvimento do código previsto a partir de outubro), as evidências abaixo registram a organização das tarefas e o histórico de commits da documentação do projeto.
+
+### Quadro Visual de Tarefas (GitHub Projects)
+![Planejamento no GitHub Projects](img/github-projects.png)
+*Figura 1: Backlog de tarefas e planejamento do desenvolvimento por integrante no GitHub Projects.*
+
+### Gráfico de Contribuições e Histórico de Commits
+![Histórico de Commits da Documentação](img/github-commits.png)
+*Figura 2: Registro de commits e contribuição dos membros na elaboração dos documentos da solução.*

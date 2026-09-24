@@ -46,8 +46,9 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "criadoEm": "2026-09-24T10:00:00Z"
   }
 ]
-
+```
 ### Coleção de Doações (`Donations`)
+```json
 [
   {
     "_id": "60d5ec49f1b2c12d881e4002",
@@ -63,8 +64,9 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "dataPublicacao": "2026-09-24T10:00:00Z"
   }
 ]
-
+```
 ### Coleção do Mural de Demandas (`Demands`)
+```json
 [
   {
     "_id": "60d5ec49f1b2c12d881e4003",
@@ -77,7 +79,7 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "dataCriacao": "2026-09-24T12:00:00Z"
   }
 ]
-
+```
 ---
 
 ## 3. Evidências de Planejamento e Acompanhamento

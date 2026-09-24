@@ -46,6 +46,35 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "criadoEm": "2026-09-24T10:00:00Z"
   }
 ]
+### Coleção de Doações (`Donations`)
+[
+  {
+    "_id": "60d5ec49f1b2c12d881e4002",
+    "titulo": "Pacote de Arroz 5kg",
+    "descricao": "Pacote lacrado, dentro do prazo de validade",
+    "categoria": "alimentos",
+    "fotos": ["[https://servidor.com/imagem1.jpg](https://servidor.com/imagem1.jpg)"],
+    "validade": "2026-10-15T00:00:00Z",
+    "statusUrgencia": true,
+    "estadoConservacao": "Novo",
+    "doadorId": "60d5ec49f1b2c12d881e4001",
+    "status": "DISPONIVEL",
+    "dataPublicacao": "2026-09-24T10:00:00Z"
+  }
+]
+
+[
+  {
+    "_id": "60d5ec49f1b2c12d881e4003",
+    "solicitanteId": "60d5ec49f1b2c12d881e4001",
+    "titulo": "Escrivaninha ou mesa pequena de estudos",
+    "categoria": "casa",
+    "descricao": "Necessário para montar cantinho de estudos no novo apartamento",
+    "raioAlcanceKm": 5,
+    "status": "ABERTO",
+    "dataCriacao": "2026-09-24T12:00:00Z"
+  }
+]
 ---
 > **Links Úteis**:
 >

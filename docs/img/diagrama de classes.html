@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagrama de Classes - Nao Joga Fora</title>
+<style>
+:root{--bg:#f7f8fc}
+body{margin:0;background:var(--bg);font-family:Verdana,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+svg{display:block;width:100%;height:auto}
+.wrap{max-width:1650px;margin:0 auto;overflow-x:auto}
+</style></head>
+<body><div class="wrap"><svg id="c" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<script>
+const COL={
+ purple:{h:'#8677c9',b:'#e4defb',bd:'#4b3f91'},
+ green:{h:'#4fbe86',b:'#d7f8e3',bd:'#1f7a4d'},
+ yellow:{h:'#f3c94f',b:'#fdefb8',bd:'#b8860b'},
+ blue:{h:'#57a8de',b:'#d3ecfa',bd:'#1f5f8b'},
+ pink:{h:'#e2726f',b:'#fbdddb',bd:'#922b21'},
+ cyan:{h:'#5cc9cc',b:'#d7f5f5',bd:'#1a7a7d'},
+ gray:{h:'#96a1b3',b:'#e6e9ee',bd:'#4a5568'}
+};
+const HDR=34,PAD=8,LH=20,GAP=12,PADB=10;
+const nodes=[
+{id:'usuario',t:'Usuario',x:50,y:90,w:340,color:'purple',
+ a:['- id: int','- nome: string','- email: string','- telefone: string','- senha: string','- endereco: string','- latitude: double','- longitude: double','- avaliacaoMedia: double'],
+ m:['+ cadastrar(): void','+ fazerLogin(): boolean','+ atualizarPerfil(): void','+ avaliarUsuario(): void','+ verItensProximos(): List<Item>']},
+{id:'item',t:'Item',x:560,y:90,w:340,color:'green',
+ a:['- id: int','- nome: string','- descricao: string','- tipo: string  // alimento ou objeto','- status: string  // disponivel, reservado...','- dataPublicacao: Date','- dataValidade: Date','- imagem: string','- longitude: double','- latitude: double'],
+ m:['+ publicar(): void','+ atualizarStatus(): void','+ verDetalhes(): Item']},
+{id:'categoria',t:'Categoria',x:1090,y:90,w:280,color:'yellow',
+ a:['- id: int','- nome: string','- descricao: string'],
+ m:['+ listarItens(): List<Item>','+ obterNome(): string']},
+{id:'doador',t:'Doador',x:50,y:0,w:260,color:'blue',
+ a:['- id: int','- endereco: string','- latitude: double','- longitude: double'],
+ m:['+ atualizarEndereco(): void','+ obterLocalizacao(): string']},
+{id:'receptor',t:'Receptor',x:350,y:0,w:240,color:'blue',
+ a:['- interesse: string'],
+ m:['+ solicitarItem(): void','+ acompanharSolicitacoes(): void']},
+{id:'solicitacao',t:'Solicitacao',x:630,y:0,w:300,color:'pink',
+ a:['- id: int','- dataSolicitacao: Date','- status: string  // pendente, aceita...','- mensagem: string'],
+ m:['+ enviar(): void','+ aceitar(): void','+ recusar(): void','+ cancelar(): void']},
+{id:'entrega',t:'Entrega',x:1080,y:0,w:280,color:'cyan',
+ a:['- id: int','- dataEntrega: Date','- status: string // em andamento...','- enderecoEntrega: string'],
+ m:['+ confirmarEntrega(): void','+ cancelarEntrega(): void']},
+{id:'localizacao',t:'Localizacao',x:50,y:0,w:260,color:'blue',
+ a:['- id: int','- endereco: string','- latitude: double','- longitude: double'],
+ m:['+ atualizarEndereco(): void','+ obterLocalizacao(): string']},
+{id:'muraldemanda',t:'MuralDemanda',x:350,y:0,w:300,color:'green',
+ a:['- id: int','- titulo: string','- descricao: string','- categoria: string','- dataPublicacao: Date','- status: string'],
+ m:['+ criarDemanda(): void','+ atualizarStatus(): void','+ verDemandas(): List<MuralDemanda>']},
+{id:'ficha',t:'Ficha',x:700,y:0,w:260,color:'purple',
+ a:['- id: int','- quantidade: int','- dataUso: Date'],
+ m:['+ debitar(): void','+ adicionar(): void','+ consultarSaldo(): int']},
+{id:'avaliacao',t:'Avaliacao',x:1080,y:0,w:280,color:'gray',
+ a:['- id: int','- nota: int  // 1 a 5','- comentario: string','- data: Date'],
+ m:['+ enviar(): void']}
+];
+const nm={}; nodes.forEach(n=>{n.h=HDR+PAD+n.a.length*LH+GAP+n.m.length*LH+PADB; nm[n.id]=n;});
+const row1=['usuario','item','categoria'];
+const row2=['doador','receptor','solicitacao','entrega'];
+const row3=['localizacao','muraldemanda','ficha','avaliacao'];
+let row1H=Math.max(...row1.map(id=>nm[id].h));
+let row2Y=90+row1H+70;
+row2.forEach(id=>nm[id].y=row2Y);
+let row2H=Math.max(...row2.map(id=>nm[id].h));
+let row3Y=row2Y+row2H+70;
+row3.forEach(id=>nm[id].y=row3Y);
+let row3H=Math.max(...row3.map(id=>nm[id].h));
+let belowY=row3Y+row3H+35;
+let legendY=belowY+55;
+let totalH=legendY+230;
+let totalW=1650;
+
+function EP(id,edge,f=0.5){const n=nm[id];
+ if(edge=='top')return{x:n.x+n.w*f,y:n.y};
+ if(edge=='bottom')return{x:n.x+n.w*f,y:n.y+n.h};
+ if(edge=='left')return{x:n.x,y:n.y+n.h*f};
+ if(edge=='right')return{x:n.x+n.w,y:n.y+n.h*f};}
+
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('c');
+svg.setAttribute('viewBox',`0 0 ${totalW} ${totalH}`);
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function txt(x,y,s,attrs){const t=el('text',Object.assign({x,y,'font-family':'Verdana,Arial,sans-serif'},attrs));t.textContent=s;svg.appendChild(t);return t;}
+
+// title
+txt(totalW/2,50,'Diagrama de Classes \u2013 Nao Joga Fora',{'text-anchor':'middle','font-size':30,'font-weight':'bold',fill:'#16213e'});
+
+function drawNode(n){
+ const c=COL[n.color];
+ const g=el('g',{});
+ g.appendChild(el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:6,fill:n.color=='yellow'?'#fdefb8':c.b,stroke:c.bd,'stroke-width':1.6}));
+ g.appendChild(el('rect',{x:n.x,y:n.y,width:n.w,height:HDR,rx:6,fill:c.h,stroke:c.bd,'stroke-width':1.6}));
+ g.appendChild(el('rect',{x:n.x,y:n.y+HDR-6,width:n.w,height:6,fill:c.h}));
+ g.appendChild(el('text',{x:n.x+n.w/2,y:n.y+22,'text-anchor':'middle','font-size':17,'font-weight':'bold',fill:'#16213e'})).textContent=n.t;
+ let cy=n.y+HDR+PAD+14;
+ n.a.forEach(line=>{g.appendChild(el('text',{x:n.x+12,y:cy,'font-size':13,fill:'#1a1a2e'})).textContent=line;cy+=LH;});
+ g.appendChild(el('line',{x1:n.x,y1:n.y+HDR+PAD+n.a.length*LH+GAP/2,x2:n.x+n.w,y2:n.y+HDR+PAD+n.a.length*LH+GAP/2,stroke:c.bd,'stroke-width':1}));
+ cy=n.y+HDR+PAD+n.a.length*LH+GAP+14;
+ n.m.forEach(line=>{g.appendChild(el('text',{x:n.x+12,y:cy,'font-size':13,fill:'#1a1a2e'})).textContent=line;cy+=LH;});
+ svg.appendChild(g);
+}
+nodes.forEach(drawNode);
+
+function poly(pts,{label,m1,m2,diamond}={}){
+ const d='M '+pts.map(p=>p.x+' '+p.y).join(' L ');
+ svg.appendChild(el('path',{d,fill:'none',stroke:'#1a1a2e','stroke-width':1.6}));
+ if(diamond){
+  const a=pts[pts.length-2],b=pts[pts.length-1];
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+  const cx=b.x-ux*14, cy2=b.y-uy*14;
+  const p1={x:b.x,y:b.y},p2={x:cx-uy*7,y:cy2+ux*7},p3={x:b.x-ux*28,y:b.y-uy*28},p4={x:cx+uy*7,y:cy2-ux*7};
+  svg.appendChild(el('polygon',{points:`${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`,fill:'#1a1a2e'}));
+ }
+ if(label){
+  let mi=Math.floor((pts.length-1)/2);
+  let a=pts[mi],b=pts[mi+1]||pts[mi];
+  let lx=(a.x+b.x)/2, ly=(a.y+b.y)/2-6;
+  svg.appendChild(el('text',{x:lx,y:ly,'font-size':14,'font-weight':'bold',fill:'#16213e','text-anchor':'middle'})).textContent=label;
+ }
+ if(m1)svg.appendChild(el('text',{x:pts[0].x+8,y:pts[0].y-6,'font-size':12,fill:'#16213e'})).textContent=m1;
+ if(m2)svg.appendChild(el('text',{x:pts[pts.length-1].x+8,y:pts[pts.length-1].y-6,'font-size':12,fill:'#16213e'})).textContent=m2;
+}
+
+// C1 usuario -> item "cria"
+poly([EP('usuario','right',.25),EP('item','left',.25)],{label:'cria',m1:'1',m2:'0..*'});
+// C2 usuario -> solicitacao "realiza"
+{let p1=EP('usuario','bottom',.55),p2={x:p1.x,y:row2Y-40},p3={x:nm.solicitacao.x+nm.solicitacao.w*.6,y:p2.y},p4=EP('solicitacao','top',.6);
+ poly([p1,p2,p3,p4],{label:'realiza',m1:'1',m2:'0..*'});}
+// C3 item -> categoria composicao "pertence a"
+poly([EP('item','right',.2),EP('categoria','left',.2)],{label:'pertence a',m1:'0..*',m2:'1',diamond:true});
+// C4 item -> solicitacao "possui"
+{let p1=EP('item','bottom',.25),p2={x:p1.x,y:row2Y-20},p3={x:nm.solicitacao.x+nm.solicitacao.w*.25,y:p2.y},p4=EP('solicitacao','top',.25);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'1',m2:'0..*'});}
+// C5 solicitacao -> ficha "possui"
+{let p1=EP('solicitacao','bottom',.5),p2={x:p1.x,y:row3Y-30},p3={x:nm.ficha.x+nm.ficha.w*.4,y:p2.y},p4=EP('ficha','top',.4);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'1',m2:'0..*'});}
+// C6 usuario -> ficha "recebe"
+{let p1=EP('usuario','bottom',.45),p2={x:p1.x,y:belowY},p3={x:nm.ficha.x+nm.ficha.w*.5,y:belowY},p4=EP('ficha','bottom',.5);
+ poly([p1,p2,p3,p4],{label:'recebe',m1:'1',m2:'0..*'});}
+// C7 item -> ficha "possui" (NOVO)
+{let p1=EP('item','bottom',.6),p2={x:p1.x,y:row2Y-20},p3={x:nm.solicitacao.x+nm.solicitacao.w+50,y:p2.y},p4={x:p3.x,y:nm.ficha.y+nm.ficha.h*.35},p5=EP('ficha','right',.35);
+ poly([p1,p2,p3,p4,p5],{label:'possui',m1:'1',m2:'0..*'});}
+// C8 item -> entrega "possui"
+{let p1=EP('item','right',.65),p2={x:nm.entrega.x-40,y:p1.y},p3={x:p2.x,y:nm.entrega.y+nm.entrega.h*.3},p4=EP('entrega','left',.3);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'0..*',m2:'0..1'});}
+// C9 usuario -> doador "possui"
+{let p1=EP('usuario','bottom',.15),p2={x:p1.x,y:row2Y-20},p3={x:nm.doador.x+nm.doador.w*.3,y:p2.y},p4=EP('doador','top',.3);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'1',m2:'0..*'});}
+// C10 usuario -> receptor "possui"
+{let p1=EP('usuario','bottom',.3),p2={x:p1.x,y:row2Y-14},p3={x:nm.receptor.x+nm.receptor.w*.4,y:p2.y},p4=EP('receptor','top',.4);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'1',m2:'0..*'});}
+// C11 usuario -> localizacao "possui"
+{let p1=EP('usuario','left',.55),p2={x:nm.usuario.x-40,y:p1.y},p3={x:p2.x,y:nm.localizacao.y+nm.localizacao.h*.4},p4=EP('localizacao','left',.4);
+ poly([p1,p2,p3,p4],{label:'possui',m1:'1',m2:'0..*'});}
+// C12 usuario -> muraldemanda "publica"
+{let p1=EP('usuario','bottom',.62),p2={x:p1.x,y:row3Y-40},p3={x:nm.muraldemanda.x+nm.muraldemanda.w*.3,y:p2.y},p4=EP('muraldemanda','top',.3);
+ poly([p1,p2,p3,p4],{label:'publica',m2:'0..*'});}
+// C13 usuario -> avaliacao "avalia" (assumido - verificar)
+{let p1=EP('usuario','bottom',.78),p2={x:p1.x,y:belowY+40},p3={x:nm.avaliacao.x+nm.avaliacao.w*.5,y:belowY+40},p4=EP('avaliacao','bottom',.5);
+ poly([p1,p2,p3,p4],{label:'avalia',m1:'1',m2:'0..*'});}
+
+// legenda
+{const lx=50,ly=legendY,lw=280,lh=190;
+ svg.appendChild(el('rect',{x:lx,y:ly,width:lw,height:lh,fill:'#fff',stroke:'#333','stroke-width':1.4,rx:4}));
+ svg.appendChild(el('rect',{x:lx,y:ly,width:lw,height:26,fill:'#eef0f4'}));
+ svg.appendChild(el('text',{x:lx+10,y:ly+18,'font-size':14,'font-weight':'bold',fill:'#16213e'})).textContent='Legenda';
+ const items=[['Generaliza\u00e7\u00e3o (heran\u00e7a)'],['Composi\u00e7\u00e3o'],['Associa\u00e7\u00e3o'],['Multiplicidade  ex: 1..*']];
+ items.forEach((it,i)=>{const y=ly+50+i*34;
+  svg.appendChild(el('line',{x1:lx+15,y1:y,x2:lx+55,y2:y,stroke:'#16213e','stroke-width':1.6}));
+  svg.appendChild(el('text',{x:lx+65,y:y+5,'font-size':13,fill:'#16213e'})).textContent=it[0];
+ });
+}
+</script>
+</body></html>

@@ -45,7 +45,8 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
     "avaliacaoMedia": 4.9,
     "criadoEm": "2026-09-24T10:00:00Z"
   }
-]---
+]
+---
 > **Links Úteis**:
 >
 > - [Trabalhando com HTML5 Local Storage e JSON](https://www.devmedia.com.br/trabalhando-com-html5-local-storage-e-json/29045)

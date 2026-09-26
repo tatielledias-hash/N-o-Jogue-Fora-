@@ -60,11 +60,31 @@ A figura a seguir apresenta a interação entre as principais tecnologias utiliz
 
 O projeto Não Joga Fora encontra-se em fase de desenvolvimento. O código-fonte e os arquivos do projeto são armazenados e versionados no GitHub, permitindo o trabalho colaborativo entre os integrantes da equipe.
 
-A aplicação móvel está sendo desenvolvida com React Native e Expo. Durante o desenvolvimento, o Expo é utilizado para executar e testar a aplicação em dispositivos móveis.
+A aplicação móvel está sendo desenvolvida com React Native e Expo, sendo o Expo utilizado para executar e testar a aplicação em dispositivos móveis. O back-end é desenvolvido em NestJS e realiza o processamento das requisições e a comunicação com o banco de dados MongoDB.
 
-O back-end, desenvolvido em NestJS, é responsável pelo processamento das requisições da aplicação e pela comunicação com o banco de dados MongoDB.
+A plataforma de hospedagem definitiva será definida pela equipe considerando os seguintes requisitos:
 
-A plataforma de hospedagem definitiva da aplicação será definida pela equipe de acordo com as necessidades técnicas do projeto. Até o momento, o desenvolvimento, o versionamento e os testes da aplicação são realizados utilizando as ferramentas descritas anteriormente.
+- **Capacidade:** A infraestrutura deverá possuir recursos suficientes para suportar o funcionamento da aplicação e o armazenamento das informações do sistema.
+
+- **Segurança:** A solução de hospedagem deverá contribuir para a proteção dos dados dos usuários e para uma comunicação segura entre a aplicação, o back-end e o banco de dados.
+
+- **Desempenho:** A infraestrutura deverá permitir que as principais operações da aplicação sejam executadas com tempo de resposta adequado, proporcionando uma boa experiência aos usuários.
+
+Até o momento, o desenvolvimento, o versionamento e os testes da aplicação são realizados utilizando as ferramentas definidas pela equipe.
+
+### Lançamento
+
+O projeto Não Joga Fora encontra-se em fase de desenvolvimento e, até o momento, a aplicação ainda não foi disponibilizada publicamente em lojas de aplicativos.
+
+Durante o desenvolvimento, a aplicação móvel é executada e testada utilizando o Expo, permitindo que a equipe acompanhe o funcionamento das funcionalidades implementadas.
+
+Para o lançamento da aplicação, serão considerados os seguintes aspectos:
+
+- **Plataforma:** Definição do meio adequado para disponibilização da aplicação aos usuários.
+
+- **Testes:** Realização de testes das principais funcionalidades antes da disponibilização da aplicação.
+
+- **Suporte e Feedback:** Acompanhamento das avaliações e dos feedbacks dos usuários após o lançamento, permitindo identificar possíveis melhorias e correções.
 
 > **Links Úteis**:
 >
@@ -86,6 +106,7 @@ Com base na norma ISO/IEC 25010, foram selecionadas características e subcaract
 | Confiabilidade | Disponibilidade | Garantir que as principais funcionalidades da aplicação estejam disponíveis para utilização. | Percentual de tempo em que o sistema permanece disponível durante o período de testes. |
 | Segurança | Confidencialidade | Proteger os dados dos usuários contra acessos não autorizados. | Quantidade de falhas relacionadas ao acesso não autorizado identificadas nos testes. |
 | Eficiência de Desempenho | Comportamento em relação ao tempo | Garantir que as principais operações da aplicação sejam executadas em tempo adequado. | Tempo médio de resposta das principais operações do sistema. |
+| Manutenibilidade |Modularidade | Manter a aplicação organizada em componentes e módulos, facilitando alterações, correções e inclusão de novas funcionalidades. | Quantidade de módulos ou componentes que podem ser alterados sem impactar outras partes do sistema.
 
 As métricas definidas permitirão que a equipe acompanhe a qualidade do sistema durante o desenvolvimento, identifique possíveis problemas e realize melhorias antes da disponibilização da aplicação.
 

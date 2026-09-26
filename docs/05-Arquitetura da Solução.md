@@ -75,12 +75,21 @@ A hospedagem definitiva da aplicação será definida pela equipe de acordo com 
 
 ## Qualidade de Software
 
-Conceituar qualidade de fato é uma tarefa complexa, mas ela pode ser vista como um método gerencial que através de procedimentos disseminados por toda a organização, busca garantir um produto final que satisfaça às expectativas dos stakeholders.
+A qualidade de software é importante para garantir que o sistema Não Joga Fora atenda aos requisitos definidos e proporcione uma experiência adequada aos seus usuários.
 
-No contexto de desenvolvimento de software, qualidade pode ser entendida como um conjunto de características a serem satisfeitas, de modo que o produto de software atenda às necessidades de seus usuários. Entretanto, tal nível de satisfação nem sempre é alcançado de forma espontânea, devendo ser continuamente construído. Assim, a qualidade do produto depende fortemente do seu respectivo processo de desenvolvimento.
+Com base na norma ISO/IEC 25010, foram selecionadas características e subcaracterísticas de qualidade consideradas relevantes para o desenvolvimento do projeto. Essas características serão utilizadas como referência durante o desenvolvimento e os testes da aplicação.
 
-A norma internacional ISO/IEC 25010, que é uma atualização da ISO/IEC 9126, define oito características e 30 subcaracterísticas de qualidade para produtos de software.
-Com base nessas características e nas respectivas sub-características, identifique as sub-características que sua equipe utilizará como base para nortear o desenvolvimento do projeto de software considerando-se alguns aspectos simples de qualidade. Justifique as subcaracterísticas escolhidas pelo time e elenque as métricas que permitirão a equipe avaliar os objetos de interesse.
+| Característica | Subcaracterística | Justificativa | Métrica |
+|---|---|---|---|
+| Adequação Funcional | Completude funcional | Garantir que as funcionalidades definidas nos requisitos do sistema sejam implementadas. | Percentual de requisitos funcionais implementados e testados. |
+| Usabilidade | Operabilidade | Facilitar a utilização das funcionalidades da aplicação, como cadastrar, consultar, solicitar e doar itens. | Percentual de tarefas concluídas com sucesso durante os testes. |
+| Confiabilidade | Disponibilidade | Garantir que as principais funcionalidades da aplicação estejam disponíveis para utilização. | Percentual de testes executados sem falhas que impeçam o uso da funcionalidade. |
+| Segurança | Confidencialidade | Proteger os dados dos usuários contra acessos não autorizados. | Quantidade de falhas relacionadas ao acesso não autorizado identificadas nos testes. |
+| Eficiência de Desempenho | Comportamento em relação ao tempo | Garantir que as principais operações da aplicação sejam executadas em tempo adequado. | Tempo médio de resposta das principais operações do sistema. |
+
+As métricas definidas permitirão que a equipe acompanhe a qualidade do sistema durante o desenvolvimento, identifique possíveis problemas e realize melhorias antes da disponibilização da aplicação.
+
+
 
 > **Links Úteis**:
 >

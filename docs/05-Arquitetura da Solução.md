@@ -41,7 +41,7 @@ Para o desenvolvimento do projeto Não Joga Fora, são utilizadas tecnologias e 
 
 - **React Native**: Framework utilizado para o desenvolvimento da interface da aplicação móvel.
 
-- **NestJS**: Framework utilizado no desenvolvimento do back-end, responsável pela lógica da aplicação e pela comunicação entre a interface e o banco de dados.
+- **NestJS**: Framework utilizado no desenvolvimento do back-end, responsável pela lógica da aplicação, pelo processamento das requisições e pela comunicação com o banco de dados.
   
 - **MongoDB**: Banco de dados não relacional utilizado para o armazenamento das informações do sistema.
 - **Expo**: Plataforma utilizada para desenvolvimento e testes da aplicação móvel, permitindo visualizar e executar o projeto em dispositivos móveis.
@@ -64,7 +64,7 @@ A aplicação móvel está sendo desenvolvida com React Native e Expo. Durante o
 
 O back-end, desenvolvido em NestJS, é responsável pelo processamento das requisições da aplicação e pela comunicação com o banco de dados MongoDB.
 
-A hospedagem definitiva da aplicação será definida pela equipe de acordo com as necessidades técnicas do projeto. Até o momento, o desenvolvimento, o versionamento e os testes da aplicação são realizados utilizando as ferramentas descritas anteriormente.
+A plataforma de hospedagem definitiva da aplicação será definida pela equipe de acordo com as necessidades técnicas do projeto. Até o momento, o desenvolvimento, o versionamento e os testes da aplicação são realizados utilizando as ferramentas descritas anteriormente.
 
 > **Links Úteis**:
 >
@@ -83,7 +83,7 @@ Com base na norma ISO/IEC 25010, foram selecionadas características e subcaract
 |---|---|---|---|
 | Adequação Funcional | Completude funcional | Garantir que as funcionalidades definidas nos requisitos do sistema sejam implementadas. | Percentual de requisitos funcionais implementados e testados. |
 | Usabilidade | Operabilidade | Facilitar a utilização das funcionalidades da aplicação, como cadastrar, consultar, solicitar e doar itens. | Percentual de tarefas concluídas com sucesso durante os testes. |
-| Confiabilidade | Disponibilidade | Garantir que as principais funcionalidades da aplicação estejam disponíveis para utilização. | Percentual de testes executados sem falhas que impeçam o uso da funcionalidade. |
+| Confiabilidade | Disponibilidade | Garantir que as principais funcionalidades da aplicação estejam disponíveis para utilização. | Percentual de tempo em que o sistema permanece disponível durante o período de testes. |
 | Segurança | Confidencialidade | Proteger os dados dos usuários contra acessos não autorizados. | Quantidade de falhas relacionadas ao acesso não autorizado identificadas nos testes. |
 | Eficiência de Desempenho | Comportamento em relação ao tempo | Garantir que as principais operações da aplicação sejam executadas em tempo adequado. | Tempo médio de resposta das principais operações do sistema. |
 

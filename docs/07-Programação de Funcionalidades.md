@@ -87,7 +87,7 @@ Abaixo estão detalhadas as estruturas de dados modeladas no backend em NestJS u
 > **Nota:** Como a etapa atual contempla o planejamento técnico e a documentação dos artefatos (com desenvolvimento do código previsto a partir de outubro), as evidências abaixo registram a organização das tarefas e o histórico de commits da documentação do projeto.
 
 ### Quadro Visual de Tarefas (GitHub Projects)
-![Planejamento no GitHub Projects](./img/quadro-kanban.png)
+![Planejamento no GitHub Projects](img/quadro-kanban.png)
 *Figura 1: Backlog de tarefas e planejamento do desenvolvimento por integrante no GitHub Projects.*
 
 ### Gráfico de Contribuições e Histórico de Commits

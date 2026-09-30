@@ -21,7 +21,7 @@ As referências abaixo irão auxiliá-lo na geração do artefato “Diagrama de
 
 O Modelo ER representa através de um diagrama como as entidades (coisas, objetos) se relacionam entre si na aplicação interativa.]
 
-![Modelo ER](img/Modelo-ER.png) 
+![Modelo ER](img/modelo-er.png) 
 
 As referências abaixo irão auxiliá-lo na geração do artefato “Modelo ER”.
 

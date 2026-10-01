@@ -1,91 +1,77 @@
 # Metodologia
 
-A metodologia adotada pela equipe para o desenvolvimento do projeto **Não Joga Fora** utiliza uma abordagem ágil, com divisão de responsabilidades entre os integrantes e acompanhamento das atividades por meio do GitHub e do GitHub Projects.
+A metodologia adotada pela equipe para o desenvolvimento do projeto **Não Joga Fora** utiliza uma abordagem ágil, tendo o **SCRUM** como referência e o **GitHub Projects** como ferramenta para organização e acompanhamento das atividades por meio de um quadro Kanban.
 
-Durante a primeira etapa do projeto, a equipe concentrou-se na definição do problema, objetivos, público-alvo, personas, histórias de usuário, requisitos, restrições, casos de uso e demais elementos da especificação da solução. A partir dessa definição, as atividades das etapas seguintes foram distribuídas entre os integrantes de acordo com as responsabilidades estabelecidas pela equipe.
-
-A organização do projeto utiliza o GitHub para hospedagem e controle do código-fonte e da documentação, enquanto o GitHub Projects é utilizado para acompanhamento das tarefas e do andamento do desenvolvimento por meio de um quadro Kanban.
+A equipe trabalha de forma colaborativa, com divisão de responsabilidades entre os integrantes. O **GitHub** é utilizado para hospedagem do projeto, controle de versão, documentação e gerenciamento das Issues, enquanto o **GitHub Projects** permite acompanhar o andamento das tarefas até sua conclusão.
 
 ## Relação de Ambientes de Trabalho
 
-Os artefatos do projeto são desenvolvidos e gerenciados utilizando diferentes plataformas e ferramentas, cada uma com uma finalidade específica.
+Os artefatos do projeto serão desenvolvidos utilizando **React Native** como framework principal para a construção da aplicação móvel. Os testes e validações serão realizados em dispositivos móveis físicos e emuladores. A tabela abaixo apresenta os ambientes de trabalho e suas respectivas plataformas:
 
-| Ambiente | Plataforma/Ferramenta | Finalidade | Link de Acesso |
-| :--- | :--- | :--- | :--- |
-| Controle de versão e repositório | GitHub | Hospedagem do código-fonte, documentação, Issues e colaboração entre os integrantes | [Repositório do projeto](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t2-naojogafora) |
-| Gerenciamento de projeto | GitHub Projects | Organização das atividades e acompanhamento do andamento do projeto por meio do quadro Kanban | [GitHub Projects](https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3004/views/1) |
-| Controle de versão local | Git | Registro e gerenciamento das alterações realizadas nos arquivos do projeto | [Git](https://git-scm.com/) |
-| Desenvolvimento | Visual Studio Code | Edição e desenvolvimento dos arquivos e códigos da aplicação | [Visual Studio Code](https://code.visualstudio.com/) |
-| Prototipação e interface | Figma | Criação dos wireframes, protótipos e definição visual das telas da aplicação | [Figma](https://www.figma.com/) |
-| Comunicação | WhatsApp | Comunicação entre os integrantes da equipe e alinhamento das atividades | — |
+| Ambiente | Plataforma | Link de Acesso |
+|---------------|----------------------------------------------|----------------|
+| Design e Prototipação | Figma | https://www.figma.com/design/fS4mbqDZCFOWaZvDYkJWmV/Wireframe---N%25C3%25A3o-Joga-Fora?node-id=0-1&p=f&t=SgA8rHRXj6OhAdTi-0 |
+| Documentação do Projeto | Github | https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t2-naojogafora |
+| Repositório do Código Fonte | Github | https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t2-naojogafora/tree/main/src |
+| Gerenciamento de Tarefas do Projeto | GitHub Projects | https://github.com/orgs/ICEI-PUC-Minas-PMV-ADS/projects/3004 |
+| Hospedagem | ? | - |
+
 
 ## Controle de Versão
 
-A ferramenta de controle de versão adotada no projeto foi o **Git**, sendo o **GitHub** utilizado como plataforma para hospedagem do repositório e colaboração entre os integrantes da equipe.
+A ferramenta de controle de versão adotada no projeto foi o **Git**, com o repositório hospedado no **GitHub**, que também é utilizado para centralizar os arquivos de documentação e os artefatos do projeto. A equipe utiliza o GitHub para facilitar a colaboração entre os integrantes e acompanhar as alterações realizadas durante o desenvolvimento.
 
-O repositório centraliza tanto os arquivos de documentação quanto os artefatos relacionados ao desenvolvimento da aplicação.
+O projeto utiliza uma organização de branches para separar a versão estável das alterações que estão em desenvolvimento.
 
-A equipe utiliza a seguinte convenção para as branches:
+As principais **branches** adotadas são:
 
-- `main`: versão principal e estável do projeto;
-- `develop`: branch utilizada para integração das alterações em desenvolvimento;
-- `feature/nome-da-funcionalidade`: branch utilizada para o desenvolvimento de funcionalidades ou alterações específicas.
+- `main`: contém a versão principal e estável do projeto;
+- `develop`: utilizada para integração e acompanhamento das alterações em desenvolvimento.
 
-As alterações são desenvolvidas preferencialmente em branches específicas e, após sua conclusão, são integradas às branches correspondentes por meio de **merge**. A branch `main` representa a versão principal e estável do projeto.
+As alterações são integradas à `develop` durante o desenvolvimento e, após revisão e validação, podem ser incorporadas à `main`, que representa a versão estável do projeto.
 
-Os **commits** são utilizados para registrar as alterações realizadas nos arquivos do projeto, permitindo acompanhar a evolução do desenvolvimento e identificar as modificações realizadas pelos integrantes.
+Os **commits** são utilizados para registrar as alterações realizadas nos arquivos, permitindo acompanhar a evolução do projeto e identificar as contribuições realizadas pelos integrantes da equipe.
 
 ### Gerenciamento de Issues
 
-As atividades do projeto são registradas por meio das **Issues do GitHub**, permitindo identificar as tarefas que precisam ser realizadas e atribuí-las aos respectivos integrantes da equipe.
+As atividades do projeto são registradas por meio das **Issues do GitHub**, que permitem descrever as tarefas e atribuí-las aos respectivos integrantes da equipe por meio do recurso de *Assignees*.
 
-As Issues são utilizadas para organizar as responsabilidades individuais e acompanhar a execução das atividades. Cada tarefa pode ser associada ao integrante responsável por sua realização por meio do recurso de *Assignees*.
+As Issues são utilizadas em conjunto com o **GitHub Projects**, que permite organizar e acompanhar o andamento das atividades da equipe.
 
-Para facilitar a identificação das atividades, são utilizadas etiquetas (*labels*) de acordo com a natureza da tarefa, tais como:
-
-- `documentation`: alterações ou acréscimos relacionados à documentação;
-- `bug`: correção de problemas identificados;
-- `enhancement`: melhoria de uma funcionalidade existente;
-- `feature`: implementação de uma nova funcionalidade.
 
 ## Gerenciamento de Projeto
 
-O gerenciamento do projeto é realizado de forma colaborativa, com divisão das responsabilidades entre os integrantes da equipe e acompanhamento das atividades por meio do GitHub Projects.
-
-As entregas são organizadas de acordo com as etapas do projeto e distribuídas entre os integrantes, permitindo que cada membro seja responsável por determinados artefatos da documentação e do desenvolvimento.
+A organização do projeto é baseada na colaboração entre os integrantes da equipe e na distribuição de responsabilidades, seguindo os princípios do método ágil **SCRUM**. A equipe utiliza ferramentas de apoio para organizar as atividades, acompanhar seu desenvolvimento e facilitar a comunicação entre os integrantes.
 
 ### Divisão de Papéis
 
-A equipe realizou a divisão das responsabilidades considerando as diferentes etapas de documentação, modelagem, desenvolvimento e testes do projeto.
+Com base na organização de papéis do método ágil **SCRUM**, a equipe será estruturada para garantir uma colaboração eficaz e o alcance dos objetivos do projeto de maneira organizada e coordenada. A abordagem será baseada na distribuição de responsabilidades claras e bem definidas, facilitando o processo de desenvolvimento e a entrega contínua de valor.
 
-| Integrante | Responsabilidades |
-| :--- | :--- |
-| **Ana** | Introdução + Problema; Diagrama de Classes; Modelo ER/Relacional; Modelo Físico |
-| **Tatielle** | Objetivos + Justificativa; Mapeamento Requisitos x Código; Prints de Evidência (Kanban, Contribuições e Comentários) |
-| **Maíra** | Público-Alvo + Personas + Histórias de Usuários; Gerenciamento de Tempo + Gestão de Orçamento; Planos de Testes do Plano de Testes de Software e Plano de Testes de Usabilidade |
-| **Mona** | Requisitos + Restrições; BPMN (2 processos); Indicadores; Tecnologias/Hospedagem; Qualidade de Software |
-| **Jéssica** | Matriz de Rastreabilidade; Gerenciamento de Equipe; Ambientes; Controle de Versão; Gerenciamento de Projeto; Identidade Visual/Layout; Gerenciamento do Kanban |
-| **Igor** | Diagrama de Casos de Uso; Diagrama de Fluxo; Wireframes |
+A estrutura organizacional da equipe será definida da seguinte forma:
 
-A divisão de responsabilidades pode ser ajustada ao longo do desenvolvimento conforme a necessidade do projeto, mantendo a colaboração entre os integrantes da equipe.
+– **Scrum Master:** [a definir pela equipe].
+<br>
+– **Product Owner:** [a definir pela equipe].
+<br>
+– **Equipe de Desenvolvimento:** [a definir pela equipe].
+<br>
+– **Equipe de Design:** [a definir pela equipe].
+
+Cada integrante desempenhará um papel dentro do time, contribuindo para que os diferentes aspectos do desenvolvimento sejam realizados de maneira eficaz e alinhada aos objetivos do projeto. A definição dos papéis será realizada em conjunto pela equipe, considerando as responsabilidades e necessidades do projeto.
 
 ### Processo
 
-A equipe utiliza uma abordagem ágil para organizar e acompanhar o desenvolvimento do projeto, utilizando o **GitHub Projects** como ferramenta de gerenciamento.
+A equipe utiliza o **GitHub Projects** como ferramenta de gerenciamento do projeto, por meio de um quadro Kanban que permite acompanhar visualmente o andamento das atividades.
 
-As atividades são registradas como Issues no GitHub e organizadas em um quadro Kanban. O quadro permite acompanhar visualmente o estado de cada atividade desde o planejamento até sua conclusão.
+As tarefas são organizadas de acordo com os seguintes status:
 
-O fluxo de trabalho utilizado pela equipe é composto pelas seguintes etapas:
+- **Backlog**: atividades planejadas que ainda não foram iniciadas;
+- **To Do**: atividades definidas e prontas para execução;
+- **In Progress**: atividades que estão sendo realizadas;
+- **In Review**: atividades concluídas que aguardam revisão ou conferência;
+- **Done**: atividades finalizadas.
 
-- **Backlog:** reúne as entregas e atividades planejadas que ainda não foram iniciadas;
-- **To Do:** reúne tarefas específicas já definidas e prontas para execução;
-- **In Progress:** reúne as atividades que estão sendo realizadas;
-- **In Review:** reúne atividades concluídas que aguardam revisão ou conferência;
-- **Done:** reúne as atividades finalizadas.
-
-As atividades podem ser atribuídas aos integrantes responsáveis por meio das Issues do GitHub. Dessa forma, o quadro permite identificar tanto o responsável por cada tarefa quanto o seu estado atual.
-
-O processo de desenvolvimento é realizado de forma incremental. Inicialmente são definidos os requisitos e demais elementos da solução. Em seguida, os artefatos são produzidos e revisados pela equipe, enquanto o código e os demais componentes da aplicação são desenvolvidos e integrados ao projeto.
+O quadro permite que os integrantes acompanhem o progresso das atividades, identifiquem as tarefas pendentes e visualizem quais atividades estão em execução ou aguardando revisão.
 
 ### Organização das Atividades
 
@@ -106,17 +92,34 @@ A organização dessas atividades permite que os integrantes trabalhem de forma 
 
 ## Ferramentas
 
-As principais ferramentas utilizadas pela equipe no desenvolvimento e gerenciamento do projeto são apresentadas a seguir.
+Para garantir um desenvolvimento eficiente e colaborativo, a equipe utiliza diversas ferramentas que auxiliam na comunicação, organização, versionamento de código, design e implementação do projeto. Cada ferramenta foi selecionada de acordo com suas funcionalidades e com as necessidades do desenvolvimento da aplicação.
 
-| Ferramenta | Utilização no projeto |
-| :--- | :--- |
-| **Git** | Controle de versão dos arquivos e acompanhamento das alterações realizadas no projeto |
-| **GitHub** | Hospedagem do repositório, colaboração, Issues, documentação e controle do código-fonte |
-| **GitHub Projects** | Gerenciamento das atividades e acompanhamento do projeto por meio do quadro Kanban |
-| **Visual Studio Code** | Desenvolvimento e edição dos arquivos e códigos da aplicação |
-| **Figma** | Desenvolvimento dos wireframes, protótipos e elementos da interface |
-| **WhatsApp** | Comunicação e alinhamento das atividades entre os integrantes da equipe |
+*1. Ferramentas de Desenvolvimento*
 
-As ferramentas foram selecionadas considerando a disponibilidade de recursos adequados para o desenvolvimento do projeto, a possibilidade de colaboração entre os integrantes e a integração entre controle de versão, documentação e gerenciamento das atividades.
+> **GitHub**: Plataforma utilizada para hospedagem do repositório, controle de versão e colaboração entre os integrantes da equipe. O GitHub também é utilizado para armazenamento da documentação, gerenciamento das Issues e acompanhamento das atividades por meio do GitHub Projects.
 
-O uso integrado dessas ferramentas permite que a equipe mantenha os artefatos centralizados no GitHub, acompanhe as atividades pelo GitHub Projects e desenvolva os componentes da aplicação utilizando o ambiente de desenvolvimento definido para o projeto.
+> **Node.js**: Plataforma JavaScript utilizada para a execução do código no lado do servidor. Sua utilização possibilita o desenvolvimento do backend e a comunicação entre a aplicação e os demais componentes do sistema.
+
+> **React Native**: Framework utilizado para o desenvolvimento da aplicação móvel. Permite a criação da aplicação para diferentes plataformas utilizando uma base de código compartilhada, contribuindo para a otimização do desenvolvimento.
+
+> **Expo & Expo Go**: Ferramentas utilizadas em conjunto com o React Native para facilitar o desenvolvimento e os testes da aplicação móvel. O Expo fornece recursos para o desenvolvimento, enquanto o Expo Go permite executar e testar a aplicação diretamente em dispositivos móveis.
+
+> **Visual Studio Code (VS Code)**: Editor de código utilizado pela equipe para desenvolvimento e edição dos arquivos da aplicação. A ferramenta oferece suporte às tecnologias utilizadas no projeto e integração com recursos de controle de versão.
+
+*2. Ferramentas de Comunicação e Gestão de Projetos*
+
+> **Microsoft Teams**: Ferramenta utilizada para comunicação entre os integrantes da equipe, permitindo reuniões, chamadas de vídeo, conversas e compartilhamento de arquivos relacionados ao projeto.
+
+> **WhatsApp**: Utilizado como canal complementar de comunicação entre os integrantes, permitindo alinhamentos rápidos, troca de informações e acompanhamento das atividades.
+
+> **GitHub Projects (Quadro Kanban)**: Utilizado para o gerenciamento das atividades do projeto. O quadro permite organizar as tarefas de acordo com seus respectivos status, possibilitando acompanhar visualmente o andamento do trabalho da equipe.
+
+*3. Ferramentas de Design e Prototipagem*
+
+> **Figma**: Ferramenta utilizada para criação dos wireframes, protótipos e elementos da interface da aplicação. Também permite a colaboração entre os integrantes durante o desenvolvimento das propostas visuais.
+
+> **Canva**: Utilizado para criação de materiais gráficos, apresentações, logotipo e elementos relacionados à identidade visual do projeto.
+
+*4. Ambiente de Desenvolvimento*
+
+Cada integrante da equipe utiliza seu próprio computador ou notebook como ambiente de desenvolvimento, configurado de acordo com as ferramentas e tecnologias adotadas no projeto. Os ambientes são utilizados para desenvolvimento, testes e manutenção dos artefatos da aplicação.

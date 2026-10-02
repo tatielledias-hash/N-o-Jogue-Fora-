@@ -60,7 +60,7 @@ A combinação das cores cria uma identidade visual contemporânea e acolhedora,
 - Coral: `#FF6B5A`
 - Off-white: `#FFFDFC`
 
-[image](./img/paleta_cores_njf.png)
+<img src="img/paleta_cores_njf.png" width="600">
 
 ---
 

@@ -94,7 +94,7 @@ A aplicação utiliza duas famílias tipográficas principais: **Poppins** e **I
 
 ---
 
-[image](CAMINHO_DA_IMAGEM_POPPINS)
+<img src="img/fonteprimaria.png" width="600">
 
 **Poppins**
 
@@ -105,7 +105,7 @@ A aplicação utiliza duas famílias tipográficas principais: **Poppins** e **I
 
 ---
 
-[image](CAMINHO_DA_IMAGEM_INTER)
+<img src="img/fontesecundaria.png" width="600">
 
 **Inter**
 

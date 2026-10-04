@@ -94,25 +94,16 @@ A aplicação utiliza duas famílias tipográficas principais: **Poppins** e **I
 
 ---
 
-<img src="img/fonteprimaria.png" width="600">
-
 **Poppins**
 
-**Classificação:** Sans-serif geométrica / moderna  
-**Uso:** logotipo, títulos principais (H1, H2, H3), botões e chamadas de destaque.  
-**Pesos principais:** Bold e SemiBold.  
-**Justificativa:** apresenta formas arredondadas e uma aparência moderna e amigável, contribuindo para transmitir uma identidade visual acolhedora e acessível. Sua estrutura também combina com a proposta comunitária da aplicação e com os elementos gráficos da identidade visual.
+<img src="img/fonteprimaria.png" width="600">
 
 ---
 
-<img src="img/fontesecundaria.png" width="600">
-
 **Inter**
 
-**Classificação:** Sans-serif / neo-grotesca  
-**Uso:** textos longos, descrições de itens, menus, formulários, mensagens e demais elementos da interface.  
-**Pesos principais:** Regular e Medium.  
-**Justificativa:** foi desenvolvida com foco em interfaces digitais, proporcionando excelente legibilidade em diferentes tamanhos. Sua aparência neutra permite que os conteúdos sejam apresentados de forma clara, sem competir visualmente com os títulos e elementos de destaque.
+<img src="img/fontesecundaria.png" width="600">
+
 
 ---
 

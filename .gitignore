@@ -1,0 +1,20 @@
+# Dependências
+node_modules/
+
+# Arquivos gerados
+dist/
+coverage/
+.expo/
+
+# Configurações locais do Visual Studio
+.vs/
+*.suo
+*.user
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

@@ -1,0 +1,267 @@
+import React from 'react';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, ImageBackground } from 'react-native';
+import { itemMock } from '../mocks/resgatesMock';
+
+const renderizarEstrelas = (nota: number) => {
+    const estrelasCheias = Math.round(nota);
+    const estrelasVazias = 5 - estrelasCheias;
+    return '★'.repeat(estrelasCheias) + '☆'.repeat(estrelasVazias);
+};
+
+const verificarUrgencia = (dataValidade?: string) => {
+    if (!dataValidade) return false;
+    const partes = dataValidade.split('/');
+    if (partes.length !== 3) return false;
+    const dia = parseInt(partes[0], 10);
+    const mes = parseInt(partes[1], 10) - 1;
+    const ano = parseInt(partes[2], 10);
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const validade = new Date(ano, mes, dia);
+    const diferencaEmMs = validade.getTime() - hoje.getTime();
+    const diferencaEmDias = Math.ceil(diferencaEmMs / (1000 * 3600 * 24));
+    return diferencaEmDias >= 0 && diferencaEmDias <= 3;
+};
+
+const verificarResgateGratuito = (dataPublicacao?: string) => {
+    if (!dataPublicacao) return false;
+    const partes = dataPublicacao.split('/');
+    if (partes.length !== 3) return false;
+    const dia = parseInt(partes[0], 10);
+    const mes = parseInt(partes[1], 10) - 1;
+    const ano = parseInt(partes[2], 10);
+    const publicacao = new Date(ano, mes, dia);
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    publicacao.setHours(0, 0, 0, 0);
+    const diferencaEmMs = hoje.getTime() - publicacao.getTime();
+    const diferencaEmHoras = diferencaEmMs / (1000 * 3600);
+    return diferencaEmHoras >= 48;
+};
+
+export default function DetalhesDoacaoScreen({ navigation }: any) {
+    const dataPub = (itemMock as any).data_publicacao;
+    const ehGratuito = verificarResgateGratuito(dataPub);
+    const temUrgencia = verificarUrgencia(itemMock.data_validade);
+
+    return (
+        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+            <ImageBackground source={{ uri: itemMock.foto }} style={styles.imagem}>
+                <View style={styles.sombraTopo}>
+                    <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
+                        <Text style={styles.setaVoltar}>‹</Text>
+                        <Text style={styles.textoVoltar}>Voltar</Text>
+                    </TouchableOpacity>
+                </View>
+            </ImageBackground>
+
+            <View style={styles.conteudo}>
+                <View style={styles.linhaCabecalho}>
+                    <Text style={styles.categoria}>{itemMock.categoria_nome}</Text>
+                    <Text style={styles.publicadoEm}>
+                        Publicado em {dataPub || 'Recentemente'}
+                    </Text>
+                </View>
+
+                <Text style={styles.titulo}>{itemMock.titulo}</Text>
+
+                <View style={styles.containerBadges}>
+                    <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
+                        <Text style={ehGratuito ? styles.textoBadgeGratuito : styles.textoBadgePago}>
+                            {ehGratuito ? 'Resgate Gratuito' : '1 Ficha de Resgate'}
+                        </Text>
+                    </View>
+
+                    {temUrgencia && (
+                        <View style={styles.badgeUrgencia}>
+                            <Text style={styles.textoBadgeUrgencia}>⚠️ Vencimento próximo</Text>
+                        </View>
+                    )}
+                </View>
+
+                <Text style={styles.label}>Descrição:</Text>
+                <View style={styles.caixa}>
+                    <Text style={styles.textoCaixa}>{itemMock.descricao}</Text>
+                </View>
+
+                {itemMock.data_validade ? (
+                    <>
+                        <Text style={styles.label}>Validade:</Text>
+                        <View style={styles.caixa}>
+                            <Text style={styles.textoCaixa}>{itemMock.data_validade}</Text>
+                        </View>
+                    </>
+                ) : null}
+
+                <Text style={styles.label}>Distância estimada:</Text>
+                <View style={styles.caixa}>
+                    <Text style={styles.textoCaixa}>{itemMock.distancia_estimada}</Text>
+                </View>
+
+                <Text style={styles.label}>Avaliação do doador</Text>
+                <Text style={styles.avaliacao}>
+                    {renderizarEstrelas(itemMock.avaliacao_doador.nota)} {itemMock.avaliacao_doador.nota} ({itemMock.avaliacao_doador.total_avaliacoes} avaliações)
+                </Text>
+
+                <TouchableOpacity
+                    style={styles.botao}
+                    onPress={() => navigation.navigate('ConfirmarResgate', { ehGratuito })}>
+                    <Text style={styles.textoBotao}>Solicitar resgate</Text>
+                </TouchableOpacity>
+            </View>
+        </ScrollView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#FFFDFC',
+    },
+    imagem: {
+        width: '100%',
+        height: 260,
+        backgroundColor: '#EAEAEA',
+    },
+    sombraTopo: {
+        paddingTop: 4,
+        paddingHorizontal: 16,
+        paddingBottom: 10,
+        backgroundColor: '#69445D',
+    },
+    botaoVoltar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+    },
+    setaVoltar: {
+        color: '#FFFFFF',
+        fontSize: 28,
+        fontWeight: '500',
+        marginRight: 4,
+        lineHeight: 28,
+    },
+    textoVoltar: {
+        color: '#FFFFFF',
+        fontSize: 13,
+        fontWeight: '500',
+        marginTop: 5,
+    },
+    conteudo: {
+        padding: 24,
+        backgroundColor: '#FFFDFC',
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        marginTop: -24,
+    },
+    linhaCabecalho: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 6,
+    },
+    categoria: {
+        color: '#FF6B5A',
+        fontWeight: '700',
+        fontSize: 12,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+    publicadoEm: {
+        color: '#888888',
+        fontSize: 12,
+    },
+    titulo: {
+        color: '#69445D',
+        fontWeight: '700',
+        fontSize: 22,
+        marginBottom: 20,
+    },
+    containerBadges: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 18,
+    },
+    badgeGratuito: {
+        backgroundColor: 'rgba(142, 125, 190, 0.1)',
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#8E7DBE',
+    },
+    textoBadgeGratuito: {
+        color: '#8E7DBE',
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    badgePago: {
+        backgroundColor: 'rgba(255, 107, 90, 0.1)',
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#FF6B5A',
+    },
+    textoBadgePago: {
+        color: '#FF6B5A',
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    badgeUrgencia: {
+        backgroundColor: 'rgba(255, 107, 90, 0.1)',
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#FF6B5A',
+    },
+    textoBadgeUrgencia: {
+        color: '#FF6B5A',
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    label: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#69445D',
+        marginTop: 8,
+        marginBottom: 6,
+    },
+    caixa: {
+        backgroundColor: '#F7F5F6',
+        padding: 12,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#E8E2E5',
+        marginBottom: 12,
+    },
+    textoCaixa: {
+        fontSize: 14,
+        color: '#333333',
+        lineHeight: 20,
+    },
+    avaliacao: {
+        fontSize: 14,
+        fontWeight: '500',
+        color: '#69445D',
+        marginTop: 4,
+        marginBottom: 20,
+    },
+    botao: {
+        backgroundColor: '#69445D',
+        paddingVertical: 14,
+        paddingHorizontal: 20,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 10,
+        marginBottom: 30,
+    },
+    textoBotao: {
+        color: '#FFFDFC',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+});

@@ -1,0 +1,24 @@
+### Testar criação de reserva/resgate
+POST http://localhost:3000/resgates
+Content-Type: application/json
+
+{
+  "id_usuario": 1,
+  "id_item": 2,
+  "fichas_utilizadas": 1,
+  "local_retirada": "PUC Minas - Coração Eucarístico"
+}
+
+### Listar todas as reservas
+GET http://localhost:3000/resgates
+
+### Buscar detalhes de um resgate específico (ex: ID 1)
+GET http://localhost:3000/resgates/1
+
+### Alterar o status do resgate para CONCLUIDO
+PATCH http://localhost:3000/resgates/1/status
+Content-Type: application/json
+
+{
+  "status": "CONCLUIDO"
+}

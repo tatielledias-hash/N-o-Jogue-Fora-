@@ -26,6 +26,11 @@ A aplicação também contará com um Mural de Demandas, no qual os usuários po
 
 ## Instruções de utilização
 
+## Telas do Aplicativo
+
+### Mural de Demandas
+![Mural de Demandas](docs/img/MuralDemandas.jpeg)
+
 Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.
 
 # Documentação

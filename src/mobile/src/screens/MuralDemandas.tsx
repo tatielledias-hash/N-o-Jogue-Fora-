@@ -1,12 +1,14 @@
-import React, { useState,useEffect } from 'react';
-import { View,StyleSheet,FlatList,Alert,ScrollView, Platform,} from 'react-native';
-import {Button, Card,Title,Paragraph,FAB,Portal,Dialog,Provider,Chip,Appbar} from 'react-native-paper';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, FlatList, Alert, ScrollView, Platform, } from 'react-native';
+import { Button, Card, Title, Paragraph, FAB, Portal, Dialog, Provider, Chip, Appbar } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
 
 // Imports dos componentes da raiz do projeto (subindo dois níveis)
 import Container from '../components/Container';
 import Header from '../components/Header';
 import Body from '../components/Body';
 import Input from '../components/Input';
+import Menu from '../components/Menu';
 
 type Demanda = {
   id: string;
@@ -52,7 +54,7 @@ const MuralDemandas = () => {
 
   // Estados de controlo do Formulário e do Modal
   const [visible, setVisible] = useState(false);
-const [editId, setEditId] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
 
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -201,8 +203,8 @@ const [editId, setEditId] = useState<string | null>(null);
     <Provider>
       <Container>
         <Appbar.Header style={{ backgroundColor: '#69445D' }}>
-  <Appbar.Content title="Mural de Demandas" titleStyle={{ color: '#FFFDFC' }} />
-</Appbar.Header>
+          <Appbar.Content title="Mural de Demandas" titleStyle={{ color: '#FFFDFC' }} />
+        </Appbar.Header>
 
         <Body>
           <FlatList
@@ -218,7 +220,7 @@ const [editId, setEditId] = useState<string | null>(null);
             onPress={() => showModal()}
             label="Nova Demanda"
             color="#FFFDFC"
-          />
+          />         
 
           <Portal>
             <Dialog
@@ -293,7 +295,7 @@ const [editId, setEditId] = useState<string | null>(null);
                         keyboardType="numeric"
                       />
                     </View>
-                  </View>
+                  </View>                  
                 </ScrollView>
               </Dialog.ScrollArea>
 
@@ -311,6 +313,7 @@ const [editId, setEditId] = useState<string | null>(null);
             </Dialog>
           </Portal>
         </Body>
+       <Menu telaAtual="MuralDemandas" aoNavegar={() => {}} />
       </Container>
     </Provider>
   );

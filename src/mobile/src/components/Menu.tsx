@@ -1,7 +1,12 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
 
-const Menu = ({ telaAtual, aoNavegar }) => {
+type MenuProps = {
+  telaAtual?: string;
+  aoNavegar?: (tela: string) => void;
+};
+
+const Menu = ({ telaAtual = 'MuralDemandas', aoNavegar = () => {} }: MenuProps) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity 
@@ -28,11 +33,11 @@ const Menu = ({ telaAtual, aoNavegar }) => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#69445D', // Roxo escuro do projeto
+    backgroundColor: '#69445D',
     justifyContent: 'space-around',
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F3A883', // Pêssego
+    borderTopColor: '#F3A883',
   },
   button: {
     paddingHorizontal: 16,
@@ -40,10 +45,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   buttonActive: {
-    backgroundColor: '#FF6B5A', // Coral vibrante
+    backgroundColor: '#FF6B5A',
   },
   text: {
-    color: '#8E7DBE', // Lavanda
+    color: '#8E7DBE',
     fontWeight: 'bold',
     fontSize: 14,
   },

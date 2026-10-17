@@ -62,7 +62,7 @@ export default function AppNavigator() {
         <Stack.Screen
           name="MuralDemandas"
           component={MuralDemandasScreen}
-          options={{ title: 'Mural de Demandas' }}
+          options={{ title: 'Mural de Demandas', headerShown: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>

@@ -4,13 +4,15 @@ import InicioScreen from '../screens/InicioScreen';
 import SobreScreen from '../screens/SobreScreen';
 import DetalhesDoacaoScreen from '../screens/DetalhesDoacaoScreen';
 import ConfirmarResgateScreen from '../screens/ConfirmarResgateScreen';
+import MuralDemandasScreen from '../screens/MuralDemandas';
 import { cores } from '../theme/tema';
 
 export type Rotas = {
   Inicio: undefined;
   Sobre: undefined;
   DetalhesDoacao: undefined;
-  ConfirmarResgate: { ehGratuito?: boolean }; 
+  ConfirmarResgate: { ehGratuito?: boolean };
+  MuralDemandas: undefined;
 };
 
 const Stack = createNativeStackNavigator<Rotas>();
@@ -55,6 +57,12 @@ export default function AppNavigator() {
           name="ConfirmarResgate"
           component={ConfirmarResgateScreen}
           options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="MuralDemandas"
+          component={MuralDemandasScreen}
+          options={{ title: 'Mural de Demandas' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

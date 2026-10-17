@@ -3,10 +3,10 @@ import { View,StyleSheet,FlatList,Alert,ScrollView, Platform,} from 'react-nativ
 import {Button, Card,Title,Paragraph,FAB,Portal,Dialog,Provider,Chip,Appbar} from 'react-native-paper';
 
 // Imports dos componentes da raiz do projeto (subindo dois níveis)
-import Container from '../../components/Container';
-import Header from '../../components/Header';
-import Body from '../../components/Body';
-import Input from '../../components/Input';
+import Container from './Container';
+import Header from './Header';
+import Body from './Body';
+import Input from './Input';
 
 const MuralDemandas = () => {
   // Lista inicial de dados para testes na interface

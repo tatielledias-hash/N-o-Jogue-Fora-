@@ -1,16 +1,31 @@
-import React, { useState,useEffect } from 'react';
-import { View,StyleSheet,FlatList,Alert,ScrollView, Platform,} from 'react-native';
-import {Button, Card,Title,Paragraph,FAB,Portal,Dialog,Provider,Chip,Appbar} from 'react-native-paper';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, FlatList, Alert, ScrollView, Platform, } from 'react-native';
+import { Button, Card, Title, Paragraph, FAB, Portal, Dialog, Provider, Chip, Appbar } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
 
 // Imports dos componentes da raiz do projeto (subindo dois níveis)
-import Container from './Container';
-import Header from './Header';
-import Body from './Body';
-import Input from './Input';
+import Container from '../components/Container';
+import Header from '../components/Header';
+import Body from '../components/Body';
+import Input from '../components/Input';
+import Menu from '../components/Menu';
+
+type Demanda = {
+  id: string;
+  titulo: string;
+  descricao: string;
+  usuario: string;
+  id_usuario: number | null;
+  id_item: number | null;
+  id_pedido: number | null;
+  fichas_utilizadas: string | number;
+  horario_retirada: string;
+  local_retirada: string;
+};
 
 const MuralDemandas = () => {
   // Lista inicial de dados para testes na interface
-  const [demandas, setDemandas] = useState([
+  const [demandas, setDemandas] = useState<Demanda[]>([
     {
       id: '1',
       titulo: 'Cesta Básica para Família',
@@ -39,7 +54,7 @@ const MuralDemandas = () => {
 
   // Estados de controlo do Formulário e do Modal
   const [visible, setVisible] = useState(false);
-  const [editId, setEditId] = useState(null);
+  const [editId, setEditId] = useState<string | null>(null);
 
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -51,7 +66,7 @@ const MuralDemandas = () => {
   const [localRetirada, setLocalRetirada] = useState('');
 
   // Abrir o Modal (Novo Registo ou Edição)
-  const showModal = (item = null) => {
+  const showModal = (item: Demanda | null = null) => {
     if (item) {
       setEditId(item.id);
       setTitulo(item.titulo);
@@ -114,10 +129,10 @@ const MuralDemandas = () => {
   };
 
   // Eliminar uma Demanda
-  const handleExcluir = (id) => {
+  const handleExcluir = (id: string) => {
     const executarExclusao = () => {
       setDemandas(
-        demandas.filter((item) => item.id !== id && item.id_pedido !== id)
+        demandas.filter((item) => item.id !== id)
       );
     };
 
@@ -138,7 +153,7 @@ const MuralDemandas = () => {
   };
 
   // Renderização de cada cartão da lista
-  const renderItem = ({ item }) => (
+  const renderItem = ({ item }: { item: Demanda }) => (
     <Card style={styles.card}>
       <Card.Content>
         <Title style={styles.tituloCard}>{item.titulo}</Title>
@@ -188,8 +203,8 @@ const MuralDemandas = () => {
     <Provider>
       <Container>
         <Appbar.Header style={{ backgroundColor: '#69445D' }}>
-  <Appbar.Content title="Mural de Demandas" titleStyle={{ color: '#FFFDFC' }} />
-</Appbar.Header>
+          <Appbar.Content title="Mural de Demandas" titleStyle={{ color: '#FFFDFC' }} />
+        </Appbar.Header>
 
         <Body>
           <FlatList
@@ -205,7 +220,7 @@ const MuralDemandas = () => {
             onPress={() => showModal()}
             label="Nova Demanda"
             color="#FFFDFC"
-          />
+          />         
 
           <Portal>
             <Dialog
@@ -280,7 +295,7 @@ const MuralDemandas = () => {
                         keyboardType="numeric"
                       />
                     </View>
-                  </View>
+                  </View>                  
                 </ScrollView>
               </Dialog.ScrollArea>
 
@@ -298,6 +313,7 @@ const MuralDemandas = () => {
             </Dialog>
           </Portal>
         </Body>
+       <Menu telaAtual="MuralDemandas" aoNavegar={() => {}} />
       </Container>
     </Provider>
   );

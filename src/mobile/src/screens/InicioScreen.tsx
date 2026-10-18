@@ -34,6 +34,25 @@ export default function InicioScreen({ navigation }: Props) {
       >
         Conhecer o projeto
       </Button>
+
+      {/* Botões de Atalho para Testes */}
+      <Button
+        mode="outlined"
+        onPress={() => navigation.navigate('MuralDemandas' as never)}
+        style={styles.botao}
+        contentStyle={{ minHeight: 52 }}
+      >
+        Ir para o Mural de Demandas
+      </Button>
+
+      <Button
+        mode="outlined"
+        onPress={() => navigation.navigate('DetalhesDoacao' as never)}
+        style={styles.botao}
+        contentStyle={{ minHeight: 52 }}
+      >
+        Ir para Detalhes da Doação
+      </Button>
     </View>
   );
 }
@@ -43,7 +62,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 24,
-    gap: 24,
+    gap: 16,
   },
   detalhe: {
     width: 64,

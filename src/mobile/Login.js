@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   View,
@@ -6,9 +7,12 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
 } from 'react-native';
 
-export default function Login({ onEntrar }) {
+export default function Login({ onEntrar, onCadastrar }) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -31,7 +35,7 @@ export default function Login({ onEntrar }) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           senha,
         }),
       });
@@ -55,7 +59,7 @@ export default function Login({ onEntrar }) {
       setErro(
         error instanceof TypeError
           ? 'Não foi possível conectar ao servidor.'
-          : error.message
+          : error?.message || 'Ocorreu um erro ao tentar entrar.'
       );
     } finally {
       setCarregando(false);
@@ -63,62 +67,88 @@ export default function Login({ onEntrar }) {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <View style={styles.detalhe} />
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <View style={styles.detalhe} />
 
-        <Text style={styles.titulo}>Não Joga Fora</Text>
-        <Text style={styles.subtitulo}>
-          Entre na sua conta para continuar
-        </Text>
+          <Text style={styles.titulo}>Não Joga Fora</Text>
 
-        <Text style={styles.label}>E-mail</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Digite seu e-mail"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          value={email}
-          onChangeText={setEmail}
-        />
-
-        <Text style={styles.label}>Senha</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Digite sua senha"
-          secureTextEntry={!mostrarSenha}
-          value={senha}
-          onChangeText={setSenha}
-        />
-
-        <TouchableOpacity
-          onPress={() => setMostrarSenha(!mostrarSenha)}
-        >
-          <Text style={styles.mostrarSenha}>
-            {mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+          <Text style={styles.subtitulo}>
+            Entre na sua conta para continuar
           </Text>
-        </TouchableOpacity>
 
-        {erro ? <Text style={styles.erro}>{erro}</Text> : null}
+          <Text style={styles.label}>E-mail</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Digite seu e-mail"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            value={email}
+            onChangeText={setEmail}
+          />
 
-        <TouchableOpacity
-          style={styles.botao}
-          onPress={fazerLogin}
-          disabled={carregando}
-        >
-          {carregando ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.botaoTexto}>Entrar</Text>
-          )}
-        </TouchableOpacity>
+          <Text style={styles.label}>Senha</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Digite sua senha"
+            secureTextEntry={!mostrarSenha}
+            autoComplete="current-password"
+            value={senha}
+            onChangeText={setSenha}
+          />
 
-        <Text style={styles.rodape}>
-          Compartilhe o que você não usa mais.
-        </Text>
-      </View>
-    </View>
+          <TouchableOpacity
+            onPress={() => setMostrarSenha(!mostrarSenha)}
+          >
+            <Text style={styles.mostrarSenha}>
+              {mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+            </Text>
+          </TouchableOpacity>
+
+          {erro ? (
+            <Text style={styles.erro}>{erro}</Text>
+          ) : null}
+
+          <TouchableOpacity
+            style={[
+              styles.botao,
+              carregando && styles.botaoDesabilitado,
+            ]}
+            onPress={fazerLogin}
+            disabled={carregando}
+          >
+            {carregando ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.botaoTexto}>Entrar</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.linkCadastro}
+            onPress={onCadastrar}
+            disabled={carregando}
+          >
+            <Text style={styles.textoCadastro}>
+              Ainda não tem uma conta? Cadastre-se
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={styles.rodape}>
+            Compartilhe o que você não usa mais.
+          </Text>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -126,6 +156,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFDFC',
+  },
+  scroll: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -190,10 +223,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
   },
+  botaoDesabilitado: {
+    opacity: 0.7,
+  },
   botaoTexto: {
     color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 17,
+  },
+  linkCadastro: {
+    marginTop: 24,
+    alignItems: 'center',
+  },
+  textoCadastro: {
+    color: '#69445D',
+    fontSize: 15,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
   },
   rodape: {
     color: '#69445D',

@@ -1,8 +1,17 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { hash } from 'bcryptjs';
+
 import { CriarUsuarioDto } from './dto/criar-usuario.dto';
+import { AtualizarPerfilDto } from './dto/atualizar-perfil.dto';
 import { UsuarioEntity } from './usuario.entity';
 
 @Injectable()
@@ -12,18 +21,26 @@ export class UsuariosService {
     private readonly usuariosRepository: Repository<UsuarioEntity>,
   ) {}
 
+  // CADASTRAR USUÁRIO
   async cadastrar(dados: CriarUsuarioDto) {
     const nome = dados.nome.trim();
     const email = dados.email.trim().toLowerCase();
     const endereco = dados.endereco.trim();
 
     if (!nome || !endereco) {
-      throw new BadRequestException('Nome e endereço são obrigatórios.');
+      throw new BadRequestException(
+        'Nome e endereço são obrigatórios.',
+      );
     }
 
-    const existente = await this.usuariosRepository.findOne({ where: { email } });
+    const existente = await this.usuariosRepository.findOne({
+      where: { email },
+    });
+
     if (existente) {
-      throw new ConflictException('Este e-mail já está cadastrado.');
+      throw new ConflictException(
+        'Este e-mail já está cadastrado.',
+      );
     }
 
     const usuario = this.usuariosRepository.create({
@@ -36,6 +53,7 @@ export class UsuariosService {
 
     try {
       const salvo = await this.usuariosRepository.save(usuario);
+
       return {
         id_usuario: salvo.id_usuario,
         nome: salvo.nome,
@@ -45,10 +63,91 @@ export class UsuariosService {
         data_cadastro: salvo.data_cadastro,
       };
     } catch (erro: unknown) {
-      if (erro instanceof Error && erro.message.includes('UNIQUE constraint failed')) {
-        throw new ConflictException('Este e-mail já está cadastrado.');
+      if (
+        erro instanceof Error &&
+        erro.message.includes('UNIQUE constraint failed')
+      ) {
+        throw new ConflictException(
+          'Este e-mail já está cadastrado.',
+        );
       }
+
       throw erro;
     }
+  }
+
+  // CONSULTAR O PRÓPRIO PERFIL
+  async buscarMeuPerfil(idUsuario: number) {
+    const usuario = await this.usuariosRepository.findOne({
+      where: { id_usuario: idUsuario },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException(
+        'Usuário não encontrado.',
+      );
+    }
+
+    return {
+      id_usuario: usuario.id_usuario,
+      nome: usuario.nome,
+      email: usuario.email,
+      telefone: usuario.telefone,
+      endereco: usuario.endereco,
+      data_cadastro: usuario.data_cadastro,
+    };
+  }
+
+  // ATUALIZAR O PRÓPRIO PERFIL
+  async atualizarMeuPerfil(
+    idUsuario: number,
+    dados: AtualizarPerfilDto,
+  ) {
+    const usuario = await this.usuariosRepository.findOne({
+      where: { id_usuario: idUsuario },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException(
+        'Usuário não encontrado.',
+      );
+    }
+
+    // Atualizar nome, caso tenha sido enviado
+    if (dados.nome !== undefined) {
+      const nome = dados.nome?.trim();
+
+      if (!nome) {
+        throw new BadRequestException(
+          'O nome não pode ficar vazio.',
+        );
+      }
+
+      usuario.nome = nome;
+    }
+
+    // Atualizar telefone, permitindo deixá-lo vazio
+    if (dados.telefone !== undefined) {
+      usuario.telefone = dados.telefone?.trim() || null;
+    }
+
+    // Atualizar endereço, caso tenha sido enviado
+    if (dados.endereco !== undefined) {
+      const endereco = dados.endereco?.trim();
+
+      if (!endereco) {
+        throw new BadRequestException(
+          'O endereço não pode ficar vazio.',
+        );
+      }
+
+      usuario.endereco = endereco;
+    }
+
+    // Salvar as alterações no SQLite
+    await this.usuariosRepository.save(usuario);
+
+    // Retornar os dados atualizados, sem a senha
+    return this.buscarMeuPerfil(idUsuario);
   }
 }

@@ -1,15 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, FlatList, Alert, ScrollView, Platform, } from 'react-native';
-import { Button, Card, Title, Paragraph, FAB, Portal, Dialog, Provider, Chip, Appbar } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
 
-// Imports dos componentes da raiz do projeto (subindo dois níveis)
+import React, { useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Alert,
+  ScrollView,
+  Platform,
+} from 'react-native';
+
+import {
+  Button,
+  Card,
+  Title,
+  Paragraph,
+  FAB,
+  Portal,
+  Dialog,
+  Provider,
+  Chip,
+  Appbar,
+} from 'react-native-paper';
+
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { Rotas } from '../navigation/AppNavigator';
+
+// Componentes do projeto
 import Container from '../components/Container';
-import Header from '../components/Header';
 import Body from '../components/Body';
 import Input from '../components/Input';
 import Menu from '../components/Menu';
 
+// Estrutura de uma demanda
 type Demanda = {
   id: string;
   titulo: string;
@@ -23,7 +46,36 @@ type Demanda = {
   local_retirada: string;
 };
 
+// Tipagem da navegação
+type NavegacaoMural = NativeStackNavigationProp<
+  Rotas,
+  'MuralDemandas'
+>;
+
 const MuralDemandas = () => {
+  // Acesso às rotas do aplicativo
+  const navigation = useNavigation<NavegacaoMural>();
+
+  // NAVEGAÇÃO PELO MENU INFERIOR
+  const navegarPeloMenu = (tela: string): void => {
+    switch (tela) {
+      case 'Home':
+        navigation.navigate('Inicio');
+        break;
+
+      case 'MuralDemandas':
+        // O usuário já está no Mural
+        break;
+
+      case 'Perfil':
+        navigation.navigate('Perfil');
+        break;
+
+      default:
+        break;
+    }
+  };
+
   // Lista inicial de dados para testes na interface
   const [demandas, setDemandas] = useState<Demanda[]>([
     {
@@ -52,7 +104,7 @@ const MuralDemandas = () => {
     },
   ]);
 
-  // Estados de controlo do Formulário e do Modal
+  // Estados de controle do formulário e do modal
   const [visible, setVisible] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
 
@@ -65,7 +117,7 @@ const MuralDemandas = () => {
   const [horarioRetirada, setHorarioRetirada] = useState('');
   const [localRetirada, setLocalRetirada] = useState('');
 
-  // Abrir o Modal (Novo Registo ou Edição)
+  // ABRIR MODAL: NOVA DEMANDA OU EDIÇÃO
   const showModal = (item: Demanda | null = null) => {
     if (item) {
       setEditId(item.id);
@@ -74,7 +126,9 @@ const MuralDemandas = () => {
       setIdUsuario(String(item.id_usuario || ''));
       setIdItem(String(item.id_item || ''));
       setIdPedido(String(item.id_pedido || ''));
-      setFichasUtilizadas(String(item.fichas_utilizadas || ''));
+      setFichasUtilizadas(
+        String(item.fichas_utilizadas || '')
+      );
       setHorarioRetirada(item.horario_retirada || '');
       setLocalRetirada(item.local_retirada || '');
     } else {
@@ -88,25 +142,40 @@ const MuralDemandas = () => {
       setHorarioRetirada('');
       setLocalRetirada('');
     }
+
     setVisible(true);
   };
 
-  const hideModal = () => setVisible(false);
+  // FECHAR MODAL
+  const hideModal = () => {
+    setVisible(false);
+  };
 
-  // Guardar a Demanda (Criar ou Atualizar)
+  // SALVAR DEMANDA: CRIAR OU ATUALIZAR
   const handleSalvar = () => {
     if (!titulo || !descricao) {
-      Alert.alert('Atenção', 'Por favor, preencha o título e a descrição.');
+      Alert.alert(
+        'Atenção',
+        'Por favor, preencha o título e a descrição.'
+      );
       return;
     }
 
     const dadosFormulario = {
       titulo,
       descricao,
-      id_usuario: idUsuario ? Number(idUsuario) : null,
-      id_item: idItem ? Number(idItem) : null,
-      id_pedido: idPedido ? Number(idPedido) : null,
-      fichas_utilizadas: fichasUtilizadas ? Number(fichasUtilizadas) : 0,
+      id_usuario: idUsuario
+        ? Number(idUsuario)
+        : null,
+      id_item: idItem
+        ? Number(idItem)
+        : null,
+      id_pedido: idPedido
+        ? Number(idPedido)
+        : null,
+      fichas_utilizadas: fichasUtilizadas
+        ? Number(fichasUtilizadas)
+        : 0,
       horario_retirada: horarioRetirada,
       local_retirada: localRetirada,
       usuario: 'Usuário Atual',
@@ -115,20 +184,25 @@ const MuralDemandas = () => {
     if (editId) {
       setDemandas(
         demandas.map((item) =>
-          item.id === editId ? { ...item, ...dadosFormulario } : item
+          item.id === editId
+            ? { ...item, ...dadosFormulario }
+            : item
         )
       );
     } else {
       setDemandas([
         ...demandas,
-        { id: Date.now().toString(), ...dadosFormulario },
+        {
+          id: Date.now().toString(),
+          ...dadosFormulario,
+        },
       ]);
     }
 
     hideModal();
   };
 
-  // Eliminar uma Demanda
+  // EXCLUIR DEMANDA
   const handleExcluir = (id: string) => {
     const executarExclusao = () => {
       setDemandas(
@@ -137,7 +211,11 @@ const MuralDemandas = () => {
     };
 
     if (Platform.OS === 'web') {
-      if (window.confirm('Deseja realmente eliminar este pedido?')) {
+      if (
+        window.confirm(
+          'Deseja realmente eliminar este pedido?'
+        )
+      ) {
         executarExclusao();
       }
     } else {
@@ -145,19 +223,34 @@ const MuralDemandas = () => {
         'Confirmar Exclusão',
         'Deseja realmente eliminar este pedido?',
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'Excluir', onPress: executarExclusao },
+          {
+            text: 'Cancelar',
+            style: 'cancel',
+          },
+          {
+            text: 'Excluir',
+            onPress: executarExclusao,
+          },
         ]
       );
     }
   };
 
-  // Renderização de cada cartão da lista
-  const renderItem = ({ item }: { item: Demanda }) => (
+  // RENDERIZAR CADA CARD DO MURAL
+  const renderItem = ({
+    item,
+  }: {
+    item: Demanda;
+  }) => (
     <Card style={styles.card}>
       <Card.Content>
-        <Title style={styles.tituloCard}>{item.titulo}</Title>
-        <Paragraph style={styles.descCard}>{item.descricao}</Paragraph>
+        <Title style={styles.tituloCard}>
+          {item.titulo}
+        </Title>
+
+        <Paragraph style={styles.descCard}>
+          {item.descricao}
+        </Paragraph>
 
         <View style={styles.infoContainer}>
           {item.local_retirada ? (
@@ -165,13 +258,18 @@ const MuralDemandas = () => {
               📍 Local: {item.local_retirada}
             </Paragraph>
           ) : null}
+
           {item.horario_retirada ? (
             <Paragraph style={styles.detalheText}>
               ⏰ Horário: {item.horario_retirada}
             </Paragraph>
           ) : null}
+
           {item.fichas_utilizadas ? (
-            <Chip style={styles.chip} textStyle={styles.chipText}>
+            <Chip
+              style={styles.chip}
+              textStyle={styles.chipText}
+            >
               Fichas: {item.fichas_utilizadas}
             </Chip>
           ) : null}
@@ -183,16 +281,27 @@ const MuralDemandas = () => {
       </Card.Content>
 
       <Card.Actions style={styles.cardActions}>
-        <Button mode="contained" buttonColor="#FF6B5A" textColor="#FFFDFC">
+        <Button
+          mode="contained"
+          buttonColor="#FF6B5A"
+          textColor="#FFFDFC"
+        >
           Ajudar / Resgatar
         </Button>
-        <Button mode="text" textColor="#8E7DBE" onPress={() => showModal(item)}>
+
+        <Button
+          mode="text"
+          textColor="#8E7DBE"
+          onPress={() => showModal(item)}
+        >
           Editar
         </Button>
+
         <Button
           mode="text"
           textColor="#69445D"
-          onPress={() => handleExcluir(item.id)}>
+          onPress={() => handleExcluir(item.id)}
+        >
           Excluir
         </Button>
       </Card.Actions>
@@ -202,10 +311,22 @@ const MuralDemandas = () => {
   return (
     <Provider>
       <Container>
-        <Appbar.Header style={{ backgroundColor: '#69445D' }}>
-          <Appbar.Content title="Mural de Demandas" titleStyle={{ color: '#FFFDFC' }} />
+
+        {/* CABEÇALHO DO MURAL */}
+        <Appbar.Header
+          style={{
+            backgroundColor: '#69445D',
+          }}
+        >
+          <Appbar.Content
+            title="Mural de Demandas"
+            titleStyle={{
+              color: '#FFFDFC',
+            }}
+          />
         </Appbar.Header>
 
+        {/* CONTEÚDO PRINCIPAL */}
         <Body>
           <FlatList
             data={demandas}
@@ -214,24 +335,34 @@ const MuralDemandas = () => {
             contentContainerStyle={styles.list}
           />
 
+          {/* BOTÃO NOVA DEMANDA */}
           <FAB
             icon="plus"
             style={styles.fab}
             onPress={() => showModal()}
             label="Nova Demanda"
             color="#FFFDFC"
-          />         
+          />
 
+          {/* MODAL DE CADASTRO E EDIÇÃO */}
           <Portal>
             <Dialog
               visible={visible}
               onDismiss={hideModal}
-              style={styles.dialog}>
+              style={styles.dialog}
+            >
               <Dialog.Title style={styles.dialogTitle}>
-                {editId ? 'Editar Demanda' : 'Nova Demanda'}
+                {editId
+                  ? 'Editar Demanda'
+                  : 'Nova Demanda'}
               </Dialog.Title>
+
               <Dialog.ScrollArea>
-                <ScrollView contentContainerStyle={styles.dialogContent}>
+                <ScrollView
+                  contentContainerStyle={
+                    styles.dialogContent
+                  }
+                >
                   <Input
                     label="Título da necessidade *"
                     value={titulo}
@@ -268,6 +399,7 @@ const MuralDemandas = () => {
                         keyboardType="numeric"
                       />
                     </View>
+
                     <View style={styles.halfInput}>
                       <Input
                         label="ID Usuário"
@@ -287,6 +419,7 @@ const MuralDemandas = () => {
                         keyboardType="numeric"
                       />
                     </View>
+
                     <View style={styles.halfInput}>
                       <Input
                         label="ID Pedido"
@@ -295,101 +428,127 @@ const MuralDemandas = () => {
                         keyboardType="numeric"
                       />
                     </View>
-                  </View>                  
+                  </View>
                 </ScrollView>
               </Dialog.ScrollArea>
 
               <Dialog.Actions>
-                <Button textColor="#69445D" onPress={hideModal}>
+                <Button
+                  textColor="#69445D"
+                  onPress={hideModal}
+                >
                   Cancelar
                 </Button>
+
                 <Button
                   mode="contained"
                   buttonColor="#FF6B5A"
-                  onPress={handleSalvar}>
+                  onPress={handleSalvar}
+                >
                   Salvar
                 </Button>
               </Dialog.Actions>
             </Dialog>
           </Portal>
         </Body>
-       <Menu telaAtual="MuralDemandas" aoNavegar={() => {}} />
+
+        {/* MENU INFERIOR COM NAVEGAÇÃO FUNCIONAL */}
+        <Menu
+          telaAtual="MuralDemandas"
+          aoNavegar={navegarPeloMenu}
+        />
+
       </Container>
     </Provider>
   );
 };
 
-// Estilos alinhados com a paleta de cores oficial do projeto
+// ESTILOS DO MURAL
 const styles = StyleSheet.create({
   list: {
     paddingBottom: 80,
   },
+
   card: {
     marginBottom: 12,
     backgroundColor: '#FFFDFC',
     borderRadius: 12,
-    borderColor: '#F3A883', // Tom pêssego
+    borderColor: '#F3A883',
     borderWidth: 1,
     elevation: 2,
   },
+
   tituloCard: {
-    color: '#69445D', // Tom roxo escuro
+    color: '#69445D',
     fontWeight: 'bold',
     fontSize: 18,
   },
+
   descCard: {
     color: '#4A3E3D',
     marginBottom: 8,
   },
+
   infoContainer: {
     marginVertical: 4,
   },
+
   detalheText: {
     fontSize: 13,
-    color: '#555',
+    color: '#555555',
   },
+
   chip: {
-    backgroundColor: '#F3A883', // Pêssego
+    backgroundColor: '#F3A883',
     alignSelf: 'flex-start',
     marginTop: 6,
   },
+
   chipText: {
     color: '#69445D',
     fontWeight: 'bold',
   },
+
   usuarioText: {
     fontSize: 12,
-    color: '#8E7DBE', // Lilás / Lavanda
+    color: '#8E7DBE',
     marginTop: 8,
     fontWeight: '600',
   },
+
   cardActions: {
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: '#F0F0F0',
     marginTop: 8,
   },
+
   fab: {
     position: 'absolute',
     margin: 16,
     right: 0,
     bottom: 0,
-    backgroundColor: '#FF6B5A', // Coral vibrante
+    backgroundColor: '#FF6B5A',
     borderRadius: 28,
   },
+
   dialog: {
     backgroundColor: '#FFFDFC',
     maxHeight: '80%',
   },
+
   dialogTitle: {
     color: '#69445D',
   },
+
   dialogContent: {
     paddingHorizontal: 0,
   },
+
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+
   halfInput: {
     width: '48%',
   },

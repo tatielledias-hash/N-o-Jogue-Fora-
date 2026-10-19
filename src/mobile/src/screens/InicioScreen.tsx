@@ -1,3 +1,4 @@
+
 import { StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -26,6 +27,7 @@ export default function InicioScreen({ navigation }: Props) {
         </Text>
       </View>
 
+      {/* Conhecer o projeto */}
       <Button
         mode="contained"
         onPress={() => navigation.navigate('Sobre')}
@@ -35,10 +37,10 @@ export default function InicioScreen({ navigation }: Props) {
         Conhecer o projeto
       </Button>
 
-      {/* Botões de Atalho para Testes */}
+      {/* Atalhos de teste existentes */}
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('MuralDemandas' as never)}
+        onPress={() => navigation.navigate('MuralDemandas')}
         style={styles.botao}
         contentStyle={{ minHeight: 52 }}
       >
@@ -47,7 +49,7 @@ export default function InicioScreen({ navigation }: Props) {
 
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('DetalhesDoacao' as never)}
+        onPress={() => navigation.navigate('DetalhesDoacao')}
         style={styles.botao}
         contentStyle={{ minHeight: 52 }}
       >
@@ -64,6 +66,7 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 16,
   },
+
   detalhe: {
     width: 64,
     height: 8,
@@ -71,16 +74,19 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     alignSelf: 'center',
   },
+
   titulo: {
     textAlign: 'center',
     color: cores.roxo,
     fontWeight: 'bold',
   },
+
   texto: {
     textAlign: 'center',
     color: cores.roxo,
     lineHeight: 26,
   },
+
   destaque: {
     backgroundColor: cores.pessego,
     padding: 24,
@@ -88,6 +94,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 5,
     borderLeftColor: cores.lilas,
   },
+
   botao: {
     borderRadius: 12,
   },

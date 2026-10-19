@@ -1,27 +1,88 @@
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { useState } from 'react';
+
+import {
+  NavigationContainer,
+} from '@react-navigation/native';
+
+import {
+  createNativeStackNavigator,
+} from '@react-navigation/native-stack';
+
+// Telas do grupo
 import InicioScreen from '../screens/InicioScreen';
 import SobreScreen from '../screens/SobreScreen';
 import DetalhesDoacaoScreen from '../screens/DetalhesDoacaoScreen';
 import ConfirmarResgateScreen from '../screens/ConfirmarResgateScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
+
+// Telas de Usuário e Autenticação
+import LoginScreen from '../screens/Login';
+import CadastroScreen from '../screens/Cadastro';
+import PerfilScreen from '../screens/Perfil';
+import EditarPerfilScreen from '../screens/EditarPerfil';
+
+// Tipagens
+import type {
+  SessaoAutenticada,
+} from '../screens/Login';
+
+import type {
+  UsuarioPerfil,
+} from '../screens/Perfil';
+
+// Paleta de cores
 import { cores } from '../theme/tema';
 
+// ROTAS DO APLICATIVO
 export type Rotas = {
   Inicio: undefined;
   Sobre: undefined;
   DetalhesDoacao: undefined;
-  ConfirmarResgate: { ehGratuito?: boolean };
+  ConfirmarResgate: {
+    ehGratuito?: boolean;
+  };
+
   MuralDemandas: undefined;
+
+  Login: undefined;
+  Cadastro: undefined;
+
+  Perfil: undefined;
+
+  EditarPerfil: {
+    usuario: UsuarioPerfil;
+  };
 };
 
 const Stack = createNativeStackNavigator<Rotas>();
 
 export default function AppNavigator() {
+  // Sessão autenticada
+  const [sessao, setSessao] =
+    useState<SessaoAutenticada | null>(null);
+
+  // Verificar autenticação
+  const autenticado = sessao !== null;
+
+  // SAIR DA CONTA
+  function sairDaConta(): void {
+    setSessao(null);
+  }
+
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Inicio"
+        key={
+          autenticado
+            ? 'autenticado'
+            : 'visitante'
+        }
+        initialRouteName={
+          autenticado
+            ? 'MuralDemandas'
+            : 'Login'
+        }
         screenOptions={{
           headerStyle: {
             backgroundColor: cores.roxo,
@@ -35,35 +96,141 @@ export default function AppNavigator() {
           },
         }}
       >
-        <Stack.Screen
-          name="Inicio"
-          component={InicioScreen}
-          options={{ title: 'Não Joga Fora' }}
-        />
+        {autenticado ? (
+          <>
+            {/* MURAL DE DEMANDAS */}
+            <Stack.Screen
+              name="MuralDemandas"
+              component={MuralDemandasScreen}
+              options={{
+                title: 'Mural de Demandas',
+                headerShown: false,
+              }}
+            />
 
-        <Stack.Screen
-          name="Sobre"
-          component={SobreScreen}
-          options={{ title: 'Sobre o projeto' }}
-        />
+            {/* PERFIL DO USUÁRIO */}
+            <Stack.Screen
+              name="Perfil"
+              options={{
+                title: 'Meu Perfil',
+                headerShown: true,
+              }}
+            >
+              {({ navigation }) => (
+                <PerfilScreen
+                  token={sessao.access_token}
+                  onSair={sairDaConta}
+                  onEditar={(usuario) => {
+                    navigation.navigate(
+                      'EditarPerfil',
+                      { usuario }
+                    );
+                  }}
+                />
+              )}
+            </Stack.Screen>
 
-        <Stack.Screen
-          name="DetalhesDoacao"
-          component={DetalhesDoacaoScreen}
-          options={{ headerShown: false }}
-        />
+            {/* EDITAR PERFIL */}
+            <Stack.Screen
+              name="EditarPerfil"
+              options={{
+                title: 'Editar perfil',
+                headerShown: true,
+              }}
+            >
+              {({ navigation, route }) => (
+                <EditarPerfilScreen
+                  usuario={route.params.usuario}
+                  token={sessao.access_token}
+                  onSalvar={() => {
+                    // Voltar para o Perfil.
+                    // O Perfil consultará os dados atualizados.
+                    navigation.goBack();
+                  }}
+                  onCancelar={() => {
+                    // Voltar sem salvar alterações
+                    navigation.goBack();
+                  }}
+                />
+              )}
+            </Stack.Screen>
 
-        <Stack.Screen
-          name="ConfirmarResgate"
-          component={ConfirmarResgateScreen}
-          options={{ headerShown: false }}
-        />
+            {/* TELA INICIAL */}
+            <Stack.Screen
+              name="Inicio"
+              component={InicioScreen}
+              options={{
+                title: 'Não Joga Fora',
+              }}
+            />
 
-        <Stack.Screen
-          name="MuralDemandas"
-          component={MuralDemandasScreen}
-          options={{ title: 'Mural de Demandas', headerShown: false }}
-        />
+            {/* SOBRE O PROJETO */}
+            <Stack.Screen
+              name="Sobre"
+              component={SobreScreen}
+              options={{
+                title: 'Sobre o projeto',
+              }}
+            />
+
+            {/* DETALHES DA DOAÇÃO */}
+            <Stack.Screen
+              name="DetalhesDoacao"
+              component={DetalhesDoacaoScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+
+            {/* CONFIRMAR RESGATE */}
+            <Stack.Screen
+              name="ConfirmarResgate"
+              component={ConfirmarResgateScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+          </>
+        ) : (
+          <>
+            {/* LOGIN */}
+            <Stack.Screen
+              name="Login"
+              options={{
+                headerShown: false,
+              }}
+            >
+              {({ navigation }) => (
+                <LoginScreen
+                  onEntrar={(dados) => {
+                    setSessao(dados);
+                  }}
+                  onCadastrar={() => {
+                    navigation.navigate(
+                      'Cadastro'
+                    );
+                  }}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* CADASTRO */}
+            <Stack.Screen
+              name="Cadastro"
+              options={{
+                title: 'Criar conta',
+              }}
+            >
+              {({ navigation }) => (
+                <CadastroScreen
+                  onVoltarLogin={() => {
+                    navigation.goBack();
+                  }}
+                />
+              )}
+            </Stack.Screen>
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

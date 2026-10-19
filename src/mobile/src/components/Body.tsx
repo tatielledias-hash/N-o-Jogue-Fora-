@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import type { ReactNode } from 'react';
 
-const Body = ({ children }) => {
+
+const Body = ({ children }: { children: ReactNode }) => {
   return <View style={styles.body}>{children}</View>;
 };
 

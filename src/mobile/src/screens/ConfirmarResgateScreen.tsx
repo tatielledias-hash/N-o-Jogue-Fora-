@@ -38,7 +38,12 @@ export default function ConfirmarResgateScreen({ route, navigation }: any) {
             <View style={styles.containerBotoes}>
                 <TouchableOpacity
                     style={styles.botaoConfirmar}
-                    onPress={() => { }}>
+                    onPress={() => navigation.navigate('GeradorQRCode', {
+                        itemNome: itemMock.titulo,
+                        doador: 'João Silva',
+                        codigo: 'NJF-82541',
+                        reservaId: '1',
+                    })}>
                     <Text style={styles.textoBotaoConfirmar}>Confirmar resgate</Text>
                 </TouchableOpacity>
 

@@ -15,6 +15,8 @@ import SobreScreen from '../screens/SobreScreen';
 import DetalhesDoacaoScreen from '../screens/DetalhesDoacaoScreen';
 import ConfirmarResgateScreen from '../screens/ConfirmarResgateScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
+import LeitorQRCodeScreen from '../screens/LeitorQRCode';
+import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 
 // Telas de Usuário e Autenticação
 import LoginScreen from '../screens/Login';
@@ -44,6 +46,15 @@ export type Rotas = {
   };
 
   MuralDemandas: undefined;
+  LeitorQRCode: {
+    codigoEsperado?: string;
+  } | undefined;
+  GeradorQRCode: {
+    itemNome?: string;
+    doador?: string;
+    codigo?: string;
+    reservaId?: string;
+  } | undefined;
 
   Login: undefined;
   Cadastro: undefined;
@@ -106,6 +117,20 @@ export default function AppNavigator() {
                 title: 'Mural de Demandas',
                 headerShown: false,
               }}
+            />
+
+            {/* LEITOR DE QR CODE */}
+            <Stack.Screen
+              name="LeitorQRCode"
+              component={LeitorQRCodeScreen}
+              options={{ headerShown: false }}
+            />
+
+            {/* QR CODE DA RETIRADA */}
+            <Stack.Screen
+              name="GeradorQRCode"
+              component={GeradorQRCodeScreen}
+              options={{ headerShown: false }}
             />
 
             {/* PERFIL DO USUÁRIO */}
@@ -229,6 +254,7 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
+
           </>
         )}
       </Stack.Navigator>

@@ -1,5 +1,4 @@
 
-
 import React from 'react';
 import {
   View,
@@ -15,6 +14,22 @@ export default function EntregaConfirmadaScreen({
 }: any) {
   const item = route?.params?.item;
   const nomeItem = item?.titulo ?? 'Item recebido';
+
+  const idReserva = route?.params?.id_reserva;
+  const idUsuarioAvaliado = route?.params?.id_usuario_avaliado;
+  const nomeUsuario = route?.params?.nomeUsuario;
+
+  const irParaAvaliacao = () => {
+    navigation.navigate('AvaliarUsuario', {
+      id_reserva: idReserva,
+      id_usuario_avaliado: idUsuarioAvaliado,
+      nomeUsuario: nomeUsuario,
+    });
+  };
+
+  const voltarAoInicio = () => {
+    navigation.navigate('Inicio');
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -48,9 +63,7 @@ export default function EntregaConfirmadaScreen({
 
       <TouchableOpacity
         style={styles.botao}
-        onPress={() =>
-          navigation.navigate('AvaliarUsuario')
-        }
+        onPress={irParaAvaliacao}
       >
         <Text style={styles.textoBotao}>
           Avaliar usuário
@@ -59,7 +72,7 @@ export default function EntregaConfirmadaScreen({
 
       <TouchableOpacity
         style={styles.botaoSecundario}
-        onPress={() => navigation.navigate('Inicio')}
+        onPress={voltarAoInicio}
       >
         <Text style={styles.textoSecundario}>
           Voltar ao início

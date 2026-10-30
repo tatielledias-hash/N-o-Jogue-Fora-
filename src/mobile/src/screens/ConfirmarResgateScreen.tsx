@@ -1,57 +1,223 @@
-import React from 'react';
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+
+import React, { useState } from 'react';
+
+import {
+    ScrollView,
+    View,
+    Text,
+    TouchableOpacity,
+    StyleSheet,
+    Image,
+    Alert,
+    ActivityIndicator,
+    Platform,
+} from 'react-native';
+
 import { itemMock, usuarioMock } from '../mocks/resgatesMock';
 
+export default function ConfirmarResgateScreen({
+    route,
+    navigation,
+    token,
+    usuarioLogado,
+}: any) {
 
-export default function ConfirmarResgateScreen({ route, navigation }: any) {
-    const { ehGratuito } = route.params || {};
+    const { ehGratuito = false, item } = route.params || {};
+
+    // Utiliza o item recebido pela navegação.
+    // O itemMock fica apenas como alternativa para o teste visual.
+    const itemSelecionado = item || itemMock;
+
+    const [carregando, setCarregando] = useState(false);
+
+    function mostrarMensagem(titulo: string, mensagem: string) {
+        if (Platform.OS === 'web') {
+            window.alert(`${titulo}\n\n${mensagem}`);
+        } else {
+            Alert.alert(titulo, mensagem);
+        }
+    }
+
+    async function confirmarResgate() {
+
+        if (carregando) return;
+
+        // Verifica se existe usuário autenticado.
+        if (!usuarioLogado?.id_usuario) {
+            mostrarMensagem(
+                'Erro',
+                'Não foi possível identificar o usuário logado. Faça login novamente.'
+            );
+            return;
+        }
+
+        // Verifica se existe um item selecionado.
+        if (!itemSelecionado?.id_item) {
+            mostrarMensagem(
+                'Erro',
+                'Não foi possível identificar o item selecionado.'
+            );
+            return;
+        }
+
+        try {
+            setCarregando(true);
+
+            const dadosResgate = {
+                id_usuario: usuarioLogado.id_usuario,
+                id_item: itemSelecionado.id_item,
+                fichas_utilizadas: ehGratuito ? 0 : 1,
+            };
+
+            const resposta = await fetch(
+                'http://localhost:3000/resgates',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token
+                            ? { Authorization: `Bearer ${token}` }
+                            : {}),
+                    },
+                    body: JSON.stringify(dadosResgate),
+                }
+            );
+
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.message ||
+                    resultado.mensagem ||
+                    'Não foi possível criar a reserva.'
+                );
+            }
+
+            // Recupera o ID da reserva criada.
+            const reservaCriada = resultado.dados;
+
+            mostrarMensagem(
+                'Resgate solicitado!',
+                'Sua solicitação foi registrada com sucesso. Aguarde a confirmação da retirada.'
+            );
+
+            // Retorna para a tela inicial.
+            navigation.navigate('Inicio');
+
+        } catch (erro: any) {
+
+            console.error('Erro ao confirmar resgate:', erro);
+
+            mostrarMensagem(
+                'Erro ao solicitar resgate',
+                erro.message || 'Não foi possível conectar ao servidor.'
+            );
+
+        } finally {
+            setCarregando(false);
+        }
+    }
 
     return (
-        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <ScrollView
+            style={styles.container}
+            showsVerticalScrollIndicator={false}
+        >
+
             <View style={styles.header}>
-                <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
+                <TouchableOpacity
+                    style={styles.botaoVoltar}
+                    onPress={() => navigation.goBack()}
+                    disabled={carregando}
+                >
                     <Text style={styles.setaVoltar}>‹</Text>
                     <Text style={styles.textoVoltar}>Voltar</Text>
                 </TouchableOpacity>
             </View>
+
             <View style={styles.conteudo}>
                 <Text style={styles.titulo}>Confirmar resgate</Text>
-                <Text style={styles.subtitulo}>Você está prestes a solicitar:</Text>
-            </View>
-            <View style={styles.box}>
-                <View style={styles.textosBox}>
-                    <Text style={styles.tituloItem}>{itemMock.titulo}</Text>
-                    <Text style={styles.categoriaItem}>Categoria: {itemMock.categoria_nome}</Text>
-                </View>
-                <Image source={{ uri: itemMock.foto }} style={styles.imagemItem} />
-            </View>
-            <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
-                <Text style={ehGratuito ? styles.textoBadgeGratuito : styles.textoBadgePago}>
-                    {ehGratuito ? 'Resgate Gratuito' : '1 Ficha de Resgate'}
+                <Text style={styles.subtitulo}>
+                    Você está prestes a solicitar:
                 </Text>
             </View>
+
+            <View style={styles.box}>
+                <View style={styles.textosBox}>
+                    <Text style={styles.tituloItem}>
+                        {itemSelecionado.titulo}
+                    </Text>
+
+                    <Text style={styles.categoriaItem}>
+                        Categoria: {itemSelecionado.categoria_nome}
+                    </Text>
+                </View>
+
+                <Image
+                    source={{ uri: itemSelecionado.foto }}
+                    style={styles.imagemItem}
+                />
+            </View>
+
+            <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
+                <Text
+                    style={
+                        ehGratuito
+                            ? styles.textoBadgeGratuito
+                            : styles.textoBadgePago
+                    }
+                >
+                    {ehGratuito
+                        ? 'Resgate Gratuito'
+                        : '1 Ficha de Resgate'}
+                </Text>
+            </View>
+
             <View style={styles.linhaDivisoria} />
-            <Text style={styles.textoSaldoRotulo}>Seu saldo atual é de:</Text>
-            <Text style={styles.textoSaldoValor}>
-                {usuarioMock.fichas_saldo} {usuarioMock.fichas_saldo === 1 ? 'ficha' : 'fichas'}
+
+            <Text style={styles.textoSaldoRotulo}>
+                Seu saldo atual é de:
             </Text>
+
+            <Text style={styles.textoSaldoValor}>
+                {usuarioMock.fichas_saldo}{' '}
+                {usuarioMock.fichas_saldo === 1 ? 'ficha' : 'fichas'}
+            </Text>
+
             <View style={styles.containerBotoes}>
+
                 <TouchableOpacity
-                    style={styles.botaoConfirmar}
-                    onPress={() => { }}>
-                    <Text style={styles.textoBotaoConfirmar}>Confirmar resgate</Text>
+                    style={[
+                        styles.botaoConfirmar,
+                        carregando && styles.botaoDesabilitado,
+                    ]}
+                    onPress={confirmarResgate}
+                    disabled={carregando}
+                >
+                    {carregando ? (
+                        <ActivityIndicator color="#FFFDFC" />
+                    ) : (
+                        <Text style={styles.textoBotaoConfirmar}>
+                            Confirmar resgate
+                        </Text>
+                    )}
                 </TouchableOpacity>
 
                 <TouchableOpacity
                     style={styles.botaoCancelar}
-                    onPress={() => navigation.goBack()}>
-                    <Text style={styles.textoBotaoCancelar}>Cancelar</Text>
+                    onPress={() => navigation.goBack()}
+                    disabled={carregando}
+                >
+                    <Text style={styles.textoBotaoCancelar}>
+                        Cancelar
+                    </Text>
                 </TouchableOpacity>
+
             </View>
+
         </ScrollView>
     );
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -152,6 +318,8 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         borderWidth: 1,
         borderColor: '#FF6B5A',
+        alignSelf: 'center',
+        marginBottom: 30,
     },
     textoBadgePago: {
         color: '#FF6B5A',
@@ -189,6 +357,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 10,
+        minHeight: 48,
+    },
+    botaoDesabilitado: {
+        opacity: 0.7,
     },
     textoBotaoConfirmar: {
         color: '#FFFDFC',

@@ -37,7 +37,6 @@ export default function InicioScreen({ navigation }: Props) {
         Conhecer o projeto
       </Button>
 
-      {/* Atalhos de teste existentes */}
       <Button
         mode="outlined"
         onPress={() => navigation.navigate('MuralDemandas')}

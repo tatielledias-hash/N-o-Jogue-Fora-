@@ -5,6 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+
 const cores = {
   amora: '#69445D',
   lilas: '#8E7DBE',
@@ -22,7 +24,9 @@ function interpretarQRCode(valor) {
     if (
       dados.app !== 'nao-joga-fora' ||
       dados.tipo !== 'retirada' ||
-      !dados.codigo
+      !dados.codigo ||
+      !Number.isInteger(Number(dados.reservaId)) ||
+      Number(dados.reservaId) <= 0
     ) {
       return null;
     }
@@ -33,9 +37,10 @@ function interpretarQRCode(valor) {
   }
 }
 
-export default function LeitorQRCode({ navigation, route }) {
+export default function LeitorQRCode({ navigation, route, token }) {
   const [permissao, solicitarPermissao] = useCameraPermissions();
   const [codigoLido, setCodigoLido] = useState('');
+  const [reservaConfirmada, setReservaConfirmada] = useState(null);
   const [erro, setErro] = useState('');
   const travaLeitura = useRef(false);
   const temporizadorErro = useRef(null);
@@ -49,7 +54,7 @@ export default function LeitorQRCode({ navigation, route }) {
     }
   }
 
-  function aoLerCodigo(resultado) {
+  async function aoLerCodigo(resultado) {
     if (travaLeitura.current) return;
     travaLeitura.current = true;
 
@@ -73,7 +78,45 @@ export default function LeitorQRCode({ navigation, route }) {
       return;
     }
 
-    setCodigoLido(dados.codigo);
+    if (!token) {
+      setErro('Sua sessão expirou. Faça login novamente.');
+      travaLeitura.current = false;
+      return;
+    }
+
+    try {
+      const resposta = await fetch(
+        `${API_BASE_URL}/resgates/${encodeURIComponent(dados.reservaId)}/confirmar-retirada`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ codigo: dados.codigo }),
+        }
+      );
+      const resultadoApi = await resposta.json();
+
+      if (!resposta.ok) {
+        const mensagem = Array.isArray(resultadoApi.message)
+          ? resultadoApi.message.join(', ')
+          : resultadoApi.message;
+        throw new Error(mensagem || 'Não foi possível confirmar a retirada.');
+      }
+
+      setReservaConfirmada(resultadoApi.dados);
+      setCodigoLido(dados.codigo);
+    } catch (erroRequisicao) {
+      setErro(
+        erroRequisicao instanceof TypeError
+          ? 'Não foi possível conectar ao servidor.'
+          : erroRequisicao instanceof Error
+            ? erroRequisicao.message
+            : 'Ocorreu um erro ao validar o QR Code.'
+      );
+      travaLeitura.current = false;
+    }
   }
 
   React.useEffect(
@@ -116,7 +159,8 @@ export default function LeitorQRCode({ navigation, route }) {
             </View>
             <Text style={styles.tituloSucesso}>QR Code lido!</Text>
             <Text style={styles.textoSucesso}>
-              Código {codigoLido} reconhecido. A retirada foi confirmada nesta demonstração.
+              Retirada confirmada pelo servidor. Reserva #{reservaConfirmada?.id_reserva}.
+              {'\n'}Item #{reservaConfirmada?.id_item} · pessoa que solicitou #{reservaConfirmada?.id_usuario_resgatante}
             </Text>
           </View>
         ) : permissao.granted ? (

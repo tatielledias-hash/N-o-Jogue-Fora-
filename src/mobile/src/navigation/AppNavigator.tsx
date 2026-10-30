@@ -122,9 +122,16 @@ export default function AppNavigator() {
             {/* LEITOR DE QR CODE */}
             <Stack.Screen
               name="LeitorQRCode"
-              component={LeitorQRCodeScreen}
               options={{ headerShown: false }}
-            />
+            >
+              {(props) => (
+                <LeitorQRCodeScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
 
             {/* QR CODE DA RETIRADA */}
             <Stack.Screen
@@ -210,11 +217,15 @@ export default function AppNavigator() {
             {/* CONFIRMAR RESGATE */}
             <Stack.Screen
               name="ConfirmarResgate"
-              component={ConfirmarResgateScreen}
-              options={{
-                headerShown: false,
-              }}
-            />
+              options={{ headerShown: false }}
+            >
+              {(props) => (
+                <ConfirmarResgateScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
           </>
         ) : (
           <>

@@ -54,6 +54,22 @@ export default function LeitorQRCode({ navigation, route, token }) {
     }
   }
 
+  function concluir() {
+    if (!reservaConfirmada?.id_reserva || !reservaConfirmada?.id_usuario_resgatante) {
+      setErro('Não foi possível recuperar os dados da reserva.');
+      return;
+    }
+
+    navigation.replace('EntregaConfirmada', {
+      id_reserva: reservaConfirmada.id_reserva,
+      id_usuario_avaliado: reservaConfirmada.id_usuario_resgatante,
+      nomeUsuario: 'Usuário',
+      item: {
+        titulo: 'Item recebido',
+      },
+    });
+  }
+
   async function aoLerCodigo(resultado) {
     if (travaLeitura.current) return;
     travaLeitura.current = true;
@@ -105,8 +121,16 @@ export default function LeitorQRCode({ navigation, route, token }) {
         throw new Error(mensagem || 'Não foi possível confirmar a retirada.');
       }
 
-      setReservaConfirmada(resultadoApi.dados);
-      setCodigoLido(dados.codigo);
+      const reserva = resultadoApi.dados;
+
+      navigation.replace('EntregaConfirmada', {
+        id_reserva: reserva.id_reserva,
+        id_usuario_avaliado: reserva.id_usuario_resgatante,
+        nomeUsuario: 'Usuário',
+        item: {
+          titulo: `Item #${reserva.id_item}`,
+        },
+      });
     } catch (erroRequisicao) {
       setErro(
         erroRequisicao instanceof TypeError
@@ -211,10 +235,12 @@ export default function LeitorQRCode({ navigation, route, token }) {
 
       <Pressable
         accessibilityRole="button"
-        onPress={voltar}
+        onPress={codigoLido ? concluir : voltar}
         style={styles.botaoCancelar}
       >
-        <Text style={styles.textoCancelar}>{codigoLido ? 'Concluir' : 'Cancelar'}</Text>
+        <Text style={styles.textoCancelar}>
+          {codigoLido ? 'Concluir' : 'Cancelar'}
+        </Text>
       </Pressable>
     </SafeAreaView>
   );

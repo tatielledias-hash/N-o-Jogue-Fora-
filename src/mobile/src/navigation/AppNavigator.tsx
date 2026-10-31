@@ -19,6 +19,8 @@ import ConfirmarResgateScreen from '../screens/ConfirmarResgateScreen';
 import EntregaConfirmadaScreen from '../screens/EntregaConfirmadaScreen';
 import AvaliarUsuarioScreen from '../screens/AvaliarUsuarioScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
+import LeitorQRCodeScreen from '../screens/LeitorQRCode';
+import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 
 // Telas de Usuário e Autenticação
 import LoginScreen from '../screens/Login';
@@ -57,6 +59,15 @@ export type Rotas = {
   };
 
   MuralDemandas: undefined;
+  LeitorQRCode: {
+    codigoEsperado?: string;
+  } | undefined;
+  GeradorQRCode: {
+    itemNome?: string;
+    doador?: string;
+    codigo?: string;
+    reservaId?: string;
+  } | undefined;
 
   Login: undefined;
   Cadastro: undefined;
@@ -125,6 +136,27 @@ export default function AppNavigator() {
                 title: 'Mural de Demandas',
                 headerShown: false,
               }}
+            />
+
+            {/* LEITOR DE QR CODE */}
+            <Stack.Screen
+              name="LeitorQRCode"
+              options={{ headerShown: false }}
+            >
+              {(props) => (
+                <LeitorQRCodeScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
+
+            {/* QR CODE DA RETIRADA */}
+            <Stack.Screen
+              name="GeradorQRCode"
+              component={GeradorQRCodeScreen}
+              options={{ headerShown: false }}
             />
 
             {/* PERFIL DO USUÁRIO */}
@@ -201,12 +233,14 @@ export default function AppNavigator() {
             {/* CONFIRMAR RESGATE */}
             <Stack.Screen
               name="ConfirmarResgate"
-              options={{ title: 'Confirmar resgate' }}
+              options={{
+                title: 'Confirmar resgate',
+                headerShown: false,
+              }}
             >
-              {({ navigation, route }) => (
+              {(props) => (
                 <ConfirmarResgateScreen
-                  navigation={navigation}
-                  route={route}
+                  {...props}
                   token={sessao.access_token}
                   usuarioLogado={sessao.usuario}
                 />
@@ -277,6 +311,7 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
+
           </>
         )}
       </Stack.Navigator>

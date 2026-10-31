@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -8,111 +7,87 @@ import {
     TouchableOpacity,
     StyleSheet,
     Image,
-    Alert,
     ActivityIndicator,
-    Platform,
 } from 'react-native';
 
 import { itemMock, usuarioMock } from '../mocks/resgatesMock';
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
 export default function ConfirmarResgateScreen({
     route,
     navigation,
     token,
-    usuarioLogado,
 }: any) {
-
     const { ehGratuito = false, item } = route.params || {};
 
     // Utiliza o item recebido pela navegação.
-    // O itemMock fica apenas como alternativa para o teste visual.
+    // O itemMock fica como alternativa para o teste visual.
     const itemSelecionado = item || itemMock;
 
     const [carregando, setCarregando] = useState(false);
-
-    function mostrarMensagem(titulo: string, mensagem: string) {
-        if (Platform.OS === 'web') {
-            window.alert(`${titulo}\n\n${mensagem}`);
-        } else {
-            Alert.alert(titulo, mensagem);
-        }
-    }
+    const [erro, setErro] = useState('');
 
     async function confirmarResgate() {
-
         if (carregando) return;
 
-        // Verifica se existe usuário autenticado.
-        if (!usuarioLogado?.id_usuario) {
-            mostrarMensagem(
-                'Erro',
-                'Não foi possível identificar o usuário logado. Faça login novamente.'
-            );
+        if (!token) {
+            setErro('Sua sessão expirou. Faça login novamente.');
             return;
         }
 
-        // Verifica se existe um item selecionado.
         if (!itemSelecionado?.id_item) {
-            mostrarMensagem(
-                'Erro',
-                'Não foi possível identificar o item selecionado.'
-            );
+            setErro('Não foi possível identificar o item selecionado.');
             return;
         }
+
+        setCarregando(true);
+        setErro('');
 
         try {
-            setCarregando(true);
-
-            const dadosResgate = {
-                id_usuario: usuarioLogado.id_usuario,
-                id_item: itemSelecionado.id_item,
-                fichas_utilizadas: ehGratuito ? 0 : 1,
-            };
-
-            const resposta = await fetch(
-                'http://localhost:3000/resgates',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token
-                            ? { Authorization: `Bearer ${token}` }
-                            : {}),
-                    },
-                    body: JSON.stringify(dadosResgate),
-                }
-            );
+            const resposta = await fetch(`${API_BASE_URL}/resgates`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    id_item: itemSelecionado.id_item,
+                    fichas_utilizadas: ehGratuito ? 0 : 1,
+                }),
+            });
 
             const resultado = await resposta.json();
 
             if (!resposta.ok) {
                 throw new Error(
-                    resultado.message ||
-                    resultado.mensagem ||
-                    'Não foi possível criar a reserva.'
+                    typeof resultado.message === 'string'
+                        ? resultado.message
+                        : 'Não foi possível criar a reserva.'
                 );
             }
 
-            // Recupera o ID da reserva criada.
-            const reservaCriada = resultado.dados;
+            const reserva = resultado.dados;
 
-            mostrarMensagem(
-                'Resgate solicitado!',
-                'Sua solicitação foi registrada com sucesso. Aguarde a confirmação da retirada.'
+            if (!reserva?.id_reserva || !reserva?.qr_code) {
+                throw new Error('O servidor não retornou os dados do QR Code.');
+            }
+
+            navigation.navigate('GeradorQRCode', {
+                itemNome: itemSelecionado.titulo,
+                doador: 'João Silva',
+                codigo: reserva.qr_code,
+                reservaId: String(reserva.id_reserva),
+            });
+
+        } catch (erroRequisicao: unknown) {
+            setErro(
+                erroRequisicao instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor.'
+                    : erroRequisicao instanceof Error
+                        ? erroRequisicao.message
+                        : 'Ocorreu um erro ao criar a reserva.'
             );
-
-            // Retorna para a tela inicial.
-            navigation.navigate('Inicio');
-
-        } catch (erro: any) {
-
-            console.error('Erro ao confirmar resgate:', erro);
-
-            mostrarMensagem(
-                'Erro ao solicitar resgate',
-                erro.message || 'Não foi possível conectar ao servidor.'
-            );
-
         } finally {
             setCarregando(false);
         }
@@ -185,6 +160,9 @@ export default function ConfirmarResgateScreen({
             </Text>
 
             <View style={styles.containerBotoes}>
+                {erro ? (
+                    <Text style={styles.textoErro}>{erro}</Text>
+                ) : null}
 
                 <TouchableOpacity
                     style={[
@@ -212,7 +190,6 @@ export default function ConfirmarResgateScreen({
                         Cancelar
                     </Text>
                 </TouchableOpacity>
-
             </View>
 
         </ScrollView>
@@ -361,6 +338,12 @@ const styles = StyleSheet.create({
     },
     botaoDesabilitado: {
         opacity: 0.7,
+    },
+    
+    textoErro: {
+        color: '#B3261E',
+        textAlign: 'center',
+        marginBottom: 12,
     },
     textoBotaoConfirmar: {
         color: '#FFFDFC',

@@ -35,7 +35,7 @@ O símbolo da marca pode ser utilizado de forma independente da logomarca, permi
 O símbolo busca representar visualmente a conexão entre pessoas e a circulação de itens, reforçando a proposta de doação e reaproveitamento da plataforma.
 
 
-<img src="img/simbolo_nao_joga_fora.png" width="600">
+<img src="img/simbolo_nao_joga_fora.jpg" width="600">
 
 ---
 

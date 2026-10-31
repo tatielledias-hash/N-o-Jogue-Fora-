@@ -1,10 +1,69 @@
-import React from 'react';
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, ScrollView, View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { itemMock, usuarioMock } from '../mocks/resgatesMock';
 
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
-export default function ConfirmarResgateScreen({ route, navigation }: any) {
+export default function ConfirmarResgateScreen({ route, navigation, token }: any) {
     const { ehGratuito } = route.params || {};
+    const [carregando, setCarregando] = useState(false);
+    const [erro, setErro] = useState('');
+
+    async function confirmarResgate() {
+        if (carregando) return;
+        if (!token) {
+            setErro('Sua sessão expirou. Faça login novamente.');
+            return;
+        }
+
+        setCarregando(true);
+        setErro('');
+
+        try {
+            const resposta = await fetch(`${API_BASE_URL}/resgates`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    id_item: itemMock.id_item,
+                    fichas_utilizadas: ehGratuito ? 0 : 1,
+                }),
+            });
+
+            const resultado = await resposta.json();
+            if (!resposta.ok) {
+                throw new Error(
+                    typeof resultado.message === 'string'
+                        ? resultado.message
+                        : 'Não foi possível criar a reserva.'
+                );
+            }
+
+            const reserva = resultado.dados;
+            if (!reserva?.id_reserva || !reserva?.qr_code) {
+                throw new Error('O servidor não retornou os dados do QR Code.');
+            }
+
+            navigation.navigate('GeradorQRCode', {
+                itemNome: itemMock.titulo,
+                doador: 'João Silva',
+                codigo: reserva.qr_code,
+                reservaId: String(reserva.id_reserva),
+            });
+        } catch (erroRequisicao: unknown) {
+            setErro(
+                erroRequisicao instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor.'
+                    : erroRequisicao instanceof Error
+                        ? erroRequisicao.message
+                        : 'Ocorreu um erro ao criar a reserva.'
+            );
+        } finally {
+            setCarregando(false);
+        }
+    }
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -36,10 +95,16 @@ export default function ConfirmarResgateScreen({ route, navigation }: any) {
                 {usuarioMock.fichas_saldo} {usuarioMock.fichas_saldo === 1 ? 'ficha' : 'fichas'}
             </Text>
             <View style={styles.containerBotoes}>
+                {erro ? <Text style={styles.textoErro}>{erro}</Text> : null}
                 <TouchableOpacity
-                    style={styles.botaoConfirmar}
-                    onPress={() => { }}>
-                    <Text style={styles.textoBotaoConfirmar}>Confirmar resgate</Text>
+                    style={[styles.botaoConfirmar, carregando && styles.botaoDesabilitado]}
+                    onPress={confirmarResgate}
+                    disabled={carregando}>
+                    {carregando ? (
+                        <ActivityIndicator color="#FFFDFC" />
+                    ) : (
+                        <Text style={styles.textoBotaoConfirmar}>Confirmar resgate</Text>
+                    )}
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -189,6 +254,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 10,
+    },
+    botaoDesabilitado: {
+        opacity: 0.7,
+    },
+    textoErro: {
+        color: '#B3261E',
+        textAlign: 'center',
+        marginBottom: 12,
     },
     textoBotaoConfirmar: {
         color: '#FFFDFC',

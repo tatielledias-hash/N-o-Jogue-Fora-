@@ -25,6 +25,13 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## QR Code de retirada
+
+- `POST /resgates` exige `Authorization: Bearer <token>`. O usuário da reserva vem do token; o corpo recebe `id_item` e `fichas_utilizadas`. A resposta inclui `dados.id_reserva` e `dados.qr_code`.
+- `PATCH /resgates/:id/confirmar-retirada` também exige autenticação e recebe `{ "codigo": "..." }`. O servidor compara o código da reserva, aceita somente reservas `PENDENTE` e altera o status para `CONCLUIDO` uma única vez.
+- A confirmação retorna `id_reserva`, `id_item` e `id_usuario_resgatante`. O ID de quem publicou o item ainda depende da integração de itens: esta cópia do backend não tem entidade/repositório de itens para resolver `item.id_usuario`.
+- No mobile, `EXPO_PUBLIC_API_URL` aponta para o backend. O padrão `http://localhost:3000` atende à prévia web no mesmo computador; para celular, use o endereço de rede do computador durante o teste e uma URL hospedada para testes fora da rede local.
+
 ## Project setup
 
 ```bash

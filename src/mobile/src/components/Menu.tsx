@@ -21,14 +21,52 @@ const Menu = ({ telaAtual = 'MuralDemandas', aoNavegar = () => {} }: MenuProps) 
         <Text style={[styles.text, telaAtual === 'MuralDemandas' && styles.textActive]}>Mural</Text>
       </TouchableOpacity>
 
+      {/* CATÁLOGO */}
+      <TouchableOpacity
+        style={[
+          styles.button,
+          telaAtual === 'Catalogo' && styles.buttonActive,
+        ]}
+        onPress={() => aoNavegar('Catalogo')}
+      >
+        <Text
+          style={[
+            styles.text,
+            telaAtual === 'Catalogo' && styles.textActive,
+          ]}
+        >
+          Catálogo
+        </Text>
+      </TouchableOpacity>
+      
+            {/* MINHAS DOAÇÕES */}
+      <TouchableOpacity
+        style={[
+          styles.button,
+          telaAtual === 'MinhasDoacoes' && styles.buttonActive,
+        ]}
+        onPress={() => aoNavegar('MinhasDoacoes')}
+      >
+        <Text
+          style={[
+            styles.text,
+            telaAtual === 'MinhasDoacoes' && styles.textActive,
+          ]}
+        >
+          Minhas Doações
+        </Text>
+      </TouchableOpacity>
+
       <TouchableOpacity 
         style={[styles.button, telaAtual === 'Perfil' && styles.buttonActive]}
         onPress={() => aoNavegar('Perfil')}>
         <Text style={[styles.text, telaAtual === 'Perfil' && styles.textActive]}>Perfil</Text>
       </TouchableOpacity>
     </View>
+
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {

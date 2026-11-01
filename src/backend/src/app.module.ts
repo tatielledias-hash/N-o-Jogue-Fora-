@@ -9,6 +9,7 @@ import { AppService } from './app.service';
 import { ResgatesModule } from './resgates/resgates.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { AuthModule } from './auth/auth.module';
+import { ItensModule } from './itens/itens.module';
 
 @Module({
   imports: [
@@ -26,9 +27,10 @@ import { AuthModule } from './auth/auth.module';
       synchronize: true,
     }),
 
-    ResgatesModule,
+     ResgatesModule,
     UsuariosModule,
     AuthModule,
+    ItensModule,
   ],
   controllers: [AppController],
   providers: [AppService],

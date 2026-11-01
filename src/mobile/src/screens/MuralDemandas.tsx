@@ -65,6 +65,13 @@ const MuralDemandas = () => {
 
       case 'MuralDemandas':
         // O usuário já está no Mural
+        break; case 'Catalogo':
+        
+         navigation.navigate('Catalogo');
+        break;
+
+       case 'MinhasDoacoes':
+        navigation.navigate('MinhasDoacoes');
         break;
 
       case 'Perfil':

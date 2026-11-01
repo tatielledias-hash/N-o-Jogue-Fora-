@@ -105,7 +105,12 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
 
                 <TouchableOpacity
                     style={styles.botao}
-                    onPress={() => navigation.navigate('ConfirmarResgate', { ehGratuito })}>
+                    onPress={() =>
+                        navigation.navigate('ConfirmarResgate', {
+                            ehGratuito,
+                            item: itemMock,
+                        })
+                    }>
                     <Text style={styles.textoBotao}>Solicitar resgate</Text>
                 </TouchableOpacity>
             </View>

@@ -26,7 +26,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permita que o Não Joga Fora use a câmera para ler QR Codes.",
+          "barcodeScannerEnabled": true
+        }
+      ]
     ]
   }
 }

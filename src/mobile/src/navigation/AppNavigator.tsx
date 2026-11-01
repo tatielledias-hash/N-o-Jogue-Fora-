@@ -1,6 +1,8 @@
 
 import { useState } from 'react';
 
+import { itemMock } from '../mocks/resgatesMock';
+
 import {
   NavigationContainer,
 } from '@react-navigation/native';
@@ -14,7 +16,11 @@ import InicioScreen from '../screens/InicioScreen';
 import SobreScreen from '../screens/SobreScreen';
 import DetalhesDoacaoScreen from '../screens/DetalhesDoacaoScreen';
 import ConfirmarResgateScreen from '../screens/ConfirmarResgateScreen';
+import EntregaConfirmadaScreen from '../screens/EntregaConfirmadaScreen';
+import AvaliarUsuarioScreen from '../screens/AvaliarUsuarioScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
+import LeitorQRCodeScreen from '../screens/LeitorQRCode';
+import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 
 // Telas de Usuário e Autenticação
 import LoginScreen from '../screens/Login';
@@ -44,14 +50,31 @@ export type Rotas = {
   Inicio: undefined;
   Sobre: undefined;
   DetalhesDoacao: undefined;
+
   ConfirmarResgate: {
     ehGratuito?: boolean;
-    
+    item?: typeof itemMock;
+  };
+
+  EntregaConfirmada: {
+    item?: typeof itemMock;
+    id_reserva?: number;
+    id_usuario_avaliado?: number;
+    nomeUsuario?: string;
   };
   MinhasDoacoes: undefined;
   MuralDemandas: undefined;
   CadastrarDoacao: undefined;
   Catalogo: undefined;
+  LeitorQRCode: {
+    codigoEsperado?: string;
+  } | undefined;
+  GeradorQRCode: {
+    itemNome?: string;
+    doador?: string;
+    codigo?: string;
+    reservaId?: string;
+  } | undefined;
 
   Login: undefined;
   Cadastro: undefined;
@@ -60,6 +83,12 @@ export type Rotas = {
 
   EditarPerfil: {
     usuario: UsuarioPerfil;
+  };
+
+  AvaliarUsuario: {
+    nomeUsuario?: string;
+    id_reserva?: number;
+    id_usuario_avaliado?: number;
   };
 };
 
@@ -116,6 +145,27 @@ export default function AppNavigator() {
               }}
             />
 
+            {/* LEITOR DE QR CODE */}
+            <Stack.Screen
+              name="LeitorQRCode"
+              options={{ headerShown: false }}
+            >
+              {(props) => (
+                <LeitorQRCodeScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
+
+            {/* QR CODE DA RETIRADA */}
+            <Stack.Screen
+              name="GeradorQRCode"
+              component={GeradorQRCodeScreen}
+              options={{ headerShown: false }}
+            />
+
             {/* PERFIL DO USUÁRIO */}
             <Stack.Screen
               name="Perfil"
@@ -151,12 +201,9 @@ export default function AppNavigator() {
                   usuario={route.params.usuario}
                   token={sessao.access_token}
                   onSalvar={() => {
-                    // Voltar para o Perfil.
-                    // O Perfil consultará os dados atualizados.
                     navigation.goBack();
                   }}
                   onCancelar={() => {
-                    // Voltar sem salvar alterações
                     navigation.goBack();
                   }}
                 />
@@ -251,11 +298,47 @@ export default function AppNavigator() {
             {/* CONFIRMAR RESGATE */}
             <Stack.Screen
               name="ConfirmarResgate"
-              component={ConfirmarResgateScreen}
               options={{
+                title: 'Confirmar resgate',
                 headerShown: false,
               }}
+            >
+              {(props) => (
+                <ConfirmarResgateScreen
+                  {...props}
+                  token={sessao.access_token}
+                  usuarioLogado={sessao.usuario}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* ENTREGA CONFIRMADA - TELA 20 */}
+            <Stack.Screen
+              name="EntregaConfirmada"
+              component={EntregaConfirmadaScreen}
+              options={{
+                title: 'Entrega confirmada',
+                headerShown: true,
+              }}
             />
+
+            {/* AVALIAR USUÁRIO - TELA 21 */}
+            <Stack.Screen
+              name="AvaliarUsuario"
+              options={{
+                title: 'Avaliar usuário',
+                headerShown: true,
+              }}
+            >
+              {({ navigation, route }) => (
+                <AvaliarUsuarioScreen
+                  navigation={navigation}
+                  route={route}
+                  token={sessao.access_token}
+                  usuarioLogado={sessao.usuario}
+                />
+              )}
+            </Stack.Screen>
           </>
         ) : (
           <>
@@ -272,9 +355,7 @@ export default function AppNavigator() {
                     setSessao(dados);
                   }}
                   onCadastrar={() => {
-                    navigation.navigate(
-                      'Cadastro'
-                    );
+                    navigation.navigate('Cadastro');
                   }}
                 />
               )}
@@ -295,6 +376,7 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
+
           </>
         )}
       </Stack.Navigator>

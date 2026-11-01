@@ -8,7 +8,9 @@ Os wireframes foram elaborados em baixa fidelidade, utilizando escala de cinza e
 
 O diagrama representa os principais caminhos de interação do usuário com o aplicativo, desde o cadastro e a autenticação até a publicação de doações e demandas, a solicitação de resgate e a validação da entrega por QR Code. Também contempla a consulta ao perfil, aos históricos e às avaliações.
 
-![Diagrama de Fluxo](img/diagrama-fluxo.png)
+<p align="center">
+  <img src="img/diagrama-fluxo.png" alt="Diagrama de Fluxo" width="650">
+</p>
 
 ## Wireframes
 
@@ -22,7 +24,9 @@ O wireframe da aplicação pode ser acessado pelo link:
 
 Permite que novos usuários criem uma conta informando nome, e-mail, senha e endereço. O cadastro integra o fluxo de concessão das 10 fichas iniciais, cuja liberação depende da confirmação de acesso.
 
-![Cadastro](img/wireframes/cadastro.png)
+<p align="center">
+  <img src="img/wireframes/cadastro.png" alt="Cadastro" width="280">
+</p>
 
 ---
 
@@ -30,7 +34,9 @@ Permite que novos usuários criem uma conta informando nome, e-mail, senha e end
 
 Representa a etapa de confirmação de acesso após o cadastro. Essa confirmação permite liberar as 10 fichas iniciais, conforme a regra de segurança definida para novas contas.
 
-![Confirmar e-mail](img/wireframes/confirmar-email.png)
+<p align="center">
+  <img src="img/wireframes/confirmar-email.png" alt="Confirmar e-mail" width="280">
+</p>
 
 ---
 
@@ -38,7 +44,9 @@ Representa a etapa de confirmação de acesso após o cadastro. Essa confirmaç�
 
 Permite que usuários cadastrados acessem o aplicativo utilizando e-mail e senha.
 
-![Login](img/wireframes/login.png)
+<p align="center">
+  <img src="img/wireframes/login.png" alt="Login" width="280">
+</p>
 
 ---
 
@@ -48,7 +56,9 @@ Permite que usuários cadastrados acessem o aplicativo utilizando e-mail e senha
 
 Apresenta o ponto de partida da navegação, permitindo acessar as principais funcionalidades do aplicativo, como doações, demandas e perfil.
 
-![Tela inicial](img/wireframes/tela-inicial.png)
+<p align="center">
+  <img src="img/wireframes/tela-inicial.png" alt="Tela inicial" width="280">
+</p>
 
 ---
 
@@ -56,7 +66,9 @@ Apresenta o ponto de partida da navegação, permitindo acessar as principais fu
 
 Permite visualizar os itens disponíveis para doação e utilizar filtros para encontrar opções de interesse. A distância até o local de retirada auxilia a busca por itens próximos ao usuário, atendendo à história de Marina Silva.
 
-![Listagem de doações](img/wireframes/listagem-doacoes.png)
+<p align="center">
+  <img src="img/wireframes/listagem-doacoes.png" alt="Listagem de doações" width="280">
+</p>
 
 ---
 
@@ -64,7 +76,9 @@ Permite visualizar os itens disponíveis para doação e utilizar filtros para e
 
 Apresenta as informações do item, como fotos, categoria e validade, quando aplicável, além da distância até o local de retirada. Permite iniciar a solicitação de resgate e acessar as avaliações do doador, apoiando a decisão do usuário.
 
-![Detalhes da doação](img/wireframes/detalhes-doacao.png)
+<p align="center">
+  <img src="img/wireframes/detalhes-doacao.png" alt="Detalhes da doação" width="280">
+</p>
 
 ---
 
@@ -74,7 +88,9 @@ Apresenta as informações do item, como fotos, categoria e validade, quando apl
 
 Permite publicar um item para doação, informando categoria, fotos e validade, quando aplicável. Atende às histórias de usuário relacionadas à publicação de alimentos, objetos, utilidades domésticas e itens que não estão sendo utilizados.
 
-![Cadastrar doação](img/wireframes/cadastrar-doacao.png)
+<p align="center">
+  <img src="img/wireframes/cadastrar-doacao.png" alt="Cadastrar doação" width="280">
+</p>
 
 ---
 
@@ -82,7 +98,9 @@ Permite publicar um item para doação, informando categoria, fotos e validade, 
 
 Reúne as doações publicadas pelo usuário e permite acompanhar seus status e acessar as informações de cada item.
 
-![Minhas doações](img/wireframes/minhas-doacoes.png)
+<p align="center">
+  <img src="img/wireframes/minhas-doacoes.png" alt="Minhas doações" width="280">
+</p>
 
 ---
 
@@ -92,7 +110,9 @@ Reúne as doações publicadas pelo usuário e permite acompanhar seus status e 
 
 Apresenta a confirmação da solicitação de resgate. Para doações publicadas há menos de 48 horas, o resgate consome uma ficha por item. Para doações com mais de 48 horas e sem solicitação, o resgate pode ocorrer sem consumo de ficha.
 
-![Confirmar resgate](img/wireframes/confirmar-resgate.png)
+<p align="center">
+  <img src="img/wireframes/confirmar-resgate.png" alt="Confirmar resgate" width="280">
+</p>
 
 ---
 
@@ -100,7 +120,9 @@ Apresenta a confirmação da solicitação de resgate. Para doações publicadas
 
 Informa que o usuário não possui ficha disponível para concluir um resgate que exige seu consumo.
 
-![Aviso de saldo insuficiente](img/wireframes/aviso-sem-fichas.png)
+<p align="center">
+  <img src="img/wireframes/aviso-sem-fichas.png" alt="Aviso de saldo insuficiente" width="280">
+</p>
 
 ---
 
@@ -108,7 +130,9 @@ Informa que o usuário não possui ficha disponível para concluir um resgate qu
 
 Permite consultar as solicitações de resgate realizadas pelo usuário e acompanhar seus status, com acesso aos detalhes de cada solicitação.
 
-![Minhas solicitações](img/wireframes/minhas-solicitacoes.png)
+<p align="center">
+  <img src="img/wireframes/minhas-solicitacoes.png" alt="Minhas solicitações" width="280">
+</p>
 
 ---
 
@@ -116,7 +140,9 @@ Permite consultar as solicitações de resgate realizadas pelo usuário e acompa
 
 Apresenta as informações de uma solicitação de resgate e permite acessar a etapa de validação da retirada por QR Code.
 
-![Detalhes do resgate](img/wireframes/detalhes-resgate.png)
+<p align="center">
+  <img src="img/wireframes/detalhes-resgate.png" alt="Detalhes do resgate" width="280">
+</p>
 
 ---
 
@@ -126,7 +152,9 @@ Apresenta as informações de uma solicitação de resgate e permite acessar a e
 
 Apresenta os pedidos publicados pelos usuários, permitindo consultar necessidades e identificar oportunidades de doação. A funcionalidade contempla a listagem com filtros e o raio de alcance das demandas.
 
-![Mural de demandas](img/wireframes/mural-demandas.png)
+<p align="center">
+  <img src="img/wireframes/mural-demandas.png" alt="Mural de demandas" width="280">
+</p>
 
 ---
 
@@ -134,7 +162,9 @@ Apresenta os pedidos publicados pelos usuários, permitindo consultar necessidad
 
 Permite publicar um pedido de item no mural, informando a necessidade e o raio de alcance da publicação. Atende à história de Carlos Eduardo, que deseja solicitar um móvel ou objeto específico.
 
-![Publicar demanda](img/wireframes/publicar-demanda.png)
+<p align="center">
+  <img src="img/wireframes/publicar-demanda.png" alt="Publicar demanda" width="280">
+</p>
 
 ---
 
@@ -142,7 +172,9 @@ Permite publicar um pedido de item no mural, informando a necessidade e o raio d
 
 Apresenta as informações de um pedido publicado no mural, permitindo compreender a necessidade descrita e avaliar a possibilidade de atendê-la por meio de uma doação.
 
-![Detalhes da demanda](img/wireframes/detalhes-demanda.png)
+<p align="center">
+  <img src="img/wireframes/detalhes-demanda.png" alt="Detalhes da demanda" width="280">
+</p>
 
 ---
 
@@ -152,7 +184,9 @@ Apresenta as informações de um pedido publicado no mural, permitindo compreend
 
 Apresenta o QR Code utilizado para confirmar a retirada do item, integrando o fluxo de validação da entrega entre os usuários envolvidos.
 
-![QR Code da entrega](img/wireframes/qr-code-entrega.png)
+<p align="center">
+  <img src="img/wireframes/qr-code-entrega.png" alt="QR Code da entrega" width="280">
+</p>
 
 ---
 
@@ -160,7 +194,9 @@ Apresenta o QR Code utilizado para confirmar a retirada do item, integrando o fl
 
 Representa a interface de leitura do QR Code para validar a retirada e a entrega do item. Atende à história de Helena Santos, que deseja confirmar a retirada por QR Code.
 
-![Leitor de QR Code](img/wireframes/leitor-qr-code.png)
+<p align="center">
+  <img src="img/wireframes/leitor-qr-code.png" alt="Leitor de QR Code" width="280">
+</p>
 
 ---
 
@@ -168,7 +204,9 @@ Representa a interface de leitura do QR Code para validar a retirada e a entrega
 
 Apresenta a confirmação de conclusão da entrega após a validação por QR Code. A doação concluída gera a adição automática de uma ficha ao saldo do doador, sem necessidade de uma ação manual.
 
-![Entrega concluída](img/wireframes/entrega-concluida.png)
+<p align="center">
+  <img src="img/wireframes/entrega-concluida.png" alt="Entrega concluída" width="280">
+</p>
 
 ---
 
@@ -178,7 +216,9 @@ Apresenta a confirmação de conclusão da entrega após a validação por QR Co
 
 Apresenta a área pessoal do usuário e organiza o acesso às informações de perfil, às doações, às solicitações, aos históricos e às avaliações.
 
-![Perfil](img/wireframes/perfil.png)
+<p align="center">
+  <img src="img/wireframes/perfil.png" alt="Perfil" width="280">
+</p>
 
 ---
 
@@ -186,7 +226,9 @@ Apresenta a área pessoal do usuário e organiza o acesso às informações de p
 
 Permite registrar uma avaliação e um feedback sobre o outro usuário após a doação e o resgate. As avaliações recebidas ajudam outros usuários a decidir sobre futuras solicitações, atendendo à história de Marcelo Mendes.
 
-![Avaliar usuário](img/wireframes/avaliar-usuario.png)
+<p align="center">
+  <img src="img/wireframes/avaliar-usuario.png" alt="Avaliar usuário" width="280">
+</p>
 
 ---
 
@@ -196,7 +238,9 @@ Permite registrar uma avaliação e um feedback sobre o outro usuário após a d
 
 Apresenta os registros de doações realizadas pelo usuário, permitindo consultar sua participação na plataforma. Integra o acompanhamento previsto na história de Carlos Eduardo.
 
-![Histórico de doações](img/wireframes/historico-doacoes.png)
+<p align="center">
+  <img src="img/wireframes/historico-doacoes.png" alt="Histórico de doações" width="280">
+</p>
 
 ---
 
@@ -204,7 +248,9 @@ Apresenta os registros de doações realizadas pelo usuário, permitindo consult
 
 Apresenta os registros de resgates realizados pelo usuário, permitindo consultar os itens recebidos e as informações dessas operações.
 
-![Histórico de resgates](img/wireframes/historico-resgates.png)
+<p align="center">
+  <img src="img/wireframes/historico-resgates.png" alt="Histórico de resgates" width="280">
+</p>
 
 ---
 
@@ -212,7 +258,9 @@ Apresenta os registros de resgates realizados pelo usuário, permitindo consulta
 
 Apresenta as movimentações do saldo de fichas, incluindo as 10 fichas iniciais liberadas após a confirmação de acesso, o consumo de uma ficha por item nos resgates que exigem ficha e o recebimento de uma ficha por doação concluída. Os resgates que atendem à regra de isenção não geram débito de ficha.
 
-![Histórico de fichas](img/wireframes/historico-fichas.png)
+<p align="center">
+  <img src="img/wireframes/historico-fichas.png" alt="Histórico de fichas" width="280">
+</p>
 
 ---
 

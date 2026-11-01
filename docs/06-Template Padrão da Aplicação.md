@@ -24,7 +24,7 @@ A proposta visual busca transmitir a ideia de que um item que não possui mais u
 
 A logo utiliza formas simples e uma linguagem visual amigável, evitando elementos diretamente associados à venda ou ao comércio, uma vez que a plataforma não possui como objetivo a realização de transações financeiras entre os usuários.
 
-[image](./img/logo_principal.png)
+<img src="img/logo_principal.png" width="600">
 
 ---
 
@@ -34,7 +34,8 @@ O símbolo da marca pode ser utilizado de forma independente da logomarca, permi
 
 O símbolo busca representar visualmente a conexão entre pessoas e a circulação de itens, reforçando a proposta de doação e reaproveitamento da plataforma.
 
-[image](./img/simbolo_nao_joga_fora.png)
+
+<img src="img/simbolo_nao_joga_fora.jpeg" width="300">
 
 ---
 

@@ -39,14 +39,21 @@ const verificarResgateGratuito = (dataPublicacao?: string) => {
     return diferencaEmHoras >= 48;
 };
 
-export default function DetalhesDoacaoScreen({ navigation }: any) {
-    const dataPub = (itemMock as any).data_publicacao;
+export default function DetalhesDoacaoScreen({ route, navigation }: any) {
+    const itemRecebido = route.params?.item;
+    const itemAtual = itemRecebido || itemMock;
+
+    const dataPub = itemAtual.data_publicacao || itemAtual.data_disponibilizacao?.split('T')[0].split('-').reverse().join('/');
     const ehGratuito = verificarResgateGratuito(dataPub);
-    const temUrgencia = verificarUrgencia(itemMock.data_validade);
+    const temUrgencia = verificarUrgencia(itemAtual.data_validade);
+    const nomeCategoria = itemAtual.categoria?.nome || itemAtual.categoria_nome || 'Categoria';
+    const avaliacaoDoador = itemAtual.avaliacao_doador || { nota: 5, total_avaliacoes: 1 };
+    const distanciaEstimada = itemAtual.distancia_estimada || 'Próximo a você';
+    const fotoItem = itemAtual.foto || 'https://via.placeholder.com/300';
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-            <ImageBackground source={{ uri: itemMock.foto }} style={styles.imagem}>
+            <ImageBackground source={{ uri: fotoItem }} style={styles.imagem}>
                 <View style={styles.sombraTopo}>
                     <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
                         <Text style={styles.setaVoltar}>‹</Text>
@@ -57,13 +64,13 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
 
             <View style={styles.conteudo}>
                 <View style={styles.linhaCabecalho}>
-                    <Text style={styles.categoria}>{itemMock.categoria_nome}</Text>
+                    <Text style={styles.categoria}>{nomeCategoria}</Text>
                     <Text style={styles.publicadoEm}>
                         Publicado em {dataPub || 'Recentemente'}
                     </Text>
                 </View>
 
-                <Text style={styles.titulo}>{itemMock.titulo}</Text>
+                <Text style={styles.titulo}>{itemAtual.titulo}</Text>
 
                 <View style={styles.containerBadges}>
                     <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
@@ -81,26 +88,26 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
 
                 <Text style={styles.label}>Descrição:</Text>
                 <View style={styles.caixa}>
-                    <Text style={styles.textoCaixa}>{itemMock.descricao}</Text>
+                    <Text style={styles.textoCaixa}>{itemAtual.descricao || 'Sem descrição informada.'}</Text>
                 </View>
 
-                {itemMock.data_validade ? (
+                {itemAtual.data_validade ? (
                     <>
                         <Text style={styles.label}>Validade:</Text>
                         <View style={styles.caixa}>
-                            <Text style={styles.textoCaixa}>{itemMock.data_validade}</Text>
+                            <Text style={styles.textoCaixa}>{itemAtual.data_validade}</Text>
                         </View>
                     </>
                 ) : null}
 
                 <Text style={styles.label}>Distância estimada:</Text>
                 <View style={styles.caixa}>
-                    <Text style={styles.textoCaixa}>{itemMock.distancia_estimada}</Text>
+                    <Text style={styles.textoCaixa}>{distanciaEstimada}</Text>
                 </View>
 
                 <Text style={styles.label}>Avaliação do doador</Text>
                 <Text style={styles.avaliacao}>
-                    {renderizarEstrelas(itemMock.avaliacao_doador.nota)} {itemMock.avaliacao_doador.nota} ({itemMock.avaliacao_doador.total_avaliacoes} avaliações)
+                    {renderizarEstrelas(avaliacaoDoador.nota)} {avaliacaoDoador.nota} ({avaliacaoDoador.total_avaliacoes} avaliações)
                 </Text>
 
                 <TouchableOpacity
@@ -108,7 +115,7 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
                     onPress={() =>
                         navigation.navigate('ConfirmarResgate', {
                             ehGratuito,
-                            item: itemMock,
+                            item: itemAtual,
                         })
                     }>
                     <Text style={styles.textoBotao}>Solicitar resgate</Text>

@@ -4,15 +4,30 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { CriarResgateDto } from './dto/criar-resgate.dto';
 import { ReservaEntity } from './reserva.entity';
+import { ItemEntity, StatusItem } from '../itens/item.entity';
 
 @Injectable()
 export class ResgatesService {
     constructor(
         @InjectRepository(ReservaEntity)
         private readonly reservaRepository: Repository<ReservaEntity>,
+        @InjectRepository(ItemEntity)
+        private readonly itemRepository: Repository<ItemEntity>,
     ) { }
 
     async criar(criarResgateDto: CriarResgateDto, idUsuario: number) {
+        const item = await this.itemRepository.findOne({
+            where: { id_item: criarResgateDto.id_item },
+        });
+
+        if (!item) {
+            throw new NotFoundException('Item não encontrado.');
+        }
+
+        if (item.status !== StatusItem.DISPONIVEL) {
+            throw new ConflictException('Este item não está mais disponível para resgate.');
+        }
+
         const codigoQr = randomBytes(24).toString('hex');
         const novaReserva = this.reservaRepository.create({
             ...criarResgateDto,
@@ -23,6 +38,9 @@ export class ResgatesService {
         });
 
         const reservaSalva = await this.reservaRepository.save(novaReserva);
+
+        item.status = StatusItem.RESERVADO;
+        await this.itemRepository.save(item);
 
         return {
             mensagem: 'Reserva criada e salva no banco de dados com sucesso!',
@@ -73,6 +91,12 @@ export class ResgatesService {
 
         reserva.status = 'CONCLUIDO';
         const reservaAtualizada = await this.reservaRepository.save(reserva);
+
+        const item = await this.itemRepository.findOne({ where: { id_item: reserva.id_item } });
+        if (item) {
+            item.status = StatusItem.DOADO;
+            await this.itemRepository.save(item);
+        }
 
         return {
             mensagem: 'Retirada confirmada com sucesso.',

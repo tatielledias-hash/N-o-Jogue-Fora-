@@ -25,7 +25,7 @@ type Item = {
   };
 };
 
-export default function CatalogoScreen() {
+export default function CatalogoScreen({ navigation }: any) {
   const [itens, setItens] = useState<Item[]>([]);
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
@@ -172,6 +172,17 @@ export default function CatalogoScreen() {
                     Conservação: {item.estado_conservacao}
                   </Text>
                 ) : null}
+
+                <Button
+                  mode="contained"
+                  style={styles.botaoDetalhes}
+                  onPress={() =>
+                    navigation.navigate('DetalhesDoacao', { item })
+                  }
+                >
+                  Ver detalhes
+                </Button>
+
               </Card.Content>
             </Card>
           )}
@@ -226,5 +237,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 24,
     color: '#666666',
+  },
+  botaoDetalhes: {
+    marginTop: 12,
+    backgroundColor: '#69445D',
   },
 });

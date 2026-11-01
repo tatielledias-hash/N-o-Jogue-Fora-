@@ -27,6 +27,10 @@ import LoginScreen from '../screens/Login';
 import CadastroScreen from '../screens/Cadastro';
 import PerfilScreen from '../screens/Perfil';
 import EditarPerfilScreen from '../screens/EditarPerfil';
+import MinhasDoacoesScreen from '../screens/MinhasDoacoesScreen';
+import CadastrarDoacaoScreen from '../screens/CadastrarDoacaoScreen';
+import EditarDoacaoScreen from '../screens/EditarDoacaoScreen';
+import CatalogoScreen from '../screens/CatalogoScreen';
 
 // Tipagens
 import type {
@@ -42,6 +46,7 @@ import { cores } from '../theme/tema';
 
 // ROTAS DO APLICATIVO
 export type Rotas = {
+  EditarDoacao: { id_item: number };
   Inicio: undefined;
   Sobre: undefined;
   DetalhesDoacao: undefined;
@@ -57,8 +62,10 @@ export type Rotas = {
     id_usuario_avaliado?: number;
     nomeUsuario?: string;
   };
-
+  MinhasDoacoes: undefined;
   MuralDemandas: undefined;
+  CadastrarDoacao: undefined;
+  Catalogo: undefined;
   LeitorQRCode: {
     codigoEsperado?: string;
   } | undefined;
@@ -201,6 +208,64 @@ export default function AppNavigator() {
                   }}
                 />
               )}
+            </Stack.Screen>
+
+        {/* MINHAS DOAÇÕES */}
+         <Stack.Screen
+        name="MinhasDoacoes"
+        options={{
+        title: 'Minhas Doações',
+        headerShown: true,
+        }}
+>
+        {({ navigation }) => (
+          <MinhasDoacoesScreen
+           token={sessao.access_token}
+           navigation={navigation}
+       />
+         )} 
+           </Stack.Screen>
+
+          {/* CADASTRAR DOAÇÃO */}
+            <Stack.Screen
+            name="CadastrarDoacao"
+             options={{
+             title: 'Cadastrar doação',
+             headerShown: true,
+         }}
+>
+         {() => (
+            <CadastrarDoacaoScreen
+            token={sessao.access_token}
+          />
+           )}
+            </Stack.Screen>
+
+            {/* CATÁLOGO DE DOAÇÕES */}
+           <Stack.Screen
+            name="Catalogo"
+            component={CatalogoScreen}
+            options={{
+            title: 'Catálogo de Doações',
+            headerShown: true,
+           }} 
+         />
+           
+           {/* EDITAR DOAÇÃO */}
+          <Stack.Screen
+          name="EditarDoacao"
+          options={{
+          title: 'Editar doação',
+          headerShown: true,
+          }}
+        >
+         {({ navigation, route }) => (
+        <EditarDoacaoScreen
+        token={sessao.access_token}
+        id_item={route.params.id_item}
+             onVoltar={() => navigation.goBack()}
+        />
+            )} 
             </Stack.Screen>
 
             {/* TELA INICIAL */}

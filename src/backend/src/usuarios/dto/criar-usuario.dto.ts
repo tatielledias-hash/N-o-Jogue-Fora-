@@ -23,4 +23,9 @@ export class CriarUsuarioDto {
   @IsString()
   @MaxLength(20)
   telefone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  cep?: string;
 }

@@ -20,6 +20,15 @@ export class UsuarioEntity {
   @Column({ type: 'varchar', length: 255 })
   endereco!: string;
 
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  cep!: string | null;
+
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  latitude!: number | null;
+
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  longitude!: number | null;
+
   @CreateDateColumn({ type: 'datetime' })
   data_cadastro!: Date;
 }

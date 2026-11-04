@@ -8,13 +8,34 @@ const renderizarEstrelas = (nota: number) => {
     return '★'.repeat(estrelasCheias) + '☆'.repeat(estrelasVazias);
 };
 
+const formatarDataExibicao = (dataStr?: string) => {
+    if (!dataStr) return '';
+    if (dataStr.includes('T')) {
+        const partesData = dataStr.split('T')[0].split('-');
+        if (partesData.length === 3) {
+            return `${partesData[2]}/${partesData[1]}/${partesData[0]}`;
+        }
+    }
+    return dataStr;
+};
+
 const verificarUrgencia = (dataValidade?: string) => {
     if (!dataValidade) return false;
-    const partes = dataValidade.split('/');
-    if (partes.length !== 3) return false;
-    const dia = parseInt(partes[0], 10);
-    const mes = parseInt(partes[1], 10) - 1;
-    const ano = parseInt(partes[2], 10);
+    let ano: number, mes: number, dia: number;
+    if (dataValidade.includes('T')) {
+        const [dataParte] = dataValidade.split('T');
+        const partes = dataParte.split('-');
+        if (partes.length !== 3) return false;
+        ano = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        dia = parseInt(partes[2], 10);
+    } else {
+        const partes = dataValidade.split('/');
+        if (partes.length !== 3) return false;
+        dia = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        ano = parseInt(partes[2], 10);
+    }
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     const validade = new Date(ano, mes, dia);
@@ -25,11 +46,21 @@ const verificarUrgencia = (dataValidade?: string) => {
 
 const verificarResgateGratuito = (dataPublicacao?: string) => {
     if (!dataPublicacao) return false;
-    const partes = dataPublicacao.split('/');
-    if (partes.length !== 3) return false;
-    const dia = parseInt(partes[0], 10);
-    const mes = parseInt(partes[1], 10) - 1;
-    const ano = parseInt(partes[2], 10);
+    let ano: number, mes: number, dia: number;
+    if (dataPublicacao.includes('T')) {
+        const [dataParte] = dataPublicacao.split('T');
+        const partes = dataParte.split('-');
+        if (partes.length !== 3) return false;
+        ano = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        dia = parseInt(partes[2], 10);
+    } else {
+        const partes = dataPublicacao.split('/');
+        if (partes.length !== 3) return false;
+        dia = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        ano = parseInt(partes[2], 10);
+    }
     const publicacao = new Date(ano, mes, dia);
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -48,8 +79,12 @@ export default function DetalhesDoacaoScreen({ route, navigation }: any) {
     const temUrgencia = verificarUrgencia(itemAtual.data_validade);
     const nomeCategoria = itemAtual.categoria?.nome || itemAtual.categoria_nome || 'Categoria';
     const avaliacaoDoador = itemAtual.avaliacao_doador || { nota: 5, total_avaliacoes: 1 };
-    const distanciaEstimada = itemAtual.distancia_estimada || 'Próximo a você';
+    
+    const distanciaCalculada = itemAtual.distancia_estimada || (itemAtual.localizacao && itemAtual.localizacao.distancia !== undefined ? `${itemAtual.localizacao.distancia} km` : null);
+    const distanciaEstimada = distanciaCalculada || 'Próximo a você';
+    
     const fotoItem = itemAtual.foto || 'https://via.placeholder.com/300';
+    const dataValidadeFormatada = formatarDataExibicao(itemAtual.data_validade);
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -95,7 +130,7 @@ export default function DetalhesDoacaoScreen({ route, navigation }: any) {
                     <>
                         <Text style={styles.label}>Validade:</Text>
                         <View style={styles.caixa}>
-                            <Text style={styles.textoCaixa}>{itemAtual.data_validade}</Text>
+                            <Text style={styles.textoCaixa}>{dataValidadeFormatada}</Text>
                         </View>
                     </>
                 ) : null}

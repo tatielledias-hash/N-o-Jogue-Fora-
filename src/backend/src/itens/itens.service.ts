@@ -28,9 +28,9 @@ export class ItensService implements OnModuleInit {
 
     @InjectRepository(UsuarioEntity)
     private readonly usuarioRepository: Repository<UsuarioEntity>,
-  ) {}
+  ) { }
 
-    async onModuleInit() {
+  async onModuleInit() {
     const categorias = [
       {
         nome: 'Roupas',
@@ -59,6 +59,47 @@ export class ItensService implements OnModuleInit {
         await this.categoriaRepository.save(dados);
       }
     }
+  }
+
+  private async geocodificarCep(cep?: string | null) {
+    const limpo = cep?.replace(/\D/g, '');
+    if (!limpo || limpo.length !== 8) return null;
+    try {
+      const res = await fetch(`https://cep.awesomeapi.com.br/json/${limpo}`);
+      if (!res.ok) return null;
+      const d = await res.json();
+      return { latitude: Number(d.lat), longitude: Number(d.lng) };
+    } catch {
+      return null;
+    }
+  }
+
+  private haversineKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
+    const rad = (g: number) => (g * Math.PI) / 180;
+    const R = 6371;
+    const dLat = rad(b.latitude - a.latitude);
+    const dLon = rad(b.longitude - a.longitude);
+    const h =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  private async adicionarDistanciaParaItem(item: any, idUsuarioLogado?: number) {
+    item.distancia_estimada = null;
+    if (!idUsuarioLogado || item.localizacao?.latitude == null) return item;
+
+    const viewer = await this.usuarioRepository.findOne({
+      where: { id_usuario: idUsuarioLogado },
+    });
+    if (viewer?.latitude == null || viewer?.longitude == null) return item;
+
+    const km = this.haversineKm(
+      { latitude: Number(viewer.latitude), longitude: Number(viewer.longitude) },
+      { latitude: Number(item.localizacao.latitude), longitude: Number(item.localizacao.longitude) },
+    );
+    item.distancia_estimada = `${km.toFixed(1)} km`;
+    return item;
   }
 
   // Cadastrar um novo item
@@ -97,10 +138,14 @@ export class ItensService implements OnModuleInit {
       .filter(Boolean)
       .join(', ');
 
+    const coords = await this.geocodificarCep(dados.cep);
+
     const localizacao = this.localizacaoRepository.create({
       endereco,
       cep: dados.cep,
       bairro: dados.bairro,
+      latitude: coords?.latitude ?? null,
+      longitude: coords?.longitude ?? null,
       cidade: dados.cidade,
       estado: dados.estado,
       id_usuario,
@@ -129,53 +174,55 @@ export class ItensService implements OnModuleInit {
       id_localizacao: localizacaoSalva.id_localizacao,
     });
 
-    return this.itemRepository.save(item);
+    const salvo = await this.itemRepository.save(item);
+    return await this.adicionarDistanciaParaItem(salvo);
   }
 
   // Listar itens disponíveis com filtros
-async listar(filtros: {
-  categoria?: string;
-  tipo_item?: string;
-  cidade?: string;
-  estado?: string;
-} = {}): Promise<ItemEntity[]> {
-  const query = this.itemRepository
-    .createQueryBuilder('item')
-    .leftJoinAndSelect('item.categoria', 'categoria')
-    .leftJoinAndSelect('item.localizacao', 'localizacao')
-    .where('item.status = :status', {
-      status: StatusItem.DISPONIVEL,
-    });
+  async listar(filtros: {
+    categoria?: string;
+    tipo_item?: string;
+    cidade?: string;
+    estado?: string;
+  }, idUsuarioLogado?: number): Promise<ItemEntity[]> {
+    const query = this.itemRepository
+      .createQueryBuilder('item')
+      .leftJoinAndSelect('item.categoria', 'categoria')
+      .leftJoinAndSelect('item.localizacao', 'localizacao')
+      .where('item.status = :status', {
+        status: StatusItem.DISPONIVEL,
+      });
 
-  if (filtros.categoria) {
-    query.andWhere('LOWER(categoria.nome) = LOWER(:categoria)', {
-      categoria: filtros.categoria,
-    });
+    if (filtros.categoria) {
+      query.andWhere('LOWER(categoria.nome) = LOWER(:categoria)', {
+        categoria: filtros.categoria,
+      });
+    }
+
+    if (filtros.tipo_item) {
+      query.andWhere('item.tipo_item = :tipo_item', {
+        tipo_item: filtros.tipo_item,
+      });
+    }
+
+    if (filtros.cidade) {
+      query.andWhere('LOWER(localizacao.cidade) LIKE LOWER(:cidade)', {
+        cidade: `%${filtros.cidade}%`,
+      });
+    }
+
+    if (filtros.estado) {
+      query.andWhere('LOWER(localizacao.estado) = LOWER(:estado)', {
+        estado: filtros.estado,
+      });
+    }
+
+    const itens = await query.orderBy('item.data_disponibilizacao', 'DESC').getMany();
+    return await Promise.all(itens.map(item => this.adicionarDistanciaParaItem(item, idUsuarioLogado)));
   }
-
-  if (filtros.tipo_item) {
-    query.andWhere('item.tipo_item = :tipo_item', {
-      tipo_item: filtros.tipo_item,
-    });
-  }
-
-  if (filtros.cidade) {
-    query.andWhere('LOWER(localizacao.cidade) LIKE LOWER(:cidade)', {
-      cidade: `%${filtros.cidade}%`,
-    });
-  }
-
-  if (filtros.estado) {
-    query.andWhere('LOWER(localizacao.estado) = LOWER(:estado)', {
-      estado: filtros.estado,
-    });
-  }
-
-  return query.orderBy('item.data_disponibilizacao', 'DESC').getMany();
-}
 
   // Buscar item pelo identificador
-  async buscarPorId(id_item: number): Promise<ItemEntity> {
+  async buscarPorId(id_item: number, idUsuarioLogado?: number): Promise<ItemEntity> {
     const item = await this.itemRepository.findOne({
       where: { id_item },
       relations: {
@@ -187,8 +234,7 @@ async listar(filtros: {
     if (!item) {
       throw new NotFoundException('Item não encontrado.');
     }
-
-    return item;
+    return await this.adicionarDistanciaParaItem(item, idUsuarioLogado);
   }
 
   // Listar itens cadastrados por um usuário
@@ -301,6 +347,10 @@ async listar(filtros: {
       localizacaoAnterior.bairro = dados.bairro!;
       localizacaoAnterior.cidade = dados.cidade!;
       localizacaoAnterior.estado = dados.estado!;
+
+      const coords = await this.geocodificarCep(dados.cep);
+      localizacaoAnterior.latitude = coords?.latitude ?? null;
+      localizacaoAnterior.longitude = coords?.longitude ?? null;
 
       await this.localizacaoRepository.save(localizacaoAnterior);
     }

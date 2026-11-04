@@ -316,6 +316,7 @@ export default function CadastroScreen({
             email: email.trim().toLowerCase(),
             telefone: telefone.trim(),
             endereco: enderecoCompleto,
+            cep,
             senha,
           }),
         }

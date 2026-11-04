@@ -242,14 +242,20 @@ export default function AppNavigator() {
             </Stack.Screen>
 
             {/* CATÁLOGO DE DOAÇÕES */}
-           <Stack.Screen
-            name="Catalogo"
-            component={CatalogoScreen}
-            options={{
-            title: 'Catálogo de Doações',
-            headerShown: true,
-           }} 
-         />
+                       <Stack.Screen
+              name="Catalogo"
+              options={{
+                title: 'Catálogo de Doações',
+                headerShown: true,
+              }}
+            >
+              {(props) => (
+                <CatalogoScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
            
            {/* EDITAR DOAÇÃO */}
           <Stack.Screen

@@ -25,7 +25,7 @@ type Item = {
   };
 };
 
-export default function CatalogoScreen({ navigation }: any) {
+export default function CatalogoScreen({ navigation, token }: any) {
   const [itens, setItens] = useState<Item[]>([]);
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
@@ -39,7 +39,9 @@ export default function CatalogoScreen({ navigation }: any) {
       setBuscando(true);
       setErro('');
 
-      const resposta = await fetch('http://localhost:3000/itens');
+      const resposta = await fetch('http://localhost:3000/itens', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (!resposta.ok) {
         throw new Error('Não foi possível carregar as doações.');

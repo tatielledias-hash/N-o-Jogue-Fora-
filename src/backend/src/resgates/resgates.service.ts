@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Repository } from 'typeorm';
@@ -64,6 +64,29 @@ export class ResgatesService {
         return reserva;
     }
 
+        async detalhar(id: number, idUsuario: number) {
+        const reserva = await this.buscarPorId(id);
+        const item = await this.itemRepository.findOne({
+            where: { id_item: reserva.id_item },
+        });
+
+        const ehResgatante = reserva.id_usuario === idUsuario;
+        const ehDoador = item?.id_usuario === idUsuario;
+
+        if (!ehResgatante && !ehDoador) {
+            throw new ForbiddenException('Você não tem acesso a este resgate.');
+        }
+
+        const { qr_code, ...dados } = reserva;
+
+        return {
+            ...dados,
+            qr_code: ehResgatante ? qr_code : undefined,
+            eh_resgatante: ehResgatante,
+            eh_doador: ehDoador,
+        };
+    }
+
     async atualizarStatus(id: number, novoStatus: string) {
         if (novoStatus === 'CONCLUIDO') {
             throw new BadRequestException(
@@ -77,8 +100,16 @@ export class ResgatesService {
         return await this.reservaRepository.save(reserva);
     }
 
-    async confirmarRetirada(id: number, codigo: string) {
+        async confirmarRetirada(id: number, codigo: string, idUsuario: number) {
         const reserva = await this.buscarPorId(id);
+        const item = await this.itemRepository.findOne({
+            where: { id_item: reserva.id_item },
+        });
+
+        if (!item || item.id_usuario !== idUsuario) {
+            throw new ForbiddenException('Somente o doador pode confirmar a retirada.');
+        }
+
         const codigoSalvo = reserva.qr_code;
 
         if (!codigoSalvo || !this.codigosIguais(codigoSalvo, codigo)) {
@@ -92,11 +123,8 @@ export class ResgatesService {
         reserva.status = 'CONCLUIDO';
         const reservaAtualizada = await this.reservaRepository.save(reserva);
 
-        const item = await this.itemRepository.findOne({ where: { id_item: reserva.id_item } });
-        if (item) {
-            item.status = StatusItem.DOADO;
-            await this.itemRepository.save(item);
-        }
+        item.status = StatusItem.DOADO;
+        await this.itemRepository.save(item);
 
         return {
             mensagem: 'Retirada confirmada com sucesso.',

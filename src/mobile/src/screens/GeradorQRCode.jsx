@@ -17,8 +17,8 @@ const cores = {
 export default function GeradorQRCode({ navigation, route }) {
   const itemNome = route?.params?.itemNome || 'Cesta básica';
   const doador = route?.params?.doador || 'João Silva';
-  const codigo = route?.params?.codigo || 'NJF-82541';
-  const reservaId = route?.params?.reservaId || '1';
+  const codigo = route?.params?.codigo;
+  const reservaId = route?.params?.reservaId;
 
   const valorQRCode = JSON.stringify({
     app: 'nao-joga-fora',
@@ -81,7 +81,7 @@ export default function GeradorQRCode({ navigation, route }) {
       </Text>
 
       <View style={styles.cartaoCodigo}>
-        <Text style={styles.textoCodigo}>Código: {codigo}</Text>
+        <Text style={styles.textoCodigo}>Reserva nº {reservaId}</Text>
       </View>
 
       <Pressable

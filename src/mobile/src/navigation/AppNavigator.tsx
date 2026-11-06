@@ -21,6 +21,7 @@ import AvaliarUsuarioScreen from '../screens/AvaliarUsuarioScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
 import LeitorQRCodeScreen from '../screens/LeitorQRCode';
 import GeradorQRCodeScreen from '../screens/GeradorQRCode';
+import DetalhesResgateScreen from '../screens/DetalhesResgateScreen';
 
 // Telas de Usuário e Autenticação
 import LoginScreen from '../screens/Login';
@@ -68,6 +69,7 @@ export type Rotas = {
   Catalogo: undefined;
   LeitorQRCode: {
     codigoEsperado?: string;
+    id_reserva?: number;
   } | undefined;
   GeradorQRCode: {
     itemNome?: string;
@@ -90,6 +92,22 @@ export type Rotas = {
     id_reserva?: number;
     id_usuario_avaliado?: number;
   };
+
+  DetalhesResgate: {
+    id_reserva?: string;
+    status?: string;
+    item?: {
+      titulo?: string;
+      categoria_nome?: string;
+      categoria?: { nome: string };
+      distancia?: string;
+      foto?: string;
+    };
+    pontoRetirada?: string;
+    dataHorario?: string;
+  } | undefined;
+
+
 };
 
 const Stack = createNativeStackNavigator<Rotas>();
@@ -210,39 +228,39 @@ export default function AppNavigator() {
               )}
             </Stack.Screen>
 
-        {/* MINHAS DOAÇÕES */}
-         <Stack.Screen
-        name="MinhasDoacoes"
-        options={{
-        title: 'Minhas Doações',
-        headerShown: true,
-        }}
->
-        {({ navigation }) => (
-          <MinhasDoacoesScreen
-           token={sessao.access_token}
-           navigation={navigation}
-       />
-         )} 
-           </Stack.Screen>
-
-          {/* CADASTRAR DOAÇÃO */}
+            {/* MINHAS DOAÇÕES */}
             <Stack.Screen
-            name="CadastrarDoacao"
-             options={{
-             title: 'Cadastrar doação',
-             headerShown: true,
-         }}
->
-         {() => (
-            <CadastrarDoacaoScreen
-            token={sessao.access_token}
-          />
-           )}
+              name="MinhasDoacoes"
+              options={{
+                title: 'Minhas Doações',
+                headerShown: true,
+              }}
+            >
+              {({ navigation }) => (
+                <MinhasDoacoesScreen
+                  token={sessao.access_token}
+                  navigation={navigation}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* CADASTRAR DOAÇÃO */}
+            <Stack.Screen
+              name="CadastrarDoacao"
+              options={{
+                title: 'Cadastrar doação',
+                headerShown: true,
+              }}
+            >
+              {() => (
+                <CadastrarDoacaoScreen
+                  token={sessao.access_token}
+                />
+              )}
             </Stack.Screen>
 
             {/* CATÁLOGO DE DOAÇÕES */}
-                       <Stack.Screen
+            <Stack.Screen
               name="Catalogo"
               options={{
                 title: 'Catálogo de Doações',
@@ -256,22 +274,22 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
-           
-           {/* EDITAR DOAÇÃO */}
-          <Stack.Screen
-          name="EditarDoacao"
-          options={{
-          title: 'Editar doação',
-          headerShown: true,
-          }}
-        >
-         {({ navigation, route }) => (
-        <EditarDoacaoScreen
-        token={sessao.access_token}
-        id_item={route.params.id_item}
-             onVoltar={() => navigation.goBack()}
-        />
-            )} 
+
+            {/* EDITAR DOAÇÃO */}
+            <Stack.Screen
+              name="EditarDoacao"
+              options={{
+                title: 'Editar doação',
+                headerShown: true,
+              }}
+            >
+              {({ navigation, route }) => (
+                <EditarDoacaoScreen
+                  token={sessao.access_token}
+                  id_item={route.params.id_item}
+                  onVoltar={() => navigation.goBack()}
+                />
+              )}
             </Stack.Screen>
 
             {/* TELA INICIAL */}
@@ -345,6 +363,22 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
+
+            {/* DETALHES RESGATE */}
+            <Stack.Screen
+              name="DetalhesResgate"
+              options={{
+                headerShown: false,
+              }}
+            >
+              {(props) => (
+                <DetalhesResgateScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
           </>
         ) : (
           <>
@@ -382,6 +416,8 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
+
+
 
           </>
         )}

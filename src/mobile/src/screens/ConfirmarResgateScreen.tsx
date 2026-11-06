@@ -7,6 +7,7 @@ import {
     StyleSheet,
     Image,
     ActivityIndicator,
+    Modal,
 } from 'react-native';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
@@ -23,12 +24,13 @@ export default function ConfirmarResgateScreen({
     const [erro, setErro] = useState('');
     const [saldoFichas, setSaldoFichas] = useState(1);
     const [nomeDoador, setNomeDoador] = useState('Doador');
+    const [modalVisivel, setModalVisivel] = useState(false);
 
     useEffect(() => {
         async function buscarDadosUsuario() {
             if (!token || !itemSelecionado?.id_usuario) return;
             try {
-                const respostaUsuario = await fetch(`${API_BASE_URL}/usuarios/perfil`, {
+                const respostaUsuario = await fetch(`${API_BASE_URL}/usuarios/me`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -63,6 +65,11 @@ export default function ConfirmarResgateScreen({
 
         if (!itemSelecionado?.id_item) {
             setErro('Não foi possível identificar o item selecionado.');
+            return;
+        }
+
+        if (!ehGratuito && saldoFichas < 1) {
+            setModalVisivel(true);
             return;
         }
 
@@ -217,6 +224,27 @@ export default function ConfirmarResgateScreen({
                     </Text>
                 </TouchableOpacity>
             </View>
+            <Modal
+                transparent={true}
+                visible={modalVisivel}
+                animationType="fade"
+                onRequestClose={() => setModalVisivel(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <Text style={styles.modalTitulo}>Sem fichas suficientes</Text>
+                        <Text style={styles.modalTexto}>
+                            Você não possui fichas suficientes para realizar este resgate. Conquiste fichas doando itens ou aguarde.
+                        </Text>
+                        <TouchableOpacity
+                            style={styles.modalBotaoOk}
+                            onPress={() => setModalVisivel(false)}
+                        >
+                            <Text style={styles.modalTextoBotaoOk}>OK</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
         </ScrollView>
     );
 }
@@ -387,6 +415,53 @@ const styles = StyleSheet.create({
     },
     textoBotaoCancelar: {
         color: '#333333',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+    },
+    modalContainer: {
+        backgroundColor: '#FFFDFC',
+        borderRadius: 16,
+        padding: 24,
+        width: '100%',
+        maxWidth: 340,
+        alignItems: 'center',
+        elevation: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+    },
+    modalTitulo: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#69445D',
+        marginBottom: 12,
+        textAlign: 'center',
+    },
+    modalTexto: {
+        fontSize: 15,
+        color: '#333333',
+        textAlign: 'center',
+        marginBottom: 24,
+        lineHeight: 22,
+    },
+    modalBotaoOk: {
+        backgroundColor: '#69445D',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 32,
+        width: '100%',
+        alignItems: 'center',
+    },
+    modalTextoBotaoOk: {
+        color: '#FFFDFC',
         fontSize: 16,
         fontWeight: '600',
     },

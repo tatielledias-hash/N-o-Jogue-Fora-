@@ -8,13 +8,34 @@ const renderizarEstrelas = (nota: number) => {
     return '★'.repeat(estrelasCheias) + '☆'.repeat(estrelasVazias);
 };
 
+const formatarDataExibicao = (dataStr?: string) => {
+    if (!dataStr) return '';
+    if (dataStr.includes('T')) {
+        const partesData = dataStr.split('T')[0].split('-');
+        if (partesData.length === 3) {
+            return `${partesData[2]}/${partesData[1]}/${partesData[0]}`;
+        }
+    }
+    return dataStr;
+};
+
 const verificarUrgencia = (dataValidade?: string) => {
     if (!dataValidade) return false;
-    const partes = dataValidade.split('/');
-    if (partes.length !== 3) return false;
-    const dia = parseInt(partes[0], 10);
-    const mes = parseInt(partes[1], 10) - 1;
-    const ano = parseInt(partes[2], 10);
+    let ano: number, mes: number, dia: number;
+    if (dataValidade.includes('T')) {
+        const [dataParte] = dataValidade.split('T');
+        const partes = dataParte.split('-');
+        if (partes.length !== 3) return false;
+        ano = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        dia = parseInt(partes[2], 10);
+    } else {
+        const partes = dataValidade.split('/');
+        if (partes.length !== 3) return false;
+        dia = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        ano = parseInt(partes[2], 10);
+    }
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     const validade = new Date(ano, mes, dia);
@@ -25,11 +46,21 @@ const verificarUrgencia = (dataValidade?: string) => {
 
 const verificarResgateGratuito = (dataPublicacao?: string) => {
     if (!dataPublicacao) return false;
-    const partes = dataPublicacao.split('/');
-    if (partes.length !== 3) return false;
-    const dia = parseInt(partes[0], 10);
-    const mes = parseInt(partes[1], 10) - 1;
-    const ano = parseInt(partes[2], 10);
+    let ano: number, mes: number, dia: number;
+    if (dataPublicacao.includes('T')) {
+        const [dataParte] = dataPublicacao.split('T');
+        const partes = dataParte.split('-');
+        if (partes.length !== 3) return false;
+        ano = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        dia = parseInt(partes[2], 10);
+    } else {
+        const partes = dataPublicacao.split('/');
+        if (partes.length !== 3) return false;
+        dia = parseInt(partes[0], 10);
+        mes = parseInt(partes[1], 10) - 1;
+        ano = parseInt(partes[2], 10);
+    }
     const publicacao = new Date(ano, mes, dia);
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -39,14 +70,25 @@ const verificarResgateGratuito = (dataPublicacao?: string) => {
     return diferencaEmHoras >= 48;
 };
 
-export default function DetalhesDoacaoScreen({ navigation }: any) {
-    const dataPub = (itemMock as any).data_publicacao;
+export default function DetalhesDoacaoScreen({ route, navigation }: any) {
+    const itemRecebido = route.params?.item;
+    const itemAtual = itemRecebido || itemMock;
+
+    const dataPub = itemAtual.data_publicacao || itemAtual.data_disponibilizacao?.split('T')[0].split('-').reverse().join('/');
     const ehGratuito = verificarResgateGratuito(dataPub);
-    const temUrgencia = verificarUrgencia(itemMock.data_validade);
+    const temUrgencia = verificarUrgencia(itemAtual.data_validade);
+    const nomeCategoria = itemAtual.categoria?.nome || itemAtual.categoria_nome || 'Categoria';
+    const avaliacaoDoador = itemAtual.avaliacao_doador || { nota: 5, total_avaliacoes: 1 };
+    
+    const distanciaCalculada = itemAtual.distancia_estimada || (itemAtual.localizacao && itemAtual.localizacao.distancia !== undefined ? `${itemAtual.localizacao.distancia} km` : null);
+    const distanciaEstimada = distanciaCalculada || 'Próximo a você';
+    
+    const fotoItem = itemAtual.foto || 'https://via.placeholder.com/300';
+    const dataValidadeFormatada = formatarDataExibicao(itemAtual.data_validade);
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-            <ImageBackground source={{ uri: itemMock.foto }} style={styles.imagem}>
+            <ImageBackground source={{ uri: fotoItem }} style={styles.imagem}>
                 <View style={styles.sombraTopo}>
                     <TouchableOpacity style={styles.botaoVoltar} onPress={() => navigation.goBack()}>
                         <Text style={styles.setaVoltar}>‹</Text>
@@ -57,13 +99,13 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
 
             <View style={styles.conteudo}>
                 <View style={styles.linhaCabecalho}>
-                    <Text style={styles.categoria}>{itemMock.categoria_nome}</Text>
+                    <Text style={styles.categoria}>{nomeCategoria}</Text>
                     <Text style={styles.publicadoEm}>
                         Publicado em {dataPub || 'Recentemente'}
                     </Text>
                 </View>
 
-                <Text style={styles.titulo}>{itemMock.titulo}</Text>
+                <Text style={styles.titulo}>{itemAtual.titulo}</Text>
 
                 <View style={styles.containerBadges}>
                     <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
@@ -81,31 +123,36 @@ export default function DetalhesDoacaoScreen({ navigation }: any) {
 
                 <Text style={styles.label}>Descrição:</Text>
                 <View style={styles.caixa}>
-                    <Text style={styles.textoCaixa}>{itemMock.descricao}</Text>
+                    <Text style={styles.textoCaixa}>{itemAtual.descricao || 'Sem descrição informada.'}</Text>
                 </View>
 
-                {itemMock.data_validade ? (
+                {itemAtual.data_validade ? (
                     <>
                         <Text style={styles.label}>Validade:</Text>
                         <View style={styles.caixa}>
-                            <Text style={styles.textoCaixa}>{itemMock.data_validade}</Text>
+                            <Text style={styles.textoCaixa}>{dataValidadeFormatada}</Text>
                         </View>
                     </>
                 ) : null}
 
                 <Text style={styles.label}>Distância estimada:</Text>
                 <View style={styles.caixa}>
-                    <Text style={styles.textoCaixa}>{itemMock.distancia_estimada}</Text>
+                    <Text style={styles.textoCaixa}>{distanciaEstimada}</Text>
                 </View>
 
                 <Text style={styles.label}>Avaliação do doador</Text>
                 <Text style={styles.avaliacao}>
-                    {renderizarEstrelas(itemMock.avaliacao_doador.nota)} {itemMock.avaliacao_doador.nota} ({itemMock.avaliacao_doador.total_avaliacoes} avaliações)
+                    {renderizarEstrelas(avaliacaoDoador.nota)} {avaliacaoDoador.nota} ({avaliacaoDoador.total_avaliacoes} avaliações)
                 </Text>
 
                 <TouchableOpacity
                     style={styles.botao}
-                    onPress={() => navigation.navigate('ConfirmarResgate', { ehGratuito })}>
+                    onPress={() =>
+                        navigation.navigate('ConfirmarResgate', {
+                            ehGratuito,
+                            item: itemAtual,
+                        })
+                    }>
                     <Text style={styles.textoBotao}>Solicitar resgate</Text>
                 </TouchableOpacity>
             </View>

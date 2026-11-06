@@ -1,4 +1,3 @@
-
 import { StyleSheet, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -27,7 +26,6 @@ export default function InicioScreen({ navigation }: Props) {
         </Text>
       </View>
 
-      {/* Conhecer o projeto */}
       <Button
         mode="contained"
         onPress={() => navigation.navigate('Sobre')}
@@ -37,7 +35,6 @@ export default function InicioScreen({ navigation }: Props) {
         Conhecer o projeto
       </Button>
 
-      {/* Atalhos de teste existentes */}
       <Button
         mode="outlined"
         onPress={() => navigation.navigate('MuralDemandas')}
@@ -49,11 +46,11 @@ export default function InicioScreen({ navigation }: Props) {
 
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('DetalhesDoacao')}
+        onPress={() => navigation.navigate('Perfil')}
         style={styles.botao}
         contentStyle={{ minHeight: 52 }}
       >
-        Ir para Detalhes da Doação
+        Ir para o Perfil
       </Button>
     </View>
   );
@@ -65,6 +62,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
     gap: 16,
+    backgroundColor: '#FFFDFC',
   },
 
   detalhe: {

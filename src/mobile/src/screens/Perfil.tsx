@@ -1,8 +1,5 @@
 
-import React, {
-  useCallback,
-  useState,
-} from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   View,
@@ -23,6 +20,17 @@ export type UsuarioPerfil = {
   telefone?: string | null;
   endereco?: string | null;
   data_cadastro?: string | null;
+};
+
+// Estrutura de uma avaliação recebida do backend
+type Avaliacao = {
+  id_avaliacao: number;
+  nota: number;
+  comentario?: string | null;
+  data_avaliacao: string;
+  id_usuario_avaliador: number;
+  id_usuario_avaliado: number;
+  id_reserva: number;
 };
 
 // Propriedades da tela
@@ -49,12 +57,8 @@ type EnderecoSeparado = {
 };
 
 // FORMATAR DATA DE CADASTRO
-function formatarData(
-  data?: string | null
-): string {
-  if (!data) {
-    return 'Não informada';
-  }
+function formatarData(data?: string | null): string {
+  if (!data) return 'Não informada';
 
   const dataFormatada = new Date(data);
 
@@ -66,16 +70,11 @@ function formatarData(
 }
 
 // FORMATAR TELEFONE COM DDD
-function formatarTelefone(
-  telefone?: string | null
-): string {
-  if (!telefone?.trim()) {
-    return 'Não informado';
-  }
+function formatarTelefone(telefone?: string | null): string {
+  if (!telefone?.trim()) return 'Não informado';
 
   let numeros = telefone.replace(/\D/g, '');
 
-  // Aceitar números brasileiros com código +55
   if (
     numeros.startsWith('55') &&
     (numeros.length === 12 || numeros.length === 13)
@@ -83,7 +82,6 @@ function formatarTelefone(
     numeros = numeros.slice(2);
   }
 
-  // Celular: (19) 99999-9999
   if (numeros.length === 11) {
     return (
       `(${numeros.slice(0, 2)}) ` +
@@ -92,7 +90,6 @@ function formatarTelefone(
     );
   }
 
-  // Telefone fixo: (19) 9999-9999
   if (numeros.length === 10) {
     return (
       `(${numeros.slice(0, 2)}) ` +
@@ -101,7 +98,6 @@ function formatarTelefone(
     );
   }
 
-  // Preservar números em formatos desconhecidos
   return telefone.trim();
 }
 
@@ -109,28 +105,19 @@ function formatarTelefone(
 function separarEndereco(
   endereco?: string | null
 ): EnderecoSeparado | null {
-  if (!endereco?.trim()) {
-    return null;
-  }
+  if (!endereco?.trim()) return null;
 
   let restante = endereco.trim();
 
-  // Extrair CEP
   const cepMatch = restante.match(
     /,\s*CEP:\s*(\d{5}-?\d{3})\s*$/i
   );
 
-  if (
-    !cepMatch ||
-    cepMatch.index === undefined
-  ) {
+  if (!cepMatch || cepMatch.index === undefined) {
     return null;
   }
 
-  const numerosCep = cepMatch[1].replace(
-    /\D/g,
-    ''
-  );
+  const numerosCep = cepMatch[1].replace(/\D/g, '');
 
   const cep =
     `${numerosCep.slice(0, 5)}-` +
@@ -138,46 +125,29 @@ function separarEndereco(
 
   restante = restante.slice(0, cepMatch.index);
 
-  // Extrair cidade e estado
   const cidadeMatch = restante.match(
     /,\s*([^,]+)\s*-\s*([A-Za-z]{2})\s*$/
   );
 
-  if (
-    !cidadeMatch ||
-    cidadeMatch.index === undefined
-  ) {
+  if (!cidadeMatch || cidadeMatch.index === undefined) {
     return null;
   }
 
   const cidade = cidadeMatch[1].trim();
   const estado = cidadeMatch[2].toUpperCase();
 
-  restante = restante.slice(
-    0,
-    cidadeMatch.index
-  );
+  restante = restante.slice(0, cidadeMatch.index);
 
-  // Extrair bairro
-  const bairroMatch = restante.match(
-    /,\s*([^,]+)\s*$/
-  );
+  const bairroMatch = restante.match(/,\s*([^,]+)\s*$/);
 
-  if (
-    !bairroMatch ||
-    bairroMatch.index === undefined
-  ) {
+  if (!bairroMatch || bairroMatch.index === undefined) {
     return null;
   }
 
   const bairro = bairroMatch[1].trim();
 
-  restante = restante.slice(
-    0,
-    bairroMatch.index
-  );
+  restante = restante.slice(0, bairroMatch.index);
 
-  // Extrair complemento, caso exista
   let complemento = '';
 
   const complementoMatch = restante.match(
@@ -196,16 +166,11 @@ function separarEndereco(
     );
   }
 
-  // Separar rua e número
   const ultimoSeparador = restante.lastIndexOf(',');
 
-  if (ultimoSeparador < 0) {
-    return null;
-  }
+  if (ultimoSeparador < 0) return null;
 
-  const rua = restante
-    .slice(0, ultimoSeparador)
-    .trim();
+  const rua = restante.slice(0, ultimoSeparador).trim();
 
   const numero = restante
     .slice(ultimoSeparador + 1)
@@ -242,9 +207,7 @@ function CampoPerfil({
 }) {
   return (
     <View style={styles.grupoCampo}>
-      <Text style={styles.label}>
-        {label}
-      </Text>
+      <Text style={styles.label}>{label}</Text>
 
       <View style={styles.campo}>
         <Text style={styles.valor}>
@@ -252,6 +215,18 @@ function CampoPerfil({
         </Text>
       </View>
     </View>
+  );
+}
+
+// EXIBIR ESTRELAS DA AVALIAÇÃO
+function Estrelas({ nota }: { nota: number }) {
+  return (
+    <Text style={styles.estrelas}>
+      {'★'.repeat(Math.max(0, Math.min(5, nota)))}
+      <Text style={styles.estrelasVazias}>
+        {'☆'.repeat(Math.max(0, 5 - Math.min(5, nota)))}
+      </Text>
+    </Text>
   );
 }
 
@@ -263,12 +238,19 @@ export default function PerfilScreen({
   const [usuario, setUsuario] =
     useState<UsuarioPerfil | null>(null);
 
-  const [carregando, setCarregando] =
-    useState(true);
-
+  const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
-  // BUSCAR DADOS AO ABRIR OU RETORNAR AO PERFIL
+  const [avaliacoes, setAvaliacoes] =
+    useState<Avaliacao[]>([]);
+
+  const [carregandoAvaliacoes, setCarregandoAvaliacoes] =
+    useState(false);
+
+  const [erroAvaliacoes, setErroAvaliacoes] =
+    useState('');
+
+  // BUSCAR PERFIL E AVALIAÇÕES AO ABRIR A TELA
   useFocusEffect(
     useCallback(() => {
       if (!token) {
@@ -285,6 +267,12 @@ export default function PerfilScreen({
       async function carregarPerfil(): Promise<void> {
         setCarregando(true);
         setErro('');
+        setErroAvaliacoes('');
+        setCarregandoAvaliacoes(true);
+        setAvaliacoes([]);
+
+        // 1. Buscar dados do perfil
+        let dados: UsuarioPerfil & RespostaApi;
 
         try {
           const resposta = await fetch(
@@ -298,9 +286,8 @@ export default function PerfilScreen({
             }
           );
 
-          const dados =
-            (await resposta.json()) as
-              UsuarioPerfil & RespostaApi;
+          dados = (await resposta.json()) as
+            UsuarioPerfil & RespostaApi;
 
           if (!resposta.ok) {
             if (resposta.status === 401) {
@@ -309,43 +296,82 @@ export default function PerfilScreen({
               );
             }
 
-            const mensagem = Array.isArray(
-              dados.message
-            )
+            const mensagem = Array.isArray(dados.message)
               ? dados.message.join(', ')
               : dados.message;
 
             throw new Error(
-              mensagem ||
-                'Não foi possível carregar seu perfil.'
+              mensagem || 'Não foi possível carregar seu perfil.'
             );
           }
 
-          if (ativo) {
-            setUsuario(dados);
-          }
+          if (!ativo) return;
+
+          setUsuario(dados);
         } catch (error: unknown) {
-          if (
-            !ativo ||
-            controlador.signal.aborted
-          ) {
-            return;
-          }
+          if (!ativo || controlador.signal.aborted) return;
 
           if (error instanceof TypeError) {
-            setErro(
-              'Não foi possível conectar ao servidor.'
-            );
+            setErro('Não foi possível conectar ao servidor.');
           } else if (error instanceof Error) {
             setErro(error.message);
           } else {
-            setErro(
-              'Erro ao carregar o perfil.'
+            setErro('Erro ao carregar o perfil.');
+          }
+
+          setCarregando(false);
+          setCarregandoAvaliacoes(false);
+          return;
+        }
+
+        setCarregando(false);
+
+        // 2. Buscar avaliações recebidas
+        try {
+          if (!dados.id_usuario) {
+            throw new Error(
+              'Não foi possível identificar o usuário.'
             );
           }
+
+          const respostaAvaliacoes = await fetch(
+            `http://localhost:3000/avaliacoes/usuario/${dados.id_usuario}`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              signal: controlador.signal,
+            }
+          );
+
+          if (!respostaAvaliacoes.ok) {
+            throw new Error(
+              'Não foi possível carregar suas avaliações.'
+            );
+          }
+
+          const dadosAvaliacoes =
+            await respostaAvaliacoes.json();
+
+          if (!ativo) return;
+
+          setAvaliacoes(
+            Array.isArray(dadosAvaliacoes)
+              ? dadosAvaliacoes
+              : []
+          );
+        } catch (error: unknown) {
+          if (!ativo || controlador.signal.aborted) return;
+
+          setErroAvaliacoes(
+            error instanceof Error
+              ? error.message
+              : 'Erro ao carregar avaliações.'
+          );
         } finally {
           if (ativo) {
-            setCarregando(false);
+            setCarregandoAvaliacoes(false);
           }
         }
       }
@@ -359,7 +385,7 @@ export default function PerfilScreen({
     }, [token])
   );
 
-  // ESTADO DE CARREGAMENTO
+  // ESTADO DE CARREGAMENTO DO PERFIL
   if (carregando) {
     return (
       <View style={styles.estado}>
@@ -375,17 +401,13 @@ export default function PerfilScreen({
     );
   }
 
-  // ESTADO DE ERRO
+  // ESTADO DE ERRO DO PERFIL
   if (erro) {
     return (
       <View style={styles.estado}>
-        <Text style={styles.titulo}>
-          Meu Perfil
-        </Text>
+        <Text style={styles.titulo}>Meu Perfil</Text>
 
-        <Text style={styles.erro}>
-          {erro}
-        </Text>
+        <Text style={styles.erro}>{erro}</Text>
 
         <TouchableOpacity
           style={styles.botaoSair}
@@ -399,7 +421,19 @@ export default function PerfilScreen({
     );
   }
 
-  // Separar endereço para exibição
+  // CALCULAR MÉDIA DAS AVALIAÇÕES
+  const quantidadeAvaliacoes = avaliacoes.length;
+
+  const mediaAvaliacoes =
+    quantidadeAvaliacoes > 0
+      ? avaliacoes.reduce(
+        (total, avaliacao) =>
+          total + Number(avaliacao.nota || 0),
+        0
+      ) / quantidadeAvaliacoes
+      : 0;
+
+  // SEPARAR ENDEREÇO
   const enderecoSeparado = separarEndereco(
     usuario?.endereco
   );
@@ -410,7 +444,6 @@ export default function PerfilScreen({
       contentContainerStyle={styles.scroll}
     >
       <View style={styles.card}>
-
         {/* AVATAR */}
         <View style={styles.avatar}>
           <Text style={styles.inicial}>
@@ -419,9 +452,7 @@ export default function PerfilScreen({
         </View>
 
         {/* TÍTULO */}
-        <Text style={styles.titulo}>
-          Meu Perfil
-        </Text>
+        <Text style={styles.titulo}>Meu Perfil</Text>
 
         <Text style={styles.subtitulo}>
           Suas informações cadastradas
@@ -444,9 +475,7 @@ export default function PerfilScreen({
 
         <CampoPerfil
           label="Telefone"
-          valor={formatarTelefone(
-            usuario?.telefone
-          )}
+          valor={formatarTelefone(usuario?.telefone)}
         />
 
         {/* ENDEREÇO */}
@@ -456,7 +485,6 @@ export default function PerfilScreen({
 
         {enderecoSeparado ? (
           <>
-            {/* CEP E NÚMERO */}
             <View style={styles.linha}>
               <View style={styles.coluna}>
                 <CampoPerfil
@@ -473,13 +501,11 @@ export default function PerfilScreen({
               </View>
             </View>
 
-            {/* RUA */}
             <CampoPerfil
               label="Rua / Avenida"
               valor={enderecoSeparado.rua}
             />
 
-            {/* BAIRRO E COMPLEMENTO */}
             <View style={styles.linha}>
               <View style={styles.coluna}>
                 <CampoPerfil
@@ -499,7 +525,6 @@ export default function PerfilScreen({
               </View>
             </View>
 
-            {/* CIDADE E ESTADO */}
             <View style={styles.linha}>
               <View
                 style={[
@@ -522,7 +547,6 @@ export default function PerfilScreen({
             </View>
           </>
         ) : (
-          // Preservar endereços salvos em formatos antigos
           <CampoPerfil
             label="Endereço completo"
             valor={usuario?.endereco}
@@ -536,10 +560,95 @@ export default function PerfilScreen({
 
         <CampoPerfil
           label="Data de cadastro"
-          valor={formatarData(
-            usuario?.data_cadastro
-          )}
+          valor={formatarData(usuario?.data_cadastro)}
         />
+
+        {/* MINHAS AVALIAÇÕES */}
+        <Text style={styles.secao}>
+          Minhas avaliações
+        </Text>
+
+        {carregandoAvaliacoes ? (
+          <View style={styles.estadoAvaliacoes}>
+            <ActivityIndicator
+              size="small"
+              color="#69445D"
+            />
+
+            <Text style={styles.textoEstado}>
+              Carregando avaliações...
+            </Text>
+          </View>
+        ) : erroAvaliacoes ? (
+          <Text style={styles.mensagemVazia}>
+            {erroAvaliacoes}
+          </Text>
+        ) : quantidadeAvaliacoes === 0 ? (
+          <View style={styles.cardVazio}>
+            <Text style={styles.iconeVazio}>☆</Text>
+
+            <Text style={styles.tituloVazio}>
+              Você ainda não recebeu avaliações
+            </Text>
+
+            <Text style={styles.textoVazio}>
+              Quando alguém avaliar uma entrega concluída,
+              ela aparecerá aqui.
+            </Text>
+          </View>
+        ) : (
+          <>
+            {/* RESUMO DAS AVALIAÇÕES */}
+            <View style={styles.resumoAvaliacoes}>
+              <Text style={styles.mediaNota}>
+                {mediaAvaliacoes.toFixed(1).replace('.', ',')}
+              </Text>
+
+              <View style={styles.detalhesMedia}>
+                <Estrelas nota={Math.round(mediaAvaliacoes)} />
+
+                <Text style={styles.textoQuantidade}>
+                  {quantidadeAvaliacoes}{' '}
+                  {quantidadeAvaliacoes === 1
+                    ? 'avaliação recebida'
+                    : 'avaliações recebidas'}
+                </Text>
+              </View>
+            </View>
+
+            {/* LISTA DE AVALIAÇÕES */}
+            {avaliacoes.map((avaliacao) => (
+              <View
+                key={avaliacao.id_avaliacao}
+                style={styles.cardAvaliacao}
+              >
+                <View style={styles.cabecalhoAvaliacao}>
+                  <Estrelas nota={avaliacao.nota} />
+
+                  <Text style={styles.dataAvaliacao}>
+                    {formatarData(
+                      avaliacao.data_avaliacao
+                    )}
+                  </Text>
+                </View>
+
+                <Text style={styles.identificacaoAvaliador}>
+                  Avaliação recebida
+                </Text>
+
+                {avaliacao.comentario?.trim() ? (
+                  <Text style={styles.comentario}>
+                    "{avaliacao.comentario.trim()}"
+                  </Text>
+                ) : (
+                  <Text style={styles.semComentario}>
+                    Nenhum comentário foi escrito.
+                  </Text>
+                )}
+              </View>
+            ))}
+          </>
+        )}
 
         {/* EDITAR PERFIL */}
         <TouchableOpacity
@@ -567,7 +676,6 @@ export default function PerfilScreen({
             Sair da conta
           </Text>
         </TouchableOpacity>
-
       </View>
     </ScrollView>
   );
@@ -676,6 +784,126 @@ const styles = StyleSheet.create({
 
   colunaCidade: {
     flex: 2,
+  },
+
+  // ESTILOS DAS AVALIAÇÕES
+  estadoAvaliacoes: {
+    alignItems: 'center',
+    padding: 20,
+    gap: 10,
+  },
+
+  resumoAvaliacoes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8F2F6',
+    borderRadius: 12,
+    padding: 18,
+    marginBottom: 16,
+    gap: 16,
+  },
+
+  mediaNota: {
+    fontSize: 38,
+    fontWeight: '700',
+    color: '#69445D',
+  },
+
+  detalhesMedia: {
+    flex: 1,
+    gap: 5,
+  },
+
+  estrelas: {
+    fontSize: 22,
+    color: '#E6A23C',
+    letterSpacing: 2,
+  },
+
+  estrelasVazias: {
+    color: '#D8CDD5',
+  },
+
+  textoQuantidade: {
+    fontSize: 13,
+    color: '#7F7380',
+  },
+
+  cardAvaliacao: {
+    borderWidth: 1,
+    borderColor: '#E8DFE5',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 12,
+    backgroundColor: '#FFFDFC',
+  },
+
+  cabecalhoAvaliacao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+
+  dataAvaliacao: {
+    fontSize: 12,
+    color: '#8A7D87',
+  },
+
+  identificacaoAvaliador: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#69445D',
+    marginTop: 8,
+  },
+
+  comentario: {
+    fontSize: 14,
+    color: '#444444',
+    lineHeight: 21,
+    marginTop: 8,
+  },
+
+  semComentario: {
+    fontSize: 13,
+    color: '#8A7D87',
+    fontStyle: 'italic',
+    marginTop: 8,
+  },
+
+  cardVazio: {
+    backgroundColor: '#F8F2F6',
+    borderRadius: 12,
+    padding: 22,
+    alignItems: 'center',
+  },
+
+  iconeVazio: {
+    fontSize: 34,
+    color: '#94758B',
+    marginBottom: 8,
+  },
+
+  tituloVazio: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#69445D',
+    textAlign: 'center',
+  },
+
+  textoVazio: {
+    fontSize: 13,
+    color: '#7F7380',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginTop: 8,
+  },
+
+  mensagemVazia: {
+    fontSize: 14,
+    color: '#8A7D87',
+    textAlign: 'center',
+    padding: 15,
   },
 
   botaoEditar: {

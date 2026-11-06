@@ -1,24 +1,46 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Repository } from 'typeorm';
 import { CriarResgateDto } from './dto/criar-resgate.dto';
 import { ReservaEntity } from './reserva.entity';
+import { ItemEntity, StatusItem } from '../itens/item.entity';
 
 @Injectable()
 export class ResgatesService {
     constructor(
         @InjectRepository(ReservaEntity)
         private readonly reservaRepository: Repository<ReservaEntity>,
+        @InjectRepository(ItemEntity)
+        private readonly itemRepository: Repository<ItemEntity>,
     ) { }
 
-    async criar(criarResgateDto: CriarResgateDto) {
+    async criar(criarResgateDto: CriarResgateDto, idUsuario: number) {
+        const item = await this.itemRepository.findOne({
+            where: { id_item: criarResgateDto.id_item },
+        });
+
+        if (!item) {
+            throw new NotFoundException('Item não encontrado.');
+        }
+
+        if (item.status !== StatusItem.DISPONIVEL) {
+            throw new ConflictException('Este item não está mais disponível para resgate.');
+        }
+
+        const codigoQr = randomBytes(24).toString('hex');
         const novaReserva = this.reservaRepository.create({
             ...criarResgateDto,
+            id_usuario: idUsuario,
             status: 'PENDENTE',
             data_reserva: new Date(),
+            qr_code: codigoQr,
         });
 
         const reservaSalva = await this.reservaRepository.save(novaReserva);
+
+        item.status = StatusItem.RESERVADO;
+        await this.itemRepository.save(item);
 
         return {
             mensagem: 'Reserva criada e salva no banco de dados com sucesso!',
@@ -42,10 +64,83 @@ export class ResgatesService {
         return reserva;
     }
 
+        async detalhar(id: number, idUsuario: number) {
+        const reserva = await this.buscarPorId(id);
+        const item = await this.itemRepository.findOne({
+            where: { id_item: reserva.id_item },
+        });
+
+        const ehResgatante = reserva.id_usuario === idUsuario;
+        const ehDoador = item?.id_usuario === idUsuario;
+
+        if (!ehResgatante && !ehDoador) {
+            throw new ForbiddenException('Você não tem acesso a este resgate.');
+        }
+
+        const { qr_code, ...dados } = reserva;
+
+        return {
+            ...dados,
+            qr_code: ehResgatante ? qr_code : undefined,
+            eh_resgatante: ehResgatante,
+            eh_doador: ehDoador,
+        };
+    }
+
     async atualizarStatus(id: number, novoStatus: string) {
+        if (novoStatus === 'CONCLUIDO') {
+            throw new BadRequestException(
+                'Use a confirmação do QR Code para concluir uma reserva.',
+            );
+        }
+
         const reserva = await this.buscarPorId(id);
 
         reserva.status = novoStatus;
         return await this.reservaRepository.save(reserva);
+    }
+
+        async confirmarRetirada(id: number, codigo: string, idUsuario: number) {
+        const reserva = await this.buscarPorId(id);
+        const item = await this.itemRepository.findOne({
+            where: { id_item: reserva.id_item },
+        });
+
+        if (!item || item.id_usuario !== idUsuario) {
+            throw new ForbiddenException('Somente o doador pode confirmar a retirada.');
+        }
+
+        const codigoSalvo = reserva.qr_code;
+
+        if (!codigoSalvo || !this.codigosIguais(codigoSalvo, codigo)) {
+            throw new UnauthorizedException('QR Code inválido para esta reserva.');
+        }
+
+        if (reserva.status !== 'PENDENTE') {
+            throw new ConflictException('Esta reserva já foi confirmada ou não está pendente.');
+        }
+
+        reserva.status = 'CONCLUIDO';
+        const reservaAtualizada = await this.reservaRepository.save(reserva);
+
+        item.status = StatusItem.DOADO;
+        await this.itemRepository.save(item);
+
+        return {
+            mensagem: 'Retirada confirmada com sucesso.',
+            dados: {
+                id_reserva: reservaAtualizada.id_reserva,
+                id_usuario_resgatante: reservaAtualizada.id_usuario,
+                id_item: reservaAtualizada.id_item,
+                status: reservaAtualizada.status,
+            },
+        };
+    }
+
+    private codigosIguais(codigoSalvo: string, codigoRecebido: string) {
+        const salvo = Buffer.from(codigoSalvo, 'utf8');
+        const recebido = Buffer.from(codigoRecebido, 'utf8');
+
+        return salvo.length === recebido.length && timingSafeEqual(salvo, recebido);
     }
 }

@@ -52,12 +52,25 @@ const MuralDemandas = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('Todas');
 
+
   // Modal de Publicar Demanda
   const [modalNovaDemanda, setModalNovaDemanda] = useState(false);
   const [novoTitulo, setNovoTitulo] = useState('');
   const [novaCategoria, setNovaCategoria] = useState('');
   const [novaDescricao, setNovaDescricao] = useState('');
   const [novoRaio, setNovoRaio] = useState('');
+
+      case 'MuralDemandas':
+        // O usuário já está no Mural
+        break; case 'Catalogo':
+        
+         navigation.navigate('Catalogo');
+        break;
+
+       case 'MinhasDoacoes':
+        navigation.navigate('MinhasDoacoes');
+        break;
+
 
   // Modal de Ver Detalhes / Ajudar
   const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);

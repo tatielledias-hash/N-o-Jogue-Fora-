@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   View,
@@ -6,20 +5,23 @@ import {
   FlatList,
   Alert,
   ScrollView,
+  Modal,
+  TouchableOpacity,
+  TextInput,
+  Text,
   Platform,
+  
 } from 'react-native';
-
 import {
   Button,
   Card,
   Title,
   Paragraph,
   FAB,
-  Portal,
-  Dialog,
   Provider,
   Chip,
   Appbar,
+  Searchbar,
 } from 'react-native-paper';
 
 import { useNavigation } from '@react-navigation/native';
@@ -29,39 +31,34 @@ import type { Rotas } from '../navigation/AppNavigator';
 // Componentes do projeto
 import Container from '../components/Container';
 import Body from '../components/Body';
-import Input from '../components/Input';
 import Menu from '../components/Menu';
 
-// Estrutura de uma demanda
 type Demanda = {
   id: string;
   titulo: string;
   descricao: string;
   usuario: string;
-  id_usuario: number | null;
-  id_item: number | null;
-  id_pedido: number | null;
-  fichas_utilizadas: string | number;
-  horario_retirada: string;
-  local_retirada: string;
+  categoria: string;
+  localizacao: string;
+  urgencia: 'Baixa' | 'Média' | 'Alta';
 };
 
-// Tipagem da navegação
-type NavegacaoMural = NativeStackNavigationProp<
-  Rotas,
-  'MuralDemandas'
->;
+type NavegacaoMural = NativeStackNavigationProp<Rotas, 'MuralDemandas'>;
 
 const MuralDemandas = () => {
-  // Acesso às rotas do aplicativo
   const navigation = useNavigation<NavegacaoMural>();
 
-  // NAVEGAÇÃO PELO MENU INFERIOR
-  const navegarPeloMenu = (tela: string): void => {
-    switch (tela) {
-      case 'Home':
-        navigation.navigate('Inicio');
-        break;
+  // Busca e Filtros
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoriaAtiva, setCategoriaAtiva] = useState('Todas');
+
+
+  // Modal de Publicar Demanda
+  const [modalNovaDemanda, setModalNovaDemanda] = useState(false);
+  const [novoTitulo, setNovoTitulo] = useState('');
+  const [novaCategoria, setNovaCategoria] = useState('');
+  const [novaDescricao, setNovaDescricao] = useState('');
+  const [novoRaio, setNovoRaio] = useState('');
 
       case 'MuralDemandas':
         // O usuário já está no Mural
@@ -74,408 +71,385 @@ const MuralDemandas = () => {
         navigation.navigate('MinhasDoacoes');
         break;
 
+
+  // Modal de Ver Detalhes / Ajudar
+  const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
+
+  // Lista de demandas
+  const [demandas, setDemandas] = useState<Demanda[]>([
+    {
+      id: '1',
+      titulo: 'Cesta Básica para Família',
+      descricao: 'Pedido de doação de alimentos não perecíveis para família de 4 pessoas em situação de vulnerabilidade.',
+      usuario: 'Maria Silva',
+      categoria: 'Alimentos',
+      localizacao: 'A 2km',
+      urgencia: 'Alta',
+    },
+    {
+      id: '2',
+      titulo: 'Roupas de Frio (Infantil)',
+      descricao: 'Casacos de frio para crianças pequenas (tamanho 4 a 8 anos).',
+      usuario: 'Cariza',
+      categoria: 'Roupas',
+      localizacao: 'A 3.5km',
+      urgencia: 'Média',
+    },
+  ]);
+
+  const navegarPeloMenu = (tela: string): void => {
+    switch (tela) {
+      case 'Home':
+        navigation.navigate('Inicio');
+        break;
+      case 'MuralDemandas':
+        break;
       case 'Perfil':
         navigation.navigate('Perfil');
         break;
-
       default:
         break;
     }
   };
 
-  // Lista inicial de dados para testes na interface
-  const [demandas, setDemandas] = useState<Demanda[]>([
-    {
-      id: '1',
-      titulo: 'Cesta Básica para Família',
-      descricao: 'Pedido de doação de alimentos não perecíveis.',
-      usuario: 'Maria Silva',
-      id_usuario: 101,
-      id_item: 12,
-      id_pedido: 1,
-      fichas_utilizadas: '2',
-      horario_retirada: '14:00 - 17:00',
-      local_retirada: 'Rua Principal, 123 - Centro',
-    },
-    {
-      id: '2',
-      titulo: 'Roupas de Frio (Infantil)',
-      descricao: 'Casacos de frio para crianças pequenas.',
-      usuario: 'Cariza',
-      id_usuario: 102,
-      id_item: 15,
-      id_pedido: 2,
-      fichas_utilizadas: '1',
-      horario_retirada: '09:00 - 12:00',
-      local_retirada: 'Bairro Novo, 45',
-    },
-  ]);
-
-  // Estados de controle do formulário e do modal
-  const [visible, setVisible] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
-
-  const [titulo, setTitulo] = useState('');
-  const [descricao, setDescricao] = useState('');
-  const [idUsuario, setIdUsuario] = useState('');
-  const [idItem, setIdItem] = useState('');
-  const [idPedido, setIdPedido] = useState('');
-  const [fichasUtilizadas, setFichasUtilizadas] = useState('');
-  const [horarioRetirada, setHorarioRetirada] = useState('');
-  const [localRetirada, setLocalRetirada] = useState('');
-
-  // ABRIR MODAL: NOVA DEMANDA OU EDIÇÃO
-  const showModal = (item: Demanda | null = null) => {
-    if (item) {
-      setEditId(item.id);
-      setTitulo(item.titulo);
-      setDescricao(item.descricao);
-      setIdUsuario(String(item.id_usuario || ''));
-      setIdItem(String(item.id_item || ''));
-      setIdPedido(String(item.id_pedido || ''));
-      setFichasUtilizadas(
-        String(item.fichas_utilizadas || '')
-      );
-      setHorarioRetirada(item.horario_retirada || '');
-      setLocalRetirada(item.local_retirada || '');
-    } else {
-      setEditId(null);
-      setTitulo('');
-      setDescricao('');
-      setIdUsuario('');
-      setIdItem('');
-      setIdPedido('');
-      setFichasUtilizadas('');
-      setHorarioRetirada('');
-      setLocalRetirada('');
-    }
-
-    setVisible(true);
-  };
-
-  // FECHAR MODAL
-  const hideModal = () => {
-    setVisible(false);
-  };
-
-  // SALVAR DEMANDA: CRIAR OU ATUALIZAR
-  const handleSalvar = () => {
-    if (!titulo || !descricao) {
-      Alert.alert(
-        'Atenção',
-        'Por favor, preencha o título e a descrição.'
-      );
-      return;
-    }
-
-    const dadosFormulario = {
-      titulo,
-      descricao,
-      id_usuario: idUsuario
-        ? Number(idUsuario)
-        : null,
-      id_item: idItem
-        ? Number(idItem)
-        : null,
-      id_pedido: idPedido
-        ? Number(idPedido)
-        : null,
-      fichas_utilizadas: fichasUtilizadas
-        ? Number(fichasUtilizadas)
-        : 0,
-      horario_retirada: horarioRetirada,
-      local_retirada: localRetirada,
-      usuario: 'Usuário Atual',
-    };
-
-    if (editId) {
-      setDemandas(
-        demandas.map((item) =>
-          item.id === editId
-            ? { ...item, ...dadosFormulario }
-            : item
-        )
-      );
-    } else {
-      setDemandas([
-        ...demandas,
-        {
-          id: Date.now().toString(),
-          ...dadosFormulario,
-        },
-      ]);
-    }
-
-    hideModal();
-  };
-
-  // EXCLUIR DEMANDA
-  const handleExcluir = (id: string) => {
-    const executarExclusao = () => {
-      setDemandas(
-        demandas.filter((item) => item.id !== id)
-      );
-    };
+  // Ação ao clicar no botão "Ajudar"
+  const handleAjudar = (item: Demanda) => {
+    const mensagem = `Deseja entrar em contato com ${item.usuario} para ajudar com "${item.titulo}"?`;
 
     if (Platform.OS === 'web') {
-      if (
-        window.confirm(
-          'Deseja realmente eliminar este pedido?'
-        )
-      ) {
-        executarExclusao();
+      const confirmou = window.confirm(mensagem);
+      if (confirmou) {
+        alert('Sucesso! Mensagem enviada. O solicitante entrará em contato.');
+        setDemandaSelecionada(null);
       }
     } else {
       Alert.alert(
-        'Confirmar Exclusão',
-        'Deseja realmente eliminar este pedido?',
+        'Oferecer Ajuda',
+        mensagem,
         [
+          { text: 'Cancelar', style: 'cancel' },
           {
-            text: 'Cancelar',
-            style: 'cancel',
-          },
-          {
-            text: 'Excluir',
-            onPress: executarExclusao,
+            text: 'Confirmar',
+            onPress: () => {
+              Alert.alert('Sucesso', 'Mensagem enviada! O solicitante entrará em contato.');
+              setDemandaSelecionada(null);
+            },
           },
         ]
       );
     }
   };
+  
 
-  // RENDERIZAR CADA CARD DO MURAL
-  const renderItem = ({
-    item,
-  }: {
-    item: Demanda;
-  }) => (
-    <Card style={styles.card}>
-      <Card.Content>
-        <Title style={styles.tituloCard}>
-          {item.titulo}
-        </Title>
+  // Filtragem dinâmica
+  const demandasFiltradas = demandas.filter((item) => {
+    const atendeTexto =
+      item.titulo.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.descricao.toLowerCase().includes(searchQuery.toLowerCase());
 
-        <Paragraph style={styles.descCard}>
-          {item.descricao}
-        </Paragraph>
+    const atendeCategoria =
+      categoriaAtiva === 'Todas' ||
+      item.categoria.toLowerCase() === categoriaAtiva.toLowerCase();
 
-        <View style={styles.infoContainer}>
-          {item.local_retirada ? (
-            <Paragraph style={styles.detalheText}>
-              📍 Local: {item.local_retirada}
-            </Paragraph>
-          ) : null}
+    return atendeTexto && atendeCategoria;
+  });
 
-          {item.horario_retirada ? (
-            <Paragraph style={styles.detalheText}>
-              ⏰ Horário: {item.horario_retirada}
-            </Paragraph>
-          ) : null}
+  const handlePublicar = () => {
+    if (!novoTitulo || !novaDescricao) {
+      Alert.alert('Atenção', 'Por favor, preencha o título e a descrição.');
+      return;
+    }
 
-          {item.fichas_utilizadas ? (
-            <Chip
-              style={styles.chip}
-              textStyle={styles.chipText}
-            >
-              Fichas: {item.fichas_utilizadas}
-            </Chip>
-          ) : null}
-        </View>
+    const nova: Demanda = {
+      id: Date.now().toString(),
+      titulo: novoTitulo,
+      categoria: novaCategoria || 'Geral',
+      descricao: novaDescricao,
+      localizacao: novoRaio ? `A ${novoRaio}km` : 'Próximo',
+      urgencia: 'Média',
+      usuario: 'Usuário Atual',
+    };
 
-        <Paragraph style={styles.usuarioText}>
-          Solicitado por: {item.usuario}
-        </Paragraph>
-      </Card.Content>
+    setDemandas([nova, ...demandas]);
+    setModalNovaDemanda(false);
 
-      <Card.Actions style={styles.cardActions}>
-        <Button
-          mode="contained"
-          buttonColor="#FF6B5A"
-          textColor="#FFFDFC"
-        >
-          Ajudar / Resgatar
-        </Button>
+    setNovoTitulo('');
+    setNovaCategoria('');
+    setNovaDescricao('');
+    setNovoRaio('');
+  };
 
-        <Button
-          mode="text"
-          textColor="#8E7DBE"
-          onPress={() => showModal(item)}
-        >
-          Editar
-        </Button>
-
-        <Button
-          mode="text"
-          textColor="#69445D"
-          onPress={() => handleExcluir(item.id)}
-        >
-          Excluir
-        </Button>
-      </Card.Actions>
-    </Card>
-  );
+  const categoriasMenu = ['Todas', 'Alimentos', 'Casa', 'Roupas', 'Pet', 'Higiene'];
 
   return (
     <Provider>
       <Container>
-
-        {/* CABEÇALHO DO MURAL */}
-        <Appbar.Header
-          style={{
-            backgroundColor: '#69445D',
-          }}
-        >
+        {/* CABEÇALHO */}
+        <Appbar.Header style={{ backgroundColor: '#69445D' }}>
           <Appbar.Content
             title="Mural de Demandas"
-            titleStyle={{
-              color: '#FFFDFC',
-            }}
+            color="#FFFDFC"
+            tvParallaxProperties={{}}
           />
         </Appbar.Header>
 
-        {/* CONTEÚDO PRINCIPAL */}
-        <Body>
-          <FlatList
-            data={demandas}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            contentContainerStyle={styles.list}
+        {/* BUSCA E FILTROS */}
+        <View style={styles.filtrosSection}>
+          <Searchbar
+            placeholder="Buscar demandas..."
+            onChangeText={setSearchQuery}
+            value={searchQuery}
+            style={styles.searchBar}
           />
 
-          {/* BOTÃO NOVA DEMANDA */}
+          {/* Filtros por Categoria */}
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filtrosContainer}
+        >
+          {['Todas', 'Alimentos', 'Casa', 'Roupas', 'Pet'].map((cat) => (
+            <TouchableOpacity
+              key={cat}
+              style={[
+                styles.chipFiltro,
+                categoriaAtiva === cat && styles.chipFiltroAtivo,
+              ]}
+              onPress={() => setCategoriaAtiva(cat)}
+            >
+              <Text
+                style={[
+                  styles.textFiltro,
+                  categoriaAtiva === cat && styles.textFiltroAtivo,
+                ]}
+              >
+                {cat}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        </View>
+
+        <Body>
+          <FlatList
+            data={demandasFiltradas}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.list}
+            renderItem={({ item }) => (
+              <Card style={styles.card}>
+                <Card.Content>
+                  <Title style={styles.tituloCard}>{item.titulo}</Title>
+                  <Paragraph style={styles.descCard}>{item.descricao}</Paragraph>
+
+                  <View style={styles.tagsContainer}>
+                    <Chip style={styles.chipTag} textStyle={styles.chipTagText}>
+                      {item.categoria}
+                    </Chip>
+                    <Chip style={styles.chipTag} textStyle={styles.chipTagText}>
+                      📍 {item.localizacao}
+                    </Chip>
+                  </View>
+
+                  <Paragraph style={styles.usuarioText}>
+                    Solicitado por: {item.usuario}
+                  </Paragraph>
+                </Card.Content>
+
+                <Card.Actions style={styles.cardActions}>
+                  <Button
+                    mode="contained"
+                    style={{ backgroundColor: '#FF6B5A' }}
+                    labelStyle={{ color: '#FFFDFC' }}
+                    onPress={() => handleAjudar(item)}
+                  >
+                    Ajudar
+                  </Button>
+
+                  <Button
+                    mode="outlined"
+                    style={{ borderColor: '#8E7DBE' }}
+                    labelStyle={{ color: '#8E7DBE' }}
+                    onPress={() => setDemandaSelecionada(item)}
+                  >
+                    Ver detalhes
+                  </Button>
+                </Card.Actions>
+              </Card>
+            )}
+          />
+
           <FAB
             icon="plus"
             style={styles.fab}
-            onPress={() => showModal()}
+            tvParallaxProperties={{}}
+            onPress={() => setModalNovaDemanda(true)}
             label="Nova Demanda"
             color="#FFFDFC"
           />
-
-          {/* MODAL DE CADASTRO E EDIÇÃO */}
-          <Portal>
-            <Dialog
-              visible={visible}
-              onDismiss={hideModal}
-              style={styles.dialog}
-            >
-              <Dialog.Title style={styles.dialogTitle}>
-                {editId
-                  ? 'Editar Demanda'
-                  : 'Nova Demanda'}
-              </Dialog.Title>
-
-              <Dialog.ScrollArea>
-                <ScrollView
-                  contentContainerStyle={
-                    styles.dialogContent
-                  }
-                >
-                  <Input
-                    label="Título da necessidade *"
-                    value={titulo}
-                    onChangeText={setTitulo}
-                  />
-
-                  <Input
-                    label="Descrição detalhada *"
-                    value={descricao}
-                    onChangeText={setDescricao}
-                    multiline
-                  />
-
-                  <Input
-                    label="Local de Retirada"
-                    value={localRetirada}
-                    onChangeText={setLocalRetirada}
-                    placeholder="Ex: Rua Central, nº 100"
-                  />
-
-                  <Input
-                    label="Horário de Retirada"
-                    value={horarioRetirada}
-                    onChangeText={setHorarioRetirada}
-                    placeholder="Ex: Seg a Sex das 14h às 18h"
-                  />
-
-                  <View style={styles.row}>
-                    <View style={styles.halfInput}>
-                      <Input
-                        label="Fichas"
-                        value={fichasUtilizadas}
-                        onChangeText={setFichasUtilizadas}
-                        keyboardType="numeric"
-                      />
-                    </View>
-
-                    <View style={styles.halfInput}>
-                      <Input
-                        label="ID Usuário"
-                        value={idUsuario}
-                        onChangeText={setIdUsuario}
-                        keyboardType="numeric"
-                      />
-                    </View>
-                  </View>
-
-                  <View style={styles.row}>
-                    <View style={styles.halfInput}>
-                      <Input
-                        label="ID Item"
-                        value={idItem}
-                        onChangeText={setIdItem}
-                        keyboardType="numeric"
-                      />
-                    </View>
-
-                    <View style={styles.halfInput}>
-                      <Input
-                        label="ID Pedido"
-                        value={idPedido}
-                        onChangeText={setIdPedido}
-                        keyboardType="numeric"
-                      />
-                    </View>
-                  </View>
-                </ScrollView>
-              </Dialog.ScrollArea>
-
-              <Dialog.Actions>
-                <Button
-                  textColor="#69445D"
-                  onPress={hideModal}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  mode="contained"
-                  buttonColor="#FF6B5A"
-                  onPress={handleSalvar}
-                >
-                  Salvar
-                </Button>
-              </Dialog.Actions>
-            </Dialog>
-          </Portal>
         </Body>
 
-        {/* MENU INFERIOR COM NAVEGAÇÃO FUNCIONAL */}
-        <Menu
-          telaAtual="MuralDemandas"
-          aoNavegar={navegarPeloMenu}
-        />
+        {/* MODAL 1: TELA DE PUBLICAR DEMANDA */}
+      <Modal
+        visible={modalNovaDemanda}
+        animationType="slide"
+        onRequestClose={() => setModalNovaDemanda(false)}
+      >
+        <View style={styles.modalContainer}>
+          {/* Cabeçalho Roxo */}
+          <View style={[styles.modalHeader, { backgroundColor: '#6200ee', paddingVertical: 15, paddingHorizontal: 16 }]}>
+            <TouchableOpacity onPress={() => setModalNovaDemanda(false)}>
+              <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' }}>‹ Voltar</Text>
+            </TouchableOpacity>
+            <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' }}>Publicar Demanda</Text>
+            <View style={{ width: 40 }} />
+          </View>
 
-      </Container>
+          
+          {/* Formulário de Nova Demanda */}
+          <ScrollView style={{ padding: 16 }}>
+            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Título da Demanda</Text>
+            <TextInput
+              placeholder="Ex: Cesta Básica para Família"
+              value={novoTitulo}
+              onChangeText={setNovoTitulo}
+              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+            />
+
+            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Categoria</Text>
+            <TextInput
+              placeholder="Ex: Alimentos, Roupas"
+              value={novaCategoria}
+              onChangeText={setNovaCategoria}
+              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+            />
+
+            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Descrição detalhada</Text>
+            <TextInput
+              placeholder="Descreva a sua necessidade..."
+              value={novaDescricao}
+              onChangeText={setNovaDescricao}
+              multiline
+              numberOfLines={4}
+              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12, textAlignVertical: 'top' }}
+            />
+
+            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Raio de alcance</Text>
+            <TextInput
+              placeholder="Ex: 2km"
+              value={novoRaio}
+              onChangeText={setNovoRaio}
+              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 20 }}
+            />
+
+            <Button
+              mode="contained"
+              onPress={() => setModalNovaDemanda(false)}
+              style={{ marginTop: 10, backgroundColor: '#6200ee' }}
+            >
+              Publicar
+            </Button>
+          </ScrollView>
+        </View>
+      </Modal>
+
+      {/* MODAL 2: TELA DE DETALHES DA DEMANDA */}
+      <Modal
+        visible={!!demandaSelecionada}
+        animationType="slide"
+        onRequestClose={() => setDemandaSelecionada(null)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity onPress={() => setDemandaSelecionada(null)}>
+              <Text style={styles.modalBackText}>‹ Voltar</Text>
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Detalhes da Demanda</Text>
+            <View style={{ width: 40 }} />
+          </View>
+
+          {demandaSelecionada && (
+            <ScrollView style={{ padding: 16 }}>
+              <Title>{demandaSelecionada.titulo}</Title>
+              <Paragraph style={{ marginVertical: 8 }}>
+                {demandaSelecionada.descricao}
+              </Paragraph>
+              <Paragraph style={{ marginVertical: 4 }}>
+                Solicitado por: {demandaSelecionada.usuario}
+              </Paragraph>
+              <Paragraph style={{ marginVertical: 4 }}>
+                Categoria: {demandaSelecionada.categoria}
+              </Paragraph>
+
+              <Button
+                mode="contained"
+                onPress={() => {
+                  setDemandaSelecionada(null);
+                  handleAjudar(demandaSelecionada);
+                }}
+                style={{ marginTop: 20, backgroundColor: '#FF6B5A' }}
+                labelStyle={{ color: '#FFFDFC' }}
+              >
+                Ajudar
+              </Button>
+            </ScrollView>
+          )}
+        </View>
+      </Modal>
+      <Menu telaAtual="MuralDemandas" aoNavegar={navegarPeloMenu} />
+    </Container>
     </Provider>
   );
 };
 
-// ESTILOS DO MURAL
 const styles = StyleSheet.create({
+  
+  filtrosContainer: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    flexDirection: 'row',
+  },
+  chipFiltro: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#E0E0E0',
+    marginRight: 8,
+  },
+  chipFiltroAtivo: {
+    backgroundColor: '#6200EE',
+  },
+  textFiltro: {
+    color: '#333',
+    fontSize: 14,
+  },
+  textFiltroAtivo: {
+    color: '#FFF',
+    fontWeight: 'bold',
+  },
+  filtrosSection: {
+    padding: 12,
+    backgroundColor: '#F8F9FA',
+  },
+  searchBar: {
+    marginBottom: 8,
+    borderRadius: 8,
+    backgroundColor: '#FFFDFC',
+    elevation: 1,
+  },
+  chipsScroll: {
+    flexDirection: 'row',
+    marginVertical: 4,
+  },
+  filterChip: {
+    marginRight: 8,
+    backgroundColor: '#EAEAEA',
+  },
+  filterChipAtivo: {
+    backgroundColor: '#69445D',
+  },
   list: {
     paddingBottom: 80,
   },
-
   card: {
     marginBottom: 12,
     backgroundColor: '#FFFDFC',
@@ -484,51 +458,41 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     elevation: 2,
   },
-
   tituloCard: {
     color: '#69445D',
     fontWeight: 'bold',
     fontSize: 18,
   },
-
   descCard: {
     color: '#4A3E3D',
-    marginBottom: 8,
+    marginVertical: 6,
   },
-
-  infoContainer: {
-    marginVertical: 4,
+  tagsContainer: {
+    flexDirection: 'row',
+    gap: 6,
+    marginVertical: 6,
   },
-
-  detalheText: {
-    fontSize: 13,
-    color: '#555555',
-  },
-
-  chip: {
+  chipTag: {
     backgroundColor: '#F3A883',
-    alignSelf: 'flex-start',
-    marginTop: 6,
+    height: 28,
   },
-
-  chipText: {
+  chipTagText: {
     color: '#69445D',
+    fontSize: 11,
     fontWeight: 'bold',
   },
-
   usuarioText: {
     fontSize: 12,
     color: '#8E7DBE',
-    marginTop: 8,
+    marginTop: 4,
     fontWeight: '600',
   },
-
   cardActions: {
     borderTopWidth: 1,
     borderTopColor: '#F0F0F0',
     marginTop: 8,
+    justifyContent: 'space-between',
   },
-
   fab: {
     position: 'absolute',
     margin: 16,
@@ -537,27 +501,65 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF6B5A',
     borderRadius: 28,
   },
-
-  dialog: {
+  modalContainer: {
+    flex: 1,
     backgroundColor: '#FFFDFC',
-    maxHeight: '80%',
   },
-
-  dialogTitle: {
-    color: '#69445D',
-  },
-
-  dialogContent: {
-    paddingHorizontal: 0,
-  },
-
-  row: {
+  modalHeader: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEE',
   },
-
-  halfInput: {
-    width: '48%',
+  modalBackText: {
+    fontSize: 20,
+    color: '#333',
+    fontWeight: 'bold',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#222',
+  },
+  formContent: {
+    padding: 20,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  inputField: {
+    backgroundColor: '#FFFDFC',
+    marginBottom: 8,
+  },
+  btnPublicar: {
+    marginTop: 28,
+    backgroundColor: '#8E7DBE',
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  detalheTitulo: {
+    fontSize: 22,
+    color: '#69445D',
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  detalheSubtitulo: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#8E7DBE',
+    marginTop: 16,
+  },
+  detalheTexto: {
+    fontSize: 16,
+    color: '#333',
+    marginTop: 4,
   },
 });
 

@@ -88,9 +88,16 @@ const MuralDemandas = () => {
   const navegarPeloMenu = (tela: string): void => {
     switch (tela) {
       case 'Home':
+      case 'Inicio':
         navigation.navigate('Inicio');
         break;
       case 'MuralDemandas':
+        break;
+      case 'Catalogo':
+        navigation.navigate('Catalogo');
+        break;
+      case 'MinhasDoacoes':
+        navigation.navigate('MinhasDoacoes');
         break;
       case 'Perfil':
         navigation.navigate('Perfil');

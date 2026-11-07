@@ -10,7 +10,7 @@ import {
   TextInput,
   Text,
   Platform,
-  
+
 } from 'react-native';
 import {
   Button,
@@ -59,18 +59,6 @@ const MuralDemandas = () => {
   const [novaCategoria, setNovaCategoria] = useState('');
   const [novaDescricao, setNovaDescricao] = useState('');
   const [novoRaio, setNovoRaio] = useState('');
-
-      case 'MuralDemandas':
-        // O usuário já está no Mural
-        break; case 'Catalogo':
-        
-         navigation.navigate('Catalogo');
-        break;
-
-       case 'MinhasDoacoes':
-        navigation.navigate('MinhasDoacoes');
-        break;
-
 
   // Modal de Ver Detalhes / Ajudar
   const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
@@ -139,7 +127,7 @@ const MuralDemandas = () => {
       );
     }
   };
-  
+
 
   // Filtragem dinâmica
   const demandasFiltradas = demandas.filter((item) => {
@@ -189,7 +177,6 @@ const MuralDemandas = () => {
           <Appbar.Content
             title="Mural de Demandas"
             color="#FFFDFC"
-            tvParallaxProperties={{}}
           />
         </Appbar.Header>
 
@@ -203,31 +190,31 @@ const MuralDemandas = () => {
           />
 
           {/* Filtros por Categoria */}
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filtrosContainer}
-        >
-          {['Todas', 'Alimentos', 'Casa', 'Roupas', 'Pet'].map((cat) => (
-            <TouchableOpacity
-              key={cat}
-              style={[
-                styles.chipFiltro,
-                categoriaAtiva === cat && styles.chipFiltroAtivo,
-              ]}
-              onPress={() => setCategoriaAtiva(cat)}
-            >
-              <Text
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filtrosContainer}
+          >
+            {['Todas', 'Alimentos', 'Casa', 'Roupas', 'Pet'].map((cat) => (
+              <TouchableOpacity
+                key={cat}
                 style={[
-                  styles.textFiltro,
-                  categoriaAtiva === cat && styles.textFiltroAtivo,
+                  styles.chipFiltro,
+                  categoriaAtiva === cat && styles.chipFiltroAtivo,
                 ]}
+                onPress={() => setCategoriaAtiva(cat)}
               >
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+                <Text
+                  style={[
+                    styles.textFiltro,
+                    categoriaAtiva === cat && styles.textFiltroAtivo,
+                  ]}
+                >
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
         <Body>
@@ -281,7 +268,6 @@ const MuralDemandas = () => {
           <FAB
             icon="plus"
             style={styles.fab}
-            tvParallaxProperties={{}}
             onPress={() => setModalNovaDemanda(true)}
             label="Nova Demanda"
             color="#FFFDFC"
@@ -289,120 +275,120 @@ const MuralDemandas = () => {
         </Body>
 
         {/* MODAL 1: TELA DE PUBLICAR DEMANDA */}
-      <Modal
-        visible={modalNovaDemanda}
-        animationType="slide"
-        onRequestClose={() => setModalNovaDemanda(false)}
-      >
-        <View style={styles.modalContainer}>
-          {/* Cabeçalho Roxo */}
-          <View style={[styles.modalHeader, { backgroundColor: '#6200ee', paddingVertical: 15, paddingHorizontal: 16 }]}>
-            <TouchableOpacity onPress={() => setModalNovaDemanda(false)}>
-              <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' }}>‹ Voltar</Text>
-            </TouchableOpacity>
-            <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' }}>Publicar Demanda</Text>
-            <View style={{ width: 40 }} />
-          </View>
+        <Modal
+          visible={modalNovaDemanda}
+          animationType="slide"
+          onRequestClose={() => setModalNovaDemanda(false)}
+        >
+          <View style={styles.modalContainer}>
+            {/* Cabeçalho Roxo */}
+            <View style={[styles.modalHeader, { backgroundColor: '#6200ee', paddingVertical: 15, paddingHorizontal: 16 }]}>
+              <TouchableOpacity onPress={() => setModalNovaDemanda(false)}>
+                <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' }}>‹ Voltar</Text>
+              </TouchableOpacity>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' }}>Publicar Demanda</Text>
+              <View style={{ width: 40 }} />
+            </View>
 
-          
-          {/* Formulário de Nova Demanda */}
-          <ScrollView style={{ padding: 16 }}>
-            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Título da Demanda</Text>
-            <TextInput
-              placeholder="Ex: Cesta Básica para Família"
-              value={novoTitulo}
-              onChangeText={setNovoTitulo}
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
-            />
 
-            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Categoria</Text>
-            <TextInput
-              placeholder="Ex: Alimentos, Roupas"
-              value={novaCategoria}
-              onChangeText={setNovaCategoria}
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
-            />
-
-            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Descrição detalhada</Text>
-            <TextInput
-              placeholder="Descreva a sua necessidade..."
-              value={novaDescricao}
-              onChangeText={setNovaDescricao}
-              multiline
-              numberOfLines={4}
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12, textAlignVertical: 'top' }}
-            />
-
-            <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Raio de alcance</Text>
-            <TextInput
-              placeholder="Ex: 2km"
-              value={novoRaio}
-              onChangeText={setNovoRaio}
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 20 }}
-            />
-
-            <Button
-              mode="contained"
-              onPress={() => setModalNovaDemanda(false)}
-              style={{ marginTop: 10, backgroundColor: '#6200ee' }}
-            >
-              Publicar
-            </Button>
-          </ScrollView>
-        </View>
-      </Modal>
-
-      {/* MODAL 2: TELA DE DETALHES DA DEMANDA */}
-      <Modal
-        visible={!!demandaSelecionada}
-        animationType="slide"
-        onRequestClose={() => setDemandaSelecionada(null)}
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={() => setDemandaSelecionada(null)}>
-              <Text style={styles.modalBackText}>‹ Voltar</Text>
-            </TouchableOpacity>
-            <Text style={styles.modalTitle}>Detalhes da Demanda</Text>
-            <View style={{ width: 40 }} />
-          </View>
-
-          {demandaSelecionada && (
+            {/* Formulário de Nova Demanda */}
             <ScrollView style={{ padding: 16 }}>
-              <Title>{demandaSelecionada.titulo}</Title>
-              <Paragraph style={{ marginVertical: 8 }}>
-                {demandaSelecionada.descricao}
-              </Paragraph>
-              <Paragraph style={{ marginVertical: 4 }}>
-                Solicitado por: {demandaSelecionada.usuario}
-              </Paragraph>
-              <Paragraph style={{ marginVertical: 4 }}>
-                Categoria: {demandaSelecionada.categoria}
-              </Paragraph>
+              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Título da Demanda</Text>
+              <TextInput
+                placeholder="Ex: Cesta Básica para Família"
+                value={novoTitulo}
+                onChangeText={setNovoTitulo}
+                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+              />
+
+              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Categoria</Text>
+              <TextInput
+                placeholder="Ex: Alimentos, Roupas"
+                value={novaCategoria}
+                onChangeText={setNovaCategoria}
+                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+              />
+
+              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Descrição detalhada</Text>
+              <TextInput
+                placeholder="Descreva a sua necessidade..."
+                value={novaDescricao}
+                onChangeText={setNovaDescricao}
+                multiline
+                numberOfLines={4}
+                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12, textAlignVertical: 'top' }}
+              />
+
+              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Raio de alcance</Text>
+              <TextInput
+                placeholder="Ex: 2km"
+                value={novoRaio}
+                onChangeText={setNovoRaio}
+                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 20 }}
+              />
 
               <Button
                 mode="contained"
-                onPress={() => {
-                  setDemandaSelecionada(null);
-                  handleAjudar(demandaSelecionada);
-                }}
-                style={{ marginTop: 20, backgroundColor: '#FF6B5A' }}
-                labelStyle={{ color: '#FFFDFC' }}
+                onPress={() => setModalNovaDemanda(false)}
+                style={{ marginTop: 10, backgroundColor: '#6200ee' }}
               >
-                Ajudar
+                Publicar
               </Button>
             </ScrollView>
-          )}
-        </View>
-      </Modal>
-      <Menu telaAtual="MuralDemandas" aoNavegar={navegarPeloMenu} />
-    </Container>
+          </View>
+        </Modal>
+
+        {/* MODAL 2: TELA DE DETALHES DA DEMANDA */}
+        <Modal
+          visible={!!demandaSelecionada}
+          animationType="slide"
+          onRequestClose={() => setDemandaSelecionada(null)}
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <TouchableOpacity onPress={() => setDemandaSelecionada(null)}>
+                <Text style={styles.modalBackText}>‹ Voltar</Text>
+              </TouchableOpacity>
+              <Text style={styles.modalTitle}>Detalhes da Demanda</Text>
+              <View style={{ width: 40 }} />
+            </View>
+
+            {demandaSelecionada && (
+              <ScrollView style={{ padding: 16 }}>
+                <Title>{demandaSelecionada.titulo}</Title>
+                <Paragraph style={{ marginVertical: 8 }}>
+                  {demandaSelecionada.descricao}
+                </Paragraph>
+                <Paragraph style={{ marginVertical: 4 }}>
+                  Solicitado por: {demandaSelecionada.usuario}
+                </Paragraph>
+                <Paragraph style={{ marginVertical: 4 }}>
+                  Categoria: {demandaSelecionada.categoria}
+                </Paragraph>
+
+                <Button
+                  mode="contained"
+                  onPress={() => {
+                    setDemandaSelecionada(null);
+                    handleAjudar(demandaSelecionada);
+                  }}
+                  style={{ marginTop: 20, backgroundColor: '#FF6B5A' }}
+                  labelStyle={{ color: '#FFFDFC' }}
+                >
+                  Ajudar
+                </Button>
+              </ScrollView>
+            )}
+          </View>
+        </Modal>
+        <Menu telaAtual="MuralDemandas" aoNavegar={navegarPeloMenu} />
+      </Container>
     </Provider>
   );
 };
 
 const styles = StyleSheet.create({
-  
+
   filtrosContainer: {
     paddingHorizontal: 8,
     paddingVertical: 6,

@@ -142,7 +142,6 @@ export default function ConfirmarResgateScreen({
             </View>
 
             <View style={styles.conteudo}>
-                <Text style={styles.titulo}>Confirmar resgate</Text>
                 <Text style={styles.subtitulo}>
                     Você está prestes a solicitar:
                 </Text>

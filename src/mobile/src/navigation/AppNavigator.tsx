@@ -11,6 +11,7 @@ import {
   createNativeStackNavigator,
 } from '@react-navigation/native-stack';
 
+
 // Telas do grupo
 import InicioScreen from '../screens/InicioScreen';
 import SobreScreen from '../screens/SobreScreen';
@@ -22,6 +23,7 @@ import MuralDemandasScreen from '../screens/MuralDemandas';
 import LeitorQRCodeScreen from '../screens/LeitorQRCode';
 import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 import DetalhesResgateScreen from '../screens/DetalhesResgateScreen';
+import HistoricoScreen from '../screens/HistoricoScreen';
 
 // Telas de Usuário e Autenticação
 import LoginScreen from '../screens/Login';
@@ -82,6 +84,7 @@ export type Rotas = {
   Cadastro: undefined;
 
   Perfil: undefined;
+  Historico: undefined;
 
   EditarPerfil: {
     usuario: UsuarioPerfil;
@@ -91,6 +94,7 @@ export type Rotas = {
     nomeUsuario?: string;
     id_reserva?: number;
     id_usuario_avaliado?: number;
+    modoTeste?: boolean;
   };
 
   DetalhesResgate: {
@@ -176,7 +180,6 @@ export default function AppNavigator() {
               )}
             </Stack.Screen>
 
-
             {/* QR CODE DA RETIRADA */}
             <Stack.Screen
               name="GeradorQRCode"
@@ -201,6 +204,9 @@ export default function AppNavigator() {
                       'EditarPerfil',
                       { usuario }
                     );
+                  }}
+                  onHistorico={() => {
+                    navigation.navigate('Historico');
                   }}
                 />
               )}
@@ -240,6 +246,21 @@ export default function AppNavigator() {
                 <MinhasDoacoesScreen
                   token={sessao.access_token}
                   navigation={navigation}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* HISTÓRICO - DOAÇÕES, RESGATES E FICHAS */}
+            <Stack.Screen
+              name="Historico"
+              options={{
+                title: 'Meu histórico',
+                headerShown: true,
+              }}
+            >
+              {() => (
+                <HistoricoScreen
+                  token={sessao.access_token}
                 />
               )}
             </Stack.Screen>
@@ -341,8 +362,7 @@ export default function AppNavigator() {
               name="EntregaConfirmada"
               component={EntregaConfirmadaScreen}
               options={{
-                title: 'Entrega confirmada',
-                headerShown: true,
+                headerShown: false,
               }}
             />
 

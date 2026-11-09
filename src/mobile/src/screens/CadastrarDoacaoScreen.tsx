@@ -56,9 +56,16 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
       titulo: titulo.trim(),
       descricao: descricao.trim(),
       tipo_item: tipoItem,
-      estado_conservacao: estadoConservacao || undefined,
-      condicao: condicao || undefined,
-      data_validade: dataValidade || undefined,
+
+      estado_conservacao:
+        tipoItem === 'ALIMENTO' ? estadoConservacao || undefined : undefined,
+
+      condicao:
+        tipoItem === 'OBJETO' ? condicao || undefined : undefined,
+
+      data_validade:
+        tipoItem === 'ALIMENTO' ? dataValidade || undefined : undefined,
+
       foto: foto || undefined,
       id_categoria: Number(categoria),
       cep: cep.trim(),
@@ -145,7 +152,7 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
       <Text style={styles.subtitulo}>
         Preencha as informações do item que deseja doar.
       </Text>
-     
+
 
       {campo('Título', titulo, setTitulo, true)}
       {campo('Descrição', descricao, setDescricao)}
@@ -154,41 +161,67 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
       <View style={styles.opcoes}>
         <TouchableOpacity
           style={[styles.opcao, tipoItem === 'OBJETO' && styles.opcaoAtiva]}
-          onPress={() => setTipoItem('OBJETO')}
+          onPress={() => {
+            setTipoItem('OBJETO');
+            setCategoria('1');
+            setEstadoConservacao('');
+            setDataValidade('');
+          }}
         >
           <Text style={styles.textoOpcao}>Objeto</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.opcao, tipoItem === 'ALIMENTO' && styles.opcaoAtiva]}
-          onPress={() => setTipoItem('ALIMENTO')}
+          onPress={() => {
+            setTipoItem('ALIMENTO');
+            setCategoria('2');
+            setCondicao('');
+          }}
         >
           <Text style={styles.textoOpcao}>Alimento</Text>
         </TouchableOpacity>
       </View>
 
-      {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
-      {campo('Condição do item', condicao, setCondicao)}
+      {tipoItem === 'OBJETO' && (
+        campo('Condição do item', condicao, setCondicao)
+      )}
 
-      <Text style={styles.label}>Categoria *</Text>
-      <View style={styles.opcoes}>
-        {[
-          { id: '1', nome: 'Roupas' },
-          { id: '2', nome: 'Alimentos' },
-          { id: '3', nome: 'Eletrônicos' },
-          { id: '4', nome: 'Outros' },
-        ].map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[styles.opcao, categoria === item.id && styles.opcaoAtiva]}
-            onPress={() => setCategoria(item.id)}
-          >
-            <Text style={styles.textoOpcao}>{item.nome}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {tipoItem === 'ALIMENTO' && (
+        <>
+          {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
 
-      {campo('Data de validade (AAAA-MM-DD)', dataValidade, setDataValidade)}
+          {campo('Data de validade (AAAA-MM-DD)', dataValidade, setDataValidade)}
+        </>
+      )}
+
+      {tipoItem === 'OBJETO' && (
+        <>
+          <Text style={styles.label}>Categoria *</Text>
+
+          <View style={styles.opcoes}>
+            {[
+              { id: '1', nome: 'Roupas' },
+              { id: '3', nome: 'Eletrônicos' },
+              { id: '4', nome: 'Outros' },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[
+                  styles.opcao,
+                  categoria === item.id && styles.opcaoAtiva,
+                ]}
+                onPress={() => setCategoria(item.id)}
+              >
+                <Text style={styles.textoOpcao}>
+                  {item.nome}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
+      )}
+
       {campo('Foto (URL)', foto, setFoto)}
 
       <Text style={styles.secao}>Local de disponibilização</Text>
@@ -213,18 +246,18 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
         ) : (
           <Text style={styles.textoBotao}>Cadastrar doação</Text>
         )}
-       </TouchableOpacity>
-        
+      </TouchableOpacity>
+
       {mensagemSucesso !== '' && (
         <Text style={styles.mensagemSucesso}>
-         {mensagemSucesso}
-  </Text>
-)}
+          {mensagemSucesso}
+        </Text>
+      )}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({  
+const styles = StyleSheet.create({
 
   container: {
     flex: 1,
@@ -234,15 +267,15 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 40,
   },
-  
+
   mensagemSucesso: {
-  color: '#2E7D32',
-  backgroundColor: '#E8F5E9',
-  padding: 12,
-  borderRadius: 8,
-  marginBottom: 15,
-  fontWeight: '600',
-}, 
+    color: '#2E7D32',
+    backgroundColor: '#E8F5E9',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 15,
+    fontWeight: '600',
+  },
   titulo: {
     fontSize: 25,
     fontWeight: 'bold',

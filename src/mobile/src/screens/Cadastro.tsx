@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+import { API_URL } from '../services/api';
 
 import {
   View,
@@ -305,7 +306,7 @@ export default function CadastroScreen({
 
     try {
       const resposta = await fetch(
-        'http://localhost:3000/usuarios',
+        'http://10.0.2.2:3000/usuarios',
         {
           method: 'POST',
           headers: {

@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+import { API_URL } from '../services/api';
 
 import {
   View,
@@ -469,7 +470,7 @@ export default function EditarPerfilScreen({
 
     try {
       const resposta = await fetch(
-        'http://localhost:3000/usuarios/me',
+        'http://10.0.2.2:3000/usuarios/me',
         {
           method: 'PATCH',
           headers: {

@@ -52,6 +52,54 @@ export default function InicioScreen({ navigation }: Props) {
       >
         Ir para o Perfil
       </Button>
+
+      <Button
+        mode="contained"
+        buttonColor="#8E7DBE"
+        onPress={() =>
+          navigation.navigate('AvaliarUsuario', {
+            nomeUsuario: 'Usuário de teste',
+            modoTeste: true,
+          })
+        }
+        style={styles.botao}
+        contentStyle={{ minHeight: 52 }}
+      >
+        Testar avaliação
+      </Button>
+
+      <Button
+        mode="outlined"
+        onPress={() =>
+          navigation.navigate('EntregaConfirmada', {
+            item: {
+              id_item: 1,
+              titulo: 'Item de teste',
+              categoria_nome: 'Outros',
+              descricao: 'Item utilizado para teste',
+              data_validade: '',
+              distancia_estimada: '',
+              data_publicacao: '',
+              gratuito: false,
+              avaliacao_doador: {
+                nota: 5,
+                total_avaliacoes: 1,
+              },
+              foto: '',
+              id_usuario: 1,
+              id_categoria: 4,
+            },
+            id_reserva: 1,
+            id_usuario_avaliado: 1,
+            nomeUsuario: 'Usuário de teste',
+          })
+        }
+        style={styles.botao}
+        contentStyle={{ minHeight: 52 }}
+      >
+        Testar confirmação de entrega
+      </Button>
+
     </View>
   );
 }

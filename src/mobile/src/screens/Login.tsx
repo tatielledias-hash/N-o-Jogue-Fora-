@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { API_URL } from '../services/api';
 
 import {
   View,
@@ -64,7 +65,7 @@ export default function LoginScreen({
 
     try {
       const resposta = await fetch(
-        'http://localhost:3000/auth/login',
+        `${API_URL}/auth/login`,
         {
           method: 'POST',
           headers: {

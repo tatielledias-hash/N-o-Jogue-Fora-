@@ -469,8 +469,10 @@ export default function EditarPerfilScreen({
     setCarregando(true);
 
     try {
+      // Utiliza a URL centralizada do projeto,
+      // compatível com a versão web.
       const resposta = await fetch(
-        'http://10.0.2.2:3000/usuarios/me',
+        `${API_URL}/usuarios/me`,
         {
           method: 'PATCH',
           headers: {

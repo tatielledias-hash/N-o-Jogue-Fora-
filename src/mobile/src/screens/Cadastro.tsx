@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+
 import { API_URL } from '../services/api';
 
 import {
@@ -82,20 +83,16 @@ export default function CadastroScreen({
   const [senha, setSenha] = useState<string>('');
   const [confirmarSenha, setConfirmarSenha] =
     useState<string>('');
-
   const [mostrarSenha, setMostrarSenha] =
     useState<boolean>(false);
 
   // Controle do formulário
   const [buscandoCep, setBuscandoCep] =
     useState<boolean>(false);
-
   const [mensagemCep, setMensagemCep] =
     useState<string>('');
-
   const [carregando, setCarregando] =
     useState<boolean>(false);
-
   const [erro, setErro] = useState<string>('');
   const [sucesso, setSucesso] = useState<boolean>(false);
 
@@ -281,15 +278,11 @@ export default function CadastroScreen({
     // O backend armazena o endereço em uma string
     const enderecoCompleto = [
       `${rua.trim()}, ${numero.trim()}`,
-
       complemento.trim()
         ? `Complemento: ${complemento.trim()}`
         : null,
-
       bairro.trim(),
-
       `${cidade.trim()} - ${estado.trim().toUpperCase()}`,
-
       `CEP: ${cep}`,
     ]
       .filter(Boolean)
@@ -305,8 +298,11 @@ export default function CadastroScreen({
     setCarregando(true);
 
     try {
+      // Usa a URL centralizada do projeto.
+      // Web: localhost:3000
+      // Emulador Android: 10.0.2.2:3000
       const resposta = await fetch(
-        'http://10.0.2.2:3000/usuarios',
+        `${API_URL}/usuarios`,
         {
           method: 'POST',
           headers: {
@@ -695,14 +691,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFDFC',
   },
-
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
-
   card: {
     width: '100%',
     maxWidth: 420,
@@ -710,7 +704,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
   },
-
   detalhe: {
     width: 65,
     height: 7,
@@ -719,14 +712,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 24,
   },
-
   titulo: {
     fontSize: 30,
     fontWeight: 'bold',
     color: '#69445D',
     textAlign: 'center',
   },
-
   subtitulo: {
     fontSize: 16,
     color: '#69445D',
@@ -734,7 +725,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 28,
   },
-
   secao: {
     fontSize: 18,
     fontWeight: '600',
@@ -745,14 +735,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E8DFE5',
     paddingBottom: 8,
   },
-
   label: {
     fontSize: 14,
     fontWeight: '600',
     color: '#69445D',
     marginBottom: 8,
   },
-
   input: {
     borderWidth: 1,
     borderColor: '#D8CDD5',
@@ -764,51 +752,42 @@ const styles = StyleSheet.create({
     minWidth: 0,
     color: '#333333',
   },
-
   linha: {
     flexDirection: 'row',
     gap: 12,
   },
-
   coluna: {
     flex: 1,
     minWidth: 0,
   },
-
   colunaCidade: {
     flex: 2,
   },
-
   statusCep: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginBottom: 15,
   },
-
   textoStatus: {
     color: '#69445D',
     fontSize: 13,
   },
-
   mensagemCep: {
     color: '#69445D',
     fontSize: 13,
     marginBottom: 15,
   },
-
   mostrarSenha: {
     color: '#69445D',
     textAlign: 'right',
     marginBottom: 20,
   },
-
   erro: {
     color: '#C62828',
     textAlign: 'center',
     marginBottom: 15,
   },
-
   botao: {
     backgroundColor: '#69445D',
     padding: 17,
@@ -816,40 +795,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
   },
-
   botaoDesabilitado: {
     opacity: 0.7,
   },
-
   botaoTexto: {
     color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 16,
   },
-
   linkContainer: {
     alignItems: 'center',
     marginTop: 25,
   },
-
   link: {
     color: '#69445D',
     fontSize: 15,
     textDecorationLine: 'underline',
   },
-
   areaSucesso: {
     alignItems: 'center',
     paddingVertical: 20,
   },
-
   sucesso: {
     color: '#287D45',
     fontWeight: '600',
     fontSize: 20,
     textAlign: 'center',
   },
-
   textoSucesso: {
     color: '#69445D',
     fontSize: 15,

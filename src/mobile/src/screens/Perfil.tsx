@@ -1,6 +1,8 @@
 
 import React, { useCallback, useState } from 'react';
+
 import { API_URL } from '../services/api';
+
 console.log('ENDEREÇO DA API:', API_URL);
 console.log('TELA PERFIL CARREGADA');
 
@@ -23,6 +25,7 @@ export type UsuarioPerfil = {
   telefone?: string | null;
   endereco?: string | null;
   data_cadastro?: string | null;
+  saldo_fichas?: number;
 };
 
 // Estrutura de uma avaliação recebida do backend
@@ -41,6 +44,7 @@ type PerfilProps = {
   token: string;
   onSair: () => void;
   onEditar: (usuario: UsuarioPerfil) => void;
+  onMinhasDoacoes: () => void;
   onHistorico: () => void;
 };
 
@@ -201,8 +205,6 @@ function separarEndereco(
   };
 }
 
-
-
 // EXIBIR ESTRELAS DA AVALIAÇÃO
 function Estrelas({ nota }: { nota: number }) {
   return (
@@ -219,6 +221,7 @@ export default function PerfilScreen({
   token,
   onSair,
   onEditar,
+  onMinhasDoacoes,
   onHistorico,
 }: PerfilProps) {
   const [usuario, setUsuario] =
@@ -424,7 +427,6 @@ export default function PerfilScreen({
       style={styles.container}
       contentContainerStyle={styles.scroll}
     >
-
       {/* DADOS DO USUÁRIO */}
       <View style={styles.profileSection}>
         <View style={styles.avatar}>
@@ -452,23 +454,30 @@ export default function PerfilScreen({
 
       {/* SALDO DE FICHAS */}
       <View style={styles.saldoCard}>
-        <Text style={styles.saldoLabel}>Saldo de fichas</Text>
-        <Text style={styles.saldoValor}>12</Text>
+        <Text style={styles.saldoLabel}>
+          Saldo de fichas
+        </Text>
+
+        <Text style={styles.saldoValor}>
+          {usuario?.saldo_fichas ?? '—'}
+        </Text>
+
         <Text style={styles.saldoDescricao}>
           Fichas disponíveis
         </Text>
       </View>
 
-
       {/* MENU */}
       <View style={styles.menu}>
-        <Text style={styles.menuTitulo}>Minha conta</Text>
+        <Text style={styles.menuTitulo}>
+          Minha conta
+        </Text>
 
+        {/* GERENCIAR MINHAS DOAÇÕES */}
         <TouchableOpacity
           style={styles.menuItem}
-          onPress={() => {
-            if (usuario) onEditar(usuario);
-          }}
+          onPress={onMinhasDoacoes}
+          activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>♧</Text>
           <Text style={styles.menuTexto}>
@@ -479,6 +488,7 @@ export default function PerfilScreen({
 
         <View style={styles.divisor} />
 
+        {/* MINHAS SOLICITAÇÕES - ROTA A DEFINIR */}
         <TouchableOpacity
           style={styles.menuItem}
         >
@@ -491,20 +501,25 @@ export default function PerfilScreen({
 
         <View style={styles.divisor} />
 
+        {/* MEU HISTÓRICO */}
         <TouchableOpacity
           style={styles.menuItem}
           onPress={onHistorico}
           activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>◷</Text>
-          <Text style={styles.menuTexto}>Meu histórico</Text>
+          <Text style={styles.menuTexto}>
+            Meu histórico
+          </Text>
           <Text style={styles.seta}>›</Text>
         </TouchableOpacity>
       </View>
 
       {/* AVALIAÇÕES RECEBIDAS */}
       <View style={styles.menu}>
-        <Text style={styles.menuTitulo}>Avaliações</Text>
+        <Text style={styles.menuTitulo}>
+          Avaliações
+        </Text>
 
         {erroAvaliacoes ? (
           <Text style={styles.textoAvaliacao}>
@@ -522,6 +537,7 @@ export default function PerfilScreen({
                 style={styles.cardAvaliacao}
               >
                 <Estrelas nota={avaliacao.nota} />
+
                 <Text style={styles.textoAvaliacao}>
                   {avaliacao.comentario || 'Avaliação recebida'}
                 </Text>
@@ -536,7 +552,9 @@ export default function PerfilScreen({
         style={styles.botaoEditar}
         onPress={() => usuario && onEditar(usuario)}
       >
-        <Text style={styles.textoEditar}>Editar perfil</Text>
+        <Text style={styles.textoEditar}>
+          Editar perfil
+        </Text>
       </TouchableOpacity>
 
       {/* SAIR */}
@@ -544,12 +562,13 @@ export default function PerfilScreen({
         style={styles.botaoSair}
         onPress={onSair}
       >
-        <Text style={styles.textoSair}>Sair da conta</Text>
+        <Text style={styles.textoSair}>
+          Sair da conta
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {

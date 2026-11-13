@@ -24,15 +24,24 @@ type RequisicaoAutenticada = {
 export class ResgatesController {
   constructor(private readonly resgatesService: ResgatesService) {}
 
-  @Get()
+    @Get()
   listarResgates() {
     return this.resgatesService.listarTodos();
   }
 
-  @Get(':id')
-  buscarPorId(@Param('id') id: string) {
-    return this.resgatesService.buscarPorId(Number(id));
+  @Get('meus')
+  @UseGuards(JwtAuthGuard)
+  listarMeusResgates(@Req() requisicao: RequisicaoAutenticada) {
+    const idUsuario = requisicao.usuario?.id_usuario;
+
+    if (!idUsuario) {
+      throw new BadRequestException('Usuário autenticado não identificado.');
+    }
+
+    return this.resgatesService.listarPorUsuario(idUsuario);
   }
+
+  @Get(':id')
 
   @Post()
   @UseGuards(JwtAuthGuard)

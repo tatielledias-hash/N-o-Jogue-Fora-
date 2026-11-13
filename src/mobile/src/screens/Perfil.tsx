@@ -38,6 +38,7 @@ type PerfilProps = {
   token: string;
   onSair: () => void;
   onEditar: (usuario: UsuarioPerfil) => void;
+  onHistorico: () => void;
 };
 
 // Mensagens retornadas pela API
@@ -234,6 +235,7 @@ export default function PerfilScreen({
   token,
   onSair,
   onEditar,
+  onHistorico,
 }: PerfilProps) {
   const [usuario, setUsuario] =
     useState<UsuarioPerfil | null>(null);
@@ -661,6 +663,16 @@ export default function PerfilScreen({
           disabled={!usuario}
           activeOpacity={0.8}
         >
+          <TouchableOpacity
+          style={styles.botaoEditar}
+          onPress={onHistorico}
+          activeOpacity={0.8}
+       >
+         <Text style={styles.textoEditar}>
+          Meu histórico
+         </Text>
+       </TouchableOpacity> 
+       
           <Text style={styles.textoEditar}>
             Editar perfil
           </Text>

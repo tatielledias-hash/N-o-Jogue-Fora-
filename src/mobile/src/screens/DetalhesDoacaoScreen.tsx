@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, ImageBackground } from 'react-native';
 import { itemMock } from '../mocks/resgatesMock';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
 const renderizarEstrelas = (nota: number) => {
     const estrelasCheias = Math.round(nota);
@@ -70,7 +71,7 @@ const verificarResgateGratuito = (dataPublicacao?: string) => {
     return diferencaEmHoras >= 48;
 };
 
-export default function DetalhesDoacaoScreen({ route, navigation }: any) {
+export default function DetalhesDoacaoScreen({ route, navigation, token }: any) {
     const itemRecebido = route.params?.item;
     const itemAtual = itemRecebido || itemMock;
 
@@ -78,11 +79,31 @@ export default function DetalhesDoacaoScreen({ route, navigation }: any) {
     const ehGratuito = verificarResgateGratuito(dataPub);
     const temUrgencia = verificarUrgencia(itemAtual.data_validade);
     const nomeCategoria = itemAtual.categoria?.nome || itemAtual.categoria_nome || 'Categoria';
-    const avaliacaoDoador = itemAtual.avaliacao_doador || { nota: 5, total_avaliacoes: 1 };
-    
+    const [avaliacaoDoador, setAvaliacaoDoador] = useState<{ nota: number; total_avaliacoes: number } | null>(null);
+
+    useEffect(() => {
+        async function buscarAvaliacaoDoador() {
+            if (!token || !itemAtual.id_usuario) return;
+            try {
+                const resposta = await fetch(`${API_BASE_URL}/avaliacoes/usuario/${itemAtual.id_usuario}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!resposta.ok) return;
+                const lista = await resposta.json();
+                if (!Array.isArray(lista) || lista.length === 0) return;
+                const soma = lista.reduce((acc: number, a: any) => acc + Number(a.nota), 0);
+                setAvaliacaoDoador({
+                    nota: Math.round((soma / lista.length) * 10) / 10,
+                    total_avaliacoes: lista.length,
+                });
+            } catch (e) { }
+        }
+        buscarAvaliacaoDoador();
+    }, [token, itemAtual.id_usuario]);
+
     const distanciaCalculada = itemAtual.distancia_estimada || (itemAtual.localizacao && itemAtual.localizacao.distancia !== undefined ? `${itemAtual.localizacao.distancia} km` : null);
     const distanciaEstimada = distanciaCalculada || 'Próximo a você';
-    
+
     const fotoItem = itemAtual.foto || 'https://via.placeholder.com/300';
     const dataValidadeFormatada = formatarDataExibicao(itemAtual.data_validade);
 
@@ -140,9 +161,11 @@ export default function DetalhesDoacaoScreen({ route, navigation }: any) {
                     <Text style={styles.textoCaixa}>{distanciaEstimada}</Text>
                 </View>
 
-                <Text style={styles.label}>Avaliação do doador</Text>
+                <Text style={styles.label}>Avaliação do doador:</Text>
                 <Text style={styles.avaliacao}>
-                    {renderizarEstrelas(avaliacaoDoador.nota)} {avaliacaoDoador.nota} ({avaliacaoDoador.total_avaliacoes} avaliações)
+                    {avaliacaoDoador
+                        ? `${renderizarEstrelas(avaliacaoDoador.nota)} ${avaliacaoDoador.nota} (${avaliacaoDoador.total_avaliacoes} ${avaliacaoDoador.total_avaliacoes === 1 ? 'avaliação' : 'avaliações'})`
+                        : 'Sem avaliações ainda'}
                 </Text>
 
                 <TouchableOpacity

@@ -348,11 +348,17 @@ export default function AppNavigator() {
             {/* DETALHES DA DOAÇÃO */}
             <Stack.Screen
               name="DetalhesDoacao"
-              component={DetalhesDoacaoScreen}
               options={{
                 headerShown: false,
               }}
-            />
+            >
+              {(props) => (
+                <DetalhesDoacaoScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
 
             {/* CONFIRMAR RESGATE */}
             <Stack.Screen

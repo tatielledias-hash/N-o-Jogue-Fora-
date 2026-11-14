@@ -3,6 +3,8 @@ import {
   Body,
   Controller,
   Get,
+  Param,
+  ParseIntPipe,
   Patch,
   Post,
   Req,
@@ -20,7 +22,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 export class UsuariosController {
   constructor(
     private readonly usuariosService: UsuariosService,
-  ) {}
+  ) { }
 
   // CADASTRAR USUÁRIO
   @Post()
@@ -49,6 +51,12 @@ export class UsuariosController {
     return this.usuariosService.buscarMeuPerfil(
       requisicao.usuario.id_usuario,
     );
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  buscarNomePorId(@Param('id', ParseIntPipe) id: number) {
+    return this.usuariosService.buscarNomePorId(id);
   }
 
   // ATUALIZAR O PRÓPRIO PERFIL

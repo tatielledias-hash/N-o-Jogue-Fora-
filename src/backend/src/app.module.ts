@@ -11,6 +11,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
 import { AuthModule } from './auth/auth.module';
 import { ItensModule } from './itens/itens.module';
 import { AvaliacoesModule } from './avaliacoes/avaliacoes.module';
+import { DemandasModule } from './demandas/demandas.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AvaliacoesModule } from './avaliacoes/avaliacoes.module';
     AuthModule,
     ItensModule,
     AvaliacoesModule,
+    DemandasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

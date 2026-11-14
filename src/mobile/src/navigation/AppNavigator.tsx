@@ -11,7 +11,6 @@ import {
   createNativeStackNavigator,
 } from '@react-navigation/native-stack';
 
-
 // Telas do grupo
 import InicioScreen from '../screens/InicioScreen';
 import SobreScreen from '../screens/SobreScreen';
@@ -50,6 +49,7 @@ import { cores } from '../theme/tema';
 // ROTAS DO APLICATIVO
 export type Rotas = {
   EditarDoacao: { id_item: number };
+
   Inicio: undefined;
   Sobre: undefined;
   DetalhesDoacao: undefined;
@@ -65,14 +65,17 @@ export type Rotas = {
     id_usuario_avaliado?: number;
     nomeUsuario?: string;
   };
+
   MinhasDoacoes: undefined;
   MuralDemandas: undefined;
   CadastrarDoacao: undefined;
   Catalogo: undefined;
+
   LeitorQRCode: {
     codigoEsperado?: string;
     id_reserva?: number;
   } | undefined;
+
   GeradorQRCode: {
     itemNome?: string;
     doador?: string;
@@ -110,8 +113,6 @@ export type Rotas = {
     pontoRetirada?: string;
     dataHorario?: string;
   } | undefined;
-
-
 };
 
 const Stack = createNativeStackNavigator<Rotas>();
@@ -139,7 +140,7 @@ export default function AppNavigator() {
         }
         initialRouteName={
           autenticado
-            ? 'MuralDemandas'
+            ? 'Inicio'
             : 'Login'
         }
         screenOptions={{
@@ -157,6 +158,15 @@ export default function AppNavigator() {
       >
         {autenticado ? (
           <>
+            {/* TELA INICIAL - HOME */}
+            <Stack.Screen
+              name="Inicio"
+              component={InicioScreen}
+              options={{
+                title: 'Não Joga Fora',
+              }}
+            />
+
             {/* MURAL DE DEMANDAS */}
             <Stack.Screen
               name="MuralDemandas"
@@ -170,7 +180,9 @@ export default function AppNavigator() {
             {/* LEITOR DE QR CODE */}
             <Stack.Screen
               name="LeitorQRCode"
-              options={{ headerShown: false }}
+              options={{
+                headerShown: false,
+              }}
             >
               {(props) => (
                 <LeitorQRCodeScreen
@@ -184,7 +196,9 @@ export default function AppNavigator() {
             <Stack.Screen
               name="GeradorQRCode"
               component={GeradorQRCodeScreen}
-              options={{ headerShown: false }}
+              options={{
+                headerShown: false,
+              }}
             />
 
             {/* PERFIL DO USUÁRIO */}
@@ -205,8 +219,15 @@ export default function AppNavigator() {
                       { usuario }
                     );
                   }}
+                  onMinhasDoacoes={() => {
+                    navigation.navigate(
+                      'MinhasDoacoes'
+                    );
+                  }}
                   onHistorico={() => {
-                    navigation.navigate('Historico');
+                    navigation.navigate(
+                      'Historico'
+                    );
                   }}
                 />
               )}
@@ -308,19 +329,12 @@ export default function AppNavigator() {
                 <EditarDoacaoScreen
                   token={sessao.access_token}
                   id_item={route.params.id_item}
-                  onVoltar={() => navigation.goBack()}
+                  onVoltar={() =>
+                    navigation.goBack()
+                  }
                 />
               )}
             </Stack.Screen>
-
-            {/* TELA INICIAL */}
-            <Stack.Screen
-              name="Inicio"
-              component={InicioScreen}
-              options={{
-                title: 'Não Joga Fora',
-              }}
-            />
 
             {/* SOBRE O PROJETO */}
             <Stack.Screen
@@ -398,7 +412,6 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
-
           </>
         ) : (
           <>
@@ -415,7 +428,9 @@ export default function AppNavigator() {
                     setSessao(dados);
                   }}
                   onCadastrar={() => {
-                    navigation.navigate('Cadastro');
+                    navigation.navigate(
+                      'Cadastro'
+                    );
                   }}
                 />
               )}
@@ -436,9 +451,6 @@ export default function AppNavigator() {
                 />
               )}
             </Stack.Screen>
-
-
-
           </>
         )}
       </Stack.Navigator>

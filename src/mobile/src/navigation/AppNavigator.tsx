@@ -219,16 +219,19 @@ export default function AppNavigator() {
                       { usuario }
                     );
                   }}
-                  onMinhasDoacoes={() => {
-                    navigation.navigate(
-                      'MinhasDoacoes'
-                    );
-                  }}
-                  onHistorico={() => {
-                    navigation.navigate(
-                      'Historico'
-                    );
-                  }}
+                 onMinhasDoacoes={() => {
+  navigation.navigate('MinhasDoacoes');
+}}
+onMinhasSolicitacoes={() => {
+  navigation.navigate('MuralDemandas', {
+    apenasMinhas: true,
+  });
+}}
+onHistorico={() => {
+  navigation.navigate('Historico');
+}}
+                  
+                
                 />
               )}
             </Stack.Screen>

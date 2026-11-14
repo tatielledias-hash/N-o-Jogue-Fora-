@@ -45,6 +45,7 @@ type PerfilProps = {
   onSair: () => void;
   onEditar: (usuario: UsuarioPerfil) => void;
   onMinhasDoacoes: () => void;
+  onMinhasSolicitacoes: () => void;
   onHistorico: () => void;
 };
 
@@ -222,6 +223,7 @@ export default function PerfilScreen({
   onSair,
   onEditar,
   onMinhasDoacoes,
+  onMinhasSolicitacoes,
   onHistorico,
 }: PerfilProps) {
   const [usuario, setUsuario] =
@@ -491,6 +493,7 @@ export default function PerfilScreen({
         {/* MINHAS SOLICITAÇÕES - ROTA A DEFINIR */}
         <TouchableOpacity
           style={styles.menuItem}
+          onPress={onMinhasSolicitacoes} activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>♡</Text>
           <Text style={styles.menuTexto}>

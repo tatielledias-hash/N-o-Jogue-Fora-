@@ -72,15 +72,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: '#69445D',
-    justifyContent: 'space-around',
-    paddingVertical: 12,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 10,
     borderTopWidth: 1,
     borderTopColor: '#F3A883',
   },
   button: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 16,
   },
   buttonActive: {
     backgroundColor: '#FF6B5A',
@@ -88,11 +90,10 @@ const styles = StyleSheet.create({
   text: {
     color: '#8E7DBE',
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 12,
   },
   textActive: {
     color: '#FFFDFC',
   },
 });
-
 export default Menu;

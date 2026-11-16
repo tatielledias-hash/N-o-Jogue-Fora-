@@ -39,10 +39,7 @@ type Demanda = {
   urgencia: 'Baixa' | 'Média' | 'Alta';
 };
 
-type NavegacaoMural = NativeStackNavigationProp<Rotas, 'MuralDemandas'>;
-
-const MuralDemandas = () => {
-  const navigation = useNavigation<NavegacaoMural>();
+const MuralDemandas = ({ navigation }: { navigation: any }) => {
 
   // Busca e Filtros
   const [searchQuery, setSearchQuery] = useState('');
@@ -82,6 +79,8 @@ const MuralDemandas = () => {
   ]);
 
   const navegarPeloMenu = (tela: string): void => {
+    const stackNavigation = navigation.getParent();
+
     switch (tela) {
       case 'Home':
       case 'Inicio':
@@ -93,7 +92,7 @@ const MuralDemandas = () => {
         navigation.navigate('Catalogo');
         break;
       case 'MinhasDoacoes':
-        navigation.navigate('MinhasDoacoes');
+        stackNavigation?.navigate('MinhasDoacoes');
         break;
       case 'Perfil':
         navigation.navigate('Perfil');
@@ -384,7 +383,6 @@ const MuralDemandas = () => {
             )}
           </View>
         </Modal>
-        <Menu telaAtual="MuralDemandas" aoNavegar={navegarPeloMenu} />
       </Container>
     </Provider>
   );

@@ -10,7 +10,6 @@ import {
   FlatList,
   Image,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -28,7 +27,8 @@ import type {
   Rotas,
 } from '../navigation/AppNavigator';
 
-import { API_URL } from '../Services/api';
+import { API_URL } from '../services/api';
+import Menu from '../components/Menu';
 
 type ItemDoacao = {
   id_item: number;
@@ -61,7 +61,6 @@ const categorias = [
   { id: 4, nome: 'Outros' },
 ];
 
-
 export default function InicioScreen({
   navigation,
   token,
@@ -73,9 +72,7 @@ export default function InicioScreen({
   const [itens, setItens] = useState<ItemDoacao[]>([]);
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
-
   const [pesquisa, setPesquisa] = useState('');
-  useState(0);
 
   // CARREGAR DOAÇÕES DA API
   const carregarItens = useCallback(async () => {
@@ -137,7 +134,6 @@ export default function InicioScreen({
     });
   }, [itens, pesquisa]);
 
-
   function abrirDetalhes(item: ItemDoacao) {
     navegacaoStack?.navigate('DetalhesDoacao', { item });
   }
@@ -182,7 +178,7 @@ export default function InicioScreen({
             onPress={() =>
               navegacaoStack?.navigate('Catalogo', {
                 categoriaInicial: categoria.id,
-   })
+              })
             }
           >
             <Text style={styles.textoCategoria}>
@@ -241,6 +237,7 @@ export default function InicioScreen({
           <TouchableOpacity
             style={styles.botaoDetalhes}
             onPress={() => abrirDetalhes(item)}
+            activeOpacity={0.8}
           >
             <Text style={styles.textoBotaoDetalhes}>
               Ver detalhes
@@ -295,80 +292,19 @@ export default function InicioScreen({
         }
         ListFooterComponent={
           <View style={styles.rodapeLista}>
-
             {/* BOTÃO PARA ABRIR O CATÁLOGO */}
             <TouchableOpacity
               style={styles.botaoExplorarCatalogo}
               activeOpacity={0.85}
-              onPress={() => navegacaoStack?.navigate('Catalogo')}
+              onPress={() => {
+                navigation.navigate('Catalogo');
+              }}
             >
               <Text style={styles.textoExplorarCatalogo}>
                 Explorar catálogo completo
               </Text>
-
               <Text style={styles.setaExplorar}>→</Text>
             </TouchableOpacity>
-
-            {/* ÁREA DE TESTES - MANTIDA NO CÓDIGO */}
-            {false && (
-              <View style={styles.areaTestes}>
-                <Text style={styles.tituloTestes}>
-                  Área de testes
-                </Text>
-
-                <Text style={styles.avisoTestes}>
-                  Botões temporários para desenvolvimento.
-                </Text>
-
-                <Button
-                  mode="contained"
-                  buttonColor="#8E7DBE"
-                  onPress={() =>
-                    navegacaoStack?.navigate('AvaliarUsuario', {
-                      nomeUsuario: 'Usuário de teste',
-                      modoTeste: true,
-                    })
-                  }
-                  style={styles.botaoTeste}
-                  contentStyle={{ minHeight: 48 }}
-                >
-                  Testar avaliação
-                </Button>
-
-                <Button
-                  mode="outlined"
-                  onPress={() =>
-                    navegacaoStack?.navigate('EntregaConfirmada', {
-                      item: {
-                        id_item: 1,
-                        titulo: 'Item de teste',
-                        categoria_nome: 'Outros',
-                        descricao: 'Item utilizado para teste',
-                        data_validade: '',
-                        distancia_estimada: '',
-                        data_publicacao: '',
-                        gratuito: false,
-                        avaliacao_doador: {
-                          nota: 5,
-                          total_avaliacoes: 1,
-                        },
-                        foto: '',
-                        id_usuario: 1,
-                        id_categoria: 4,
-                      },
-                      id_reserva: 1,
-                      id_usuario_avaliado: 1,
-                      nomeUsuario: 'Usuário de teste',
-                    })
-                  }
-                  style={styles.botaoTeste}
-                  contentStyle={{ minHeight: 48 }}
-                >
-                  Testar confirmação de entrega
-                </Button>
-              </View>
-            )}
-
           </View>
         }
       />
@@ -377,13 +313,10 @@ export default function InicioScreen({
   );
 }
 
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    minWidth: 0,
     backgroundColor: '#FFFDFC',
   },
 
@@ -393,10 +326,8 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
 
-  // CABEÇALHO
   cabecalho: {
     width: '100%',
-    minWidth: 0,
     paddingTop: 24,
     paddingBottom: 18,
   },
@@ -416,13 +347,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     lineHeight: 19,
     textAlign: 'center',
-    flexShrink: 1,
   },
 
-  // BUSCA
   pesquisa: {
     width: '100%',
-    minWidth: 0,
     backgroundColor: '#F7F5F6',
     borderWidth: 1,
     borderColor: '#E8E2E5',
@@ -431,7 +359,6 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     fontSize: 15,
     marginBottom: 20,
-    alignSelf: 'stretch',
   },
 
   tituloCategorias: {
@@ -469,12 +396,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // TÍTULO DAS PUBLICAÇÕES
   tituloSecao: {
     fontSize: 19,
     color: '#69445D',
     fontWeight: 'bold',
-    flexShrink: 1,
   },
 
   linhaTitulo: {
@@ -484,13 +409,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 16,
-    gap: 8,
   },
 
-  // CARDS DAS DOAÇÕES
   card: {
     width: '100%',
-    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
@@ -527,8 +449,6 @@ const styles = StyleSheet.create({
 
   conteudoCard: {
     flex: 1,
-    minWidth: 0,
-    padding: 0,
     marginLeft: 12,
   },
 
@@ -574,7 +494,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
-  // ESTADO VAZIO
   estadoVazio: {
     paddingVertical: 35,
     alignItems: 'center',
@@ -587,7 +506,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  // BOTÃO DO CATÁLOGO
   rodapeLista: {
     width: '100%',
     marginTop: 10,
@@ -616,35 +534,4 @@ const styles = StyleSheet.create({
     fontSize: 18,
     marginLeft: 9,
   },
-
-  // ÁREA DE TESTES
-  areaTestes: {
-    marginTop: 28,
-    marginBottom: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#D8CDD5',
-    borderRadius: 12,
-    backgroundColor: '#FAF7FA',
-  },
-
-  tituloTestes: {
-    fontSize: 17,
-    fontWeight: 'bold',
-    color: '#69445D',
-  },
-
-  avisoTestes: {
-    fontSize: 12,
-    color: '#777777',
-    marginTop: 5,
-    marginBottom: 12,
-  },
-
-  botaoTeste: {
-    marginTop: 9,
-    borderRadius: 10,
-  },
 });
-
-

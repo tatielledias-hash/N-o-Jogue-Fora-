@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Card, Button } from 'react-native-paper';
-import { API_URL } from '../services/api';
 
 type Item = {
   id_item: number;
@@ -40,7 +39,7 @@ export default function CatalogoScreen({ navigation, token }: any) {
       setBuscando(true);
       setErro('');
 
-      const resposta = await fetch(`${API_URL}/itens`, {
+      const resposta = await fetch('http://localhost:3000/itens', {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -95,7 +94,6 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>Catálogo de Doações</Text>
 
       <TextInput
         style={styles.pesquisa}

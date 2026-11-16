@@ -1,12 +1,5 @@
 
-
-
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { API_URL } from '../services/api';
 
@@ -14,126 +7,58 @@ import {
   View,
   Text,
   TextInput,
-  FlatList,
-  ActivityIndicator,
-  StyleSheet,
-  Image,
   TouchableOpacity,
-  Modal,
-  Pressable,
-  RefreshControl,
+  ActivityIndicator,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
 } from 'react-native';
 
-import Menu from '../components/Menu';
-import { API_URL } from '../services/api';
-
-// ========================================
-// TIPAGEM DOS ITENS
-// ========================================
-
-type Item = {
-  id_item: number;
-  titulo: string;
-  descricao?: string;
-  tipo_item: string;
-  estado_conservacao?: string;
-  status: string;
-
-  data_validade?: string | null;
-  foto?: string | null;
-  distancia_estimada?: string | null;
-
-  localizacao?: {
-    endereco?: string;
-    bairro?: string | null;
-    cidade?: string | null;
-    estado?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-  };
-
-  id_categoria?: number;
-
-  categoria?: {
-    id_categoria?: number;
-    nome?: string;
-    nome_categoria?: string;
-  };
+// Propriedades recebidas pela tela
+type CadastroProps = {
+  onVoltarLogin: () => void;
 };
 
-type UrgenciaFiltro =
-  | 'TODAS'
-  | 'URGENTE'
-  | 'ATENCAO'
-  | 'NORMAL'
-  | 'SEM_VALIDADE'
-  | 'VENCIDO';
-
-type FiltroAberto =
-  | 'categoria'
-  | 'localizacao'
-  | 'urgencia'
-  | null;
-
-type OpcaoFiltro = {
-  valor: string | number;
-  nome: string;
+// Estrutura da resposta do ViaCEP
+type ViaCepResposta = {
+  cep?: string;
+  logradouro?: string;
+  bairro?: string;
+  localidade?: string;
+  uf?: string;
+  erro?: boolean;
 };
 
-// ========================================
-// OPÇÕES DOS FILTROS
-// ========================================
+// Possíveis erros retornados pelo backend
+type RespostaApi = {
+  message?: string | string[];
+};
 
-const categorias = [
-  { id: 0, nome: 'Todas' },
-  { id: 1, nome: 'Roupas' },
-  { id: 2, nome: 'Alimentos' },
-  { id: 3, nome: 'Eletrônicos' },
-  { id: 4, nome: 'Outros' },
-];
+// FORMATAR TELEFONE COM DDD
+function formatarTelefone(valor: string): string {
+  const numeros = valor.replace(/\D/g, '').slice(0, 11);
 
-const urgencias: {
-  valor: UrgenciaFiltro;
-  nome: string;
-}[] = [
-  { valor: 'TODAS', nome: 'Todas' },
-  { valor: 'URGENTE', nome: 'Urgente (até 3 dias)' },
-  { valor: 'ATENCAO', nome: 'Atenção (4 a 7 dias)' },
-  { valor: 'NORMAL', nome: 'Normal (mais de 7 dias)' },
-  { valor: 'SEM_VALIDADE', nome: 'Sem validade informada' },
-  { valor: 'VENCIDO', nome: 'Prazo vencido' },
-];
-
-// ========================================
-// FUNÇÕES AUXILIARES
-// ========================================
-
-// Identificar a categoria do item
-function nomeCategoria(item: Item): string {
-  return (
-    item.categoria?.nome_categoria ||
-    item.categoria?.nome ||
-    'Categoria não informada'
-  );
-}
-
-// Criar identificador de localização
-function chaveLocalizacao(item: Item): string {
-  const cidade = item.localizacao?.cidade?.trim() || '';
-  const estado = item.localizacao?.estado?.trim() || '';
-
-  if (!cidade && !estado) {
+  if (numeros.length === 0) {
     return '';
   }
 
-  return `${cidade.toLowerCase()}|${estado.toLowerCase()}`;
-}
+  if (numeros.length <= 2) {
+    return `(${numeros}`;
+  }
 
-// Verificar se o item é um alimento
-function ehAlimento(item: Item): boolean {
+  if (numeros.length <= 6) {
+    return `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
+  }
+
+  // Celular com 11 dígitos ou telefone fixo com até 10
+  const tamanhoPrimeiraParte =
+    numeros.length === 11 ? 5 : 4;
+
   return (
-    item.tipo_item === 'ALIMENTO' ||
-    (item.id_categoria ?? item.categoria?.id_categoria) === 2
+    `(${numeros.slice(0, 2)}) ` +
+    `${numeros.slice(2, 2 + tamanhoPrimeiraParte)}-` +
+    `${numeros.slice(2 + tamanhoPrimeiraParte)}`
   );
 }
 
@@ -176,75 +101,179 @@ export default function CadastroScreen({
     setTelefone(formatarTelefone(valor));
   }
 
-  if (!item.data_validade) {
-    return 'SEM_VALIDADE';
+  // FORMATAR CEP: 00000-000
+  function atualizarCep(valor: string): void {
+    const numeros = valor
+      .replace(/\D/g, '')
+      .slice(0, 8);
+
+    const formatado =
+      numeros.length > 5
+        ? `${numeros.slice(0, 5)}-${numeros.slice(5)}`
+        : numeros;
+
+    if (formatado !== cep) {
+      setRua('');
+      setBairro('');
+      setCidade('');
+      setEstado('');
+      setMensagemCep('');
+    }
+
+    setCep(formatado);
   }
 
-  const dataTexto = item.data_validade.slice(0, 10);
+  // CONSULTAR ENDEREÇO AUTOMATICAMENTE PELO CEP
+  useEffect(() => {
+    const numeros = cep.replace(/\D/g, '');
 
-  const dataValidade = new Date(
-    `${dataTexto}T23:59:59`,
-  );
+    if (numeros.length !== 8) {
+      setBuscandoCep(false);
+      return;
+    }
 
-  if (Number.isNaN(dataValidade.getTime())) {
-    return 'SEM_VALIDADE';
-  }
+    let ativo = true;
+    const controlador = new AbortController();
 
-  const diasRestantes = Math.ceil(
-    (dataValidade.getTime() - Date.now()) /
-      (1000 * 60 * 60 * 24),
-  );
+    setBuscandoCep(true);
+    setMensagemCep('');
 
-  if (diasRestantes < 0) {
-    return 'VENCIDO';
-  }
+    const tempo = setTimeout(async () => {
+      try {
+        const resposta = await fetch(
+          `https://viacep.com.br/ws/${numeros}/json/`,
+          {
+            signal: controlador.signal,
+          }
+        );
 
-  if (diasRestantes <= 3) {
-    return 'URGENTE';
-  }
+        if (!resposta.ok) {
+          throw new Error('Falha ao consultar o CEP.');
+        }
 
-  if (diasRestantes <= 7) {
-    return 'ATENCAO';
-  }
+        const dados =
+          (await resposta.json()) as ViaCepResposta;
 
-  return 'NORMAL';
-}
+        if (!ativo) {
+          return;
+        }
 
-// Texto apresentado na publicação
-function textoUrgencia(item: Item): string {
-  const urgencia = obterUrgencia(item);
+        if (dados.erro) {
+          setMensagemCep(
+            'CEP não encontrado. Confira ou preencha manualmente.'
+          );
+          return;
+        }
 
-  switch (urgencia) {
-    case 'URGENTE':
-      return 'Vence em até 3 dias';
+        setRua(dados.logradouro || '');
+        setBairro(dados.bairro || '');
+        setCidade(dados.localidade || '');
+        setEstado(dados.uf || '');
 
-    case 'ATENCAO':
-      return 'Vence em 4 a 7 dias';
+        setMensagemCep(
+          'CEP consultado! Confira os dados e informe o número.'
+        );
+      } catch {
+        if (!ativo || controlador.signal.aborted) {
+          return;
+        }
 
-    case 'NORMAL':
-      return 'Validade acima de 7 dias';
+        setMensagemCep(
+          'Não foi possível consultar o CEP. Preencha manualmente.'
+        );
+      } finally {
+        if (ativo) {
+          setBuscandoCep(false);
+        }
+      }
+    }, 400);
 
-    case 'VENCIDO':
-      return 'Prazo de validade vencido';
+    return () => {
+      ativo = false;
+      clearTimeout(tempo);
+      controlador.abort();
+    };
+  }, [cep]);
 
-    case 'SEM_VALIDADE':
-      return 'Sem validade informada';
+  // REALIZAR CADASTRO NO BACKEND
+  async function fazerCadastro(): Promise<void> {
+    if (carregando) {
+      return;
+    }
 
-    default:
-      return '';
-  }
-}
+    setErro('');
 
-// ========================================
-// TELA DO CATÁLOGO
-// ========================================
+    // Validar campos obrigatórios
+    if (
+      !nome.trim() ||
+      !email.trim() ||
+      !cep.trim() ||
+      !rua.trim() ||
+      !numero.trim() ||
+      !bairro.trim() ||
+      !cidade.trim() ||
+      !estado.trim() ||
+      !senha ||
+      !confirmarSenha
+    ) {
+      setErro('Preencha todos os campos obrigatórios.');
+      return;
+    }
 
-export default function CatalogoScreen({
-  navigation,
-  route,
-  token,
-}: any) {
-  const [itens, setItens] = useState<Item[]>([]);
+    // Validar e-mail
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailValido.test(email.trim())) {
+      setErro('Informe um e-mail válido.');
+      return;
+    }
+
+    // Validar telefone, quando informado
+    const numerosTelefone = telefone.replace(/\D/g, '');
+
+    if (
+      numerosTelefone.length > 0 &&
+      numerosTelefone.length !== 10 &&
+      numerosTelefone.length !== 11
+    ) {
+      setErro(
+        'Informe um telefone válido com DDD e 10 ou 11 números.'
+      );
+      return;
+    }
+
+    // Validar CEP
+    if (cep.replace(/\D/g, '').length !== 8) {
+      setErro('O CEP deve conter 8 números.');
+      return;
+    }
+
+    // Validar estado
+    if (!/^[A-Za-z]{2}$/.test(estado.trim())) {
+      setErro(
+        'Informe a sigla do estado com 2 letras.'
+      );
+      return;
+    }
+
+    // Validar senha
+    if (senha.length < 8) {
+      setErro(
+        'A senha deve conter pelo menos 8 caracteres.'
+      );
+      return;
+    }
+
+    if (senha !== confirmarSenha) {
+      setErro('As senhas não coincidem.');
+      return;
+    }
+
+    // Aguardar consulta do CEP
+    if (buscandoCep) {
+      setErro('Aguarde a consulta do CEP terminar.');
+      return;
+    }
 
     // O backend armazena o endereço em uma string
     const enderecoCompleto = [
@@ -259,14 +288,15 @@ export default function CatalogoScreen({
       .filter(Boolean)
       .join(', ');
 
-  const [filtroAberto, setFiltroAberto] =
-    useState<FiltroAberto>(null);
+    if (enderecoCompleto.length > 255) {
+      setErro(
+        'O endereço está muito longo. Resuma as informações.'
+      );
+      return;
+    }
 
-  // ========================================
-  // CARREGAR DOAÇÕES DA API
-  // ========================================
+    setCarregando(true);
 
-  const carregarItens = useCallback(async () => {
     try {
       // Usa a URL centralizada do projeto.
       // Web: localhost:3000
@@ -289,482 +319,377 @@ export default function CatalogoScreen({
         }
       );
 
-      const resposta = await fetch(`${API_URL}/itens`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const dados =
+        (await resposta.json()) as RespostaApi;
 
       if (!resposta.ok) {
-        throw new Error('Erro ao carregar doações.');
+        const mensagem = Array.isArray(dados.message)
+          ? dados.message.join(', ')
+          : dados.message;
+
+        throw new Error(
+          mensagem ||
+            'Não foi possível realizar o cadastro.'
+        );
       }
 
-      const dados = await resposta.json();
-
-      if (!Array.isArray(dados)) {
-        throw new Error('Formato de resposta inesperado.');
+      // Cadastro realizado
+      setSucesso(true);
+      setSenha('');
+      setConfirmarSenha('');
+    } catch (error: unknown) {
+      if (error instanceof TypeError) {
+        setErro(
+          'Não foi possível conectar ao servidor.'
+        );
+      } else if (error instanceof Error) {
+        setErro(error.message);
+      } else {
+        setErro('Erro ao cadastrar usuário.');
       }
-
-      setItens(dados);
-    } catch (error) {
-      console.error('Erro ao carregar catálogo:', error);
-      setErro('Não foi possível conectar ao servidor.');
     } finally {
-      setBuscando(false);
+      setCarregando(false);
     }
-  }, [token]);
-
-  useEffect(() => {
-    carregarItens();
-  }, [carregarItens]);
-
-  // ========================================
-  // RECEBER CATEGORIA DA HOME
-  // ========================================
-
-  useEffect(() => {
-    setCategoriaSelecionada(
-      route?.params?.categoriaInicial ?? 0,
-    );
-  }, [route?.params?.categoriaInicial]);
-
-  // ========================================
-  // LOCALIZAÇÕES AUTOMÁTICAS
-  // ========================================
-
-  const localidades = useMemo(() => {
-    const mapa = new Map<string, string>();
-
-    itens
-      .filter((item) => item.status === 'DISPONIVEL')
-      .forEach((item) => {
-        const cidade = item.localizacao?.cidade?.trim() || '';
-        const estado = item.localizacao?.estado?.trim() || '';
-
-        const chave = chaveLocalizacao(item);
-
-        if (chave && !mapa.has(chave)) {
-          const nome = [cidade, estado]
-            .filter(Boolean)
-            .join(' - ');
-
-          mapa.set(chave, nome);
-        }
-      });
-
-    return Array.from(mapa.entries())
-      .map(([valor, nome]) => ({
-        valor,
-        nome,
-      }))
-      .sort((a, b) => a.nome.localeCompare(b.nome));
-  }, [itens]);
-
-  // ========================================
-  // FILTRAR DOAÇÕES
-  // ========================================
-
-  const itensFiltrados = useMemo(() => {
-    return itens.filter((item) => {
-      const textoPesquisa = pesquisa
-        .trim()
-        .toLowerCase();
-
-      const correspondePesquisa = (
-        `${item.titulo} ${item.descricao || ''}`
-      )
-        .toLowerCase()
-        .includes(textoPesquisa);
-
-      const idCategoria =
-        item.id_categoria ??
-        item.categoria?.id_categoria;
-
-      const correspondeCategoria =
-        categoriaSelecionada === 0 ||
-        idCategoria === categoriaSelecionada;
-
-      const correspondeLocalizacao =
-        localizacaoSelecionada === '' ||
-        chaveLocalizacao(item) === localizacaoSelecionada;
-
-      const urgenciaItem = obterUrgencia(item);
-
-      const correspondeUrgencia =
-        urgenciaSelecionada === 'TODAS' ||
-        urgenciaItem === urgenciaSelecionada;
-
-      return (
-        correspondePesquisa &&
-        correspondeCategoria &&
-        correspondeLocalizacao &&
-        correspondeUrgencia &&
-        item.status === 'DISPONIVEL'
-      );
-    });
-  }, [
-    itens,
-    pesquisa,
-    categoriaSelecionada,
-    localizacaoSelecionada,
-    urgenciaSelecionada,
-  ]);
-
-  // ========================================
-  // OPÇÕES DO FILTRO ABERTO
-  // ========================================
-
-  const opcoesFiltro: OpcaoFiltro[] = useMemo(() => {
-    if (filtroAberto === 'categoria') {
-      return categorias.map((categoria) => ({
-        valor: categoria.id,
-        nome: categoria.nome,
-      }));
-    }
-
-    if (filtroAberto === 'localizacao') {
-      return [
-        {
-          valor: '',
-          nome: 'Todas as localidades',
-        },
-        ...localidades,
-      ];
-    }
-
-    if (filtroAberto === 'urgencia') {
-      return urgencias.map((urgencia) => ({
-        valor: urgencia.valor,
-        nome: urgencia.nome,
-      }));
-    }
-
-    return [];
-  }, [filtroAberto, localidades]);
-
-  // ========================================
-  // SELECIONAR UMA OPÇÃO
-  // ========================================
-
-  function selecionarOpcao(valor: number | string) {
-    if (filtroAberto === 'categoria') {
-      const id = Number(valor);
-
-      setCategoriaSelecionada(id);
-
-      navigation.setParams({
-        categoriaInicial: id,
-      });
-    } else if (filtroAberto === 'localizacao') {
-      setLocalizacaoSelecionada(String(valor));
-    } else if (filtroAberto === 'urgencia') {
-      setUrgenciaSelecionada(valor as UrgenciaFiltro);
-    }
-
-    setFiltroAberto(null);
   }
-
-  // ========================================
-  // ABRIR DETALHES
-  // ========================================
-
-  function abrirDetalhes(item: Item) {
-    navigation.navigate('DetalhesDoacao', { item });
-  }
-
-  // ========================================
-  // RENDERIZAR CATÁLOGO
-  // ========================================
 
   return (
-    <>
-      <View style={styles.container}>
-        <View style={styles.conteudo}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={
+        Platform.OS === 'ios' ? 'padding' : undefined
+      }
+    >
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <View style={styles.detalhe} />
 
-          {/* BARRA DE BUSCA */}
-          <TextInput
-            style={styles.pesquisa}
-            placeholder="Buscar doações..."
-            placeholderTextColor="#888888"
-            value={pesquisa}
-            onChangeText={setPesquisa}
-          />
+          <Text style={styles.titulo}>
+            Criar conta
+          </Text>
 
-          {/* TRÊS FILTROS DO WIREFRAME */}
-          <View style={styles.filtrosLinha}>
+          <Text style={styles.subtitulo}>
+            Faça parte do Não Joga Fora
+          </Text>
 
-            <TouchableOpacity
-              style={styles.filtroBotao}
-              onPress={() => setFiltroAberto('categoria')}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={styles.textoFiltro}
-                numberOfLines={1}
-              >
-                Categoria ▾
+          {sucesso ? (
+            <View style={styles.areaSucesso}>
+              <Text style={styles.sucesso}>
+                Conta criada com sucesso!
               </Text>
-            </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.filtroBotao}
-              onPress={() => setFiltroAberto('localizacao')}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={styles.textoFiltro}
-                numberOfLines={1}
-              >
-                Localização ▾
+              <Text style={styles.textoSucesso}>
+                Agora você pode entrar com seu e-mail e senha.
               </Text>
-            </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.filtroBotao}
-              onPress={() => setFiltroAberto('urgencia')}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={styles.textoFiltro}
-                numberOfLines={1}
+              <TouchableOpacity
+                style={styles.botao}
+                onPress={onVoltarLogin}
               >
-                Urgência ▾
+                <Text style={styles.botaoTexto}>
+                  Ir para Login
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              {/* INFORMAÇÕES PESSOAIS */}
+              <Text style={styles.secao}>
+                Informações pessoais
               </Text>
-            </TouchableOpacity>
 
-          </View>
+              <Text style={styles.label}>
+                Nome completo *
+              </Text>
 
-          {/* LISTAGEM DAS DOAÇÕES */}
-          <FlatList
-            style={styles.lista}
-            data={itensFiltrados}
-            keyExtractor={(item) => String(item.id_item)}
-            showsVerticalScrollIndicator={true}
-            refreshControl={
-              <RefreshControl
-                refreshing={buscando}
-                onRefresh={carregarItens}
-                colors={['#69445D']}
+              <TextInput
+                style={styles.input}
+                placeholder="Digite seu nome completo"
+                placeholderTextColor="#A8A0A6"
+                value={nome}
+                onChangeText={setNome}
+                autoCapitalize="words"
+                maxLength={120}
+                editable={!carregando}
               />
-            }
-            ListEmptyComponent={
-              <View style={styles.estadoVazio}>
-                {buscando ? (
+
+              <Text style={styles.label}>
+                E-mail *
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Digite seu e-mail"
+                placeholderTextColor="#A8A0A6"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={email}
+                onChangeText={setEmail}
+                maxLength={150}
+                editable={!carregando}
+              />
+
+              <Text style={styles.label}>
+                Telefone (opcional)
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="(19) 99999-9999"
+                placeholderTextColor="#A8A0A6"
+                keyboardType="phone-pad"
+                value={telefone}
+                onChangeText={atualizarTelefone}
+                maxLength={15}
+                editable={!carregando}
+              />
+
+              {/* ENDEREÇO */}
+              <Text style={styles.secao}>
+                Seu endereço
+              </Text>
+
+              <Text style={styles.label}>
+                CEP *
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="00000-000"
+                placeholderTextColor="#A8A0A6"
+                keyboardType="numeric"
+                value={cep}
+                onChangeText={atualizarCep}
+                maxLength={9}
+                editable={!carregando}
+              />
+
+              {buscandoCep && (
+                <View style={styles.statusCep}>
                   <ActivityIndicator
-                    size="large"
+                    size="small"
                     color="#69445D"
                   />
-                ) : (
-                  <>
-                    <Text style={styles.mensagem}>
-                      {erro ||
-                        'Nenhuma doação disponível encontrada.'}
-                    </Text>
 
-                    {erro !== '' && (
-                      <TouchableOpacity
-                        style={styles.botaoTentarNovamente}
-                        onPress={carregarItens}
-                      >
-                        <Text style={styles.textoBotaoDetalhes}>
-                          Tentar novamente
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </>
-                )}
-              </View>
-            }
-            renderItem={({ item }) => {
-              const cidade = item.localizacao?.cidade;
-              const estado = item.localizacao?.estado;
-              const urgencia = textoUrgencia(item);
-
-              return (
-                <View style={styles.card}>
-
-                  {/* FOTO */}
-                  {item.foto ? (
-                    <Image
-                      source={{ uri: item.foto }}
-                      style={styles.imagemCard}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <View style={styles.semImagem}>
-                      <Text style={styles.textoSemImagem}>
-                        Sem foto
-                      </Text>
-                    </View>
-                  )}
-
-                  {/* INFORMAÇÕES */}
-                  <View style={styles.conteudoCard}>
-                    <Text
-                      style={styles.tituloCard}
-                      numberOfLines={1}
-                    >
-                      {item.titulo}
-                    </Text>
-
-                    <Text
-                      style={styles.categoriaCard}
-                      numberOfLines={1}
-                    >
-                      {nomeCategoria(item)}
-                    </Text>
-
-                    <Text
-                      style={styles.descricaoCard}
-                      numberOfLines={2}
-                    >
-                      {item.descricao || 'Sem descrição informada.'}
-                    </Text>
-
-                    {(cidade || estado) ? (
-                      <Text
-                        style={styles.localizacaoCard}
-                        numberOfLines={1}
-                      >
-                        {[cidade, estado]
-                          .filter(Boolean)
-                          .join(' - ')}
-                      </Text>
-                    ) : null}
-
-                    {item.distancia_estimada ? (
-                      <Text style={styles.distanciaCard}>
-                        {item.distancia_estimada}
-                      </Text>
-                    ) : null}
-
-                    {urgencia ? (
-                      <Text style={styles.urgenciaCard}>
-                        {urgencia}
-                      </Text>
-                    ) : null}
-
-                    <TouchableOpacity
-                      style={styles.botaoDetalhes}
-                      onPress={() => abrirDetalhes(item)}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={styles.textoBotaoDetalhes}>
-                        Ver detalhes
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-
+                  <Text style={styles.textoStatus}>
+                    Buscando endereço...
+                  </Text>
                 </View>
-              );
-            }}
-          />
+              )}
 
-        </View>
+              {!!mensagemCep && !buscandoCep && (
+                <Text style={styles.mensagemCep}>
+                  {mensagemCep}
+                </Text>
+              )}
 
-        {/* MENU INFERIOR */}
-        <Menu
-          telaAtual="Inicio"
-          aoNavegar={(tela) => {
-            navigation.navigate('MainTabs', {
-              screen: tela as
-                | 'Inicio'
-                | 'CadastrarDoacao'
-                | 'MuralDemandas'
-                | 'Perfil',
-            });
-          }}
-        />
-      </View>
-
-      {/* MODAL DOS FILTROS */}
-      <Modal
-        visible={filtroAberto !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setFiltroAberto(null)}
-      >
-        <View style={styles.modalFundo}>
-
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setFiltroAberto(null)}
-          />
-
-          <View style={styles.modalCartao}>
-            <Text style={styles.tituloModal}>
-              {filtroAberto === 'categoria'
-                ? 'Escolher categoria'
-                : filtroAberto === 'localizacao'
-                  ? 'Escolher localização'
-                  : 'Escolher urgência'}
-            </Text>
-
-            {opcoesFiltro.length === 0 &&
-            filtroAberto === 'localizacao' ? (
-              <Text style={styles.mensagem}>
-                Nenhuma localização cadastrada nas doações disponíveis.
+              <Text style={styles.label}>
+                Rua / Avenida *
               </Text>
-            ) : null}
 
-            {opcoesFiltro.map((opcao) => {
-              const selecionado =
-                filtroAberto === 'categoria'
-                  ? categoriaSelecionada === Number(opcao.valor)
-                  : filtroAberto === 'localizacao'
-                    ? localizacaoSelecionada === String(opcao.valor)
-                    : urgenciaSelecionada === opcao.valor;
+              <TextInput
+                style={styles.input}
+                placeholder="Nome da rua ou avenida"
+                placeholderTextColor="#A8A0A6"
+                value={rua}
+                onChangeText={setRua}
+                maxLength={120}
+                editable={!carregando}
+              />
 
-              return (
-                <TouchableOpacity
-                  key={String(opcao.valor)}
-                  style={[
-                    styles.opcaoModal,
-                    selecionado && styles.opcaoSelecionada,
-                  ]}
-                  onPress={() => selecionarOpcao(opcao.valor)}
-                >
-                  <Text
-                    style={[
-                      styles.textoOpcao,
-                      selecionado && styles.textoOpcaoSelecionada,
-                    ]}
-                  >
-                    {opcao.nome}
+              <View style={styles.linha}>
+                <View style={styles.coluna}>
+                  <Text style={styles.label}>
+                    Número *
                   </Text>
 
-                  {selecionado && (
-                    <Text style={styles.marcacaoSelecionada}>
-                      ✓
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              );
-            })}
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Ex.: 123"
+                    placeholderTextColor="#A8A0A6"
+                    keyboardType="numeric"
+                    value={numero}
+                    onChangeText={setNumero}
+                    maxLength={12}
+                    editable={!carregando}
+                  />
+                </View>
 
-            <TouchableOpacity
-              style={styles.botaoFecharModal}
-              onPress={() => setFiltroAberto(null)}
-            >
-              <Text style={styles.textoFecharModal}>
-                Fechar
+                <View style={styles.coluna}>
+                  <Text style={styles.label}>
+                    Complemento
+                  </Text>
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Ex.: Apto 12"
+                    placeholderTextColor="#A8A0A6"
+                    value={complemento}
+                    onChangeText={setComplemento}
+                    maxLength={50}
+                    editable={!carregando}
+                  />
+                </View>
+              </View>
+
+              <Text style={styles.label}>
+                Bairro *
               </Text>
-            </TouchableOpacity>
-          </View>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Nome do bairro"
+                placeholderTextColor="#A8A0A6"
+                value={bairro}
+                onChangeText={setBairro}
+                maxLength={80}
+                editable={!carregando}
+              />
+
+              <View style={styles.linha}>
+                <View
+                  style={[
+                    styles.coluna,
+                    styles.colunaCidade,
+                  ]}
+                >
+                  <Text style={styles.label}>
+                    Cidade *
+                  </Text>
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Sua cidade"
+                    placeholderTextColor="#A8A0A6"
+                    value={cidade}
+                    onChangeText={setCidade}
+                    maxLength={80}
+                    editable={!carregando}
+                  />
+                </View>
+
+                <View style={styles.coluna}>
+                  <Text style={styles.label}>
+                    Estado *
+                  </Text>
+
+                  <TextInput
+                    style={styles.input}
+                    placeholder="SP"
+                    placeholderTextColor="#A8A0A6"
+                    value={estado}
+                    onChangeText={(valor: string) =>
+                      setEstado(
+                        valor
+                          .replace(/[^a-zA-Z]/g, '')
+                          .toUpperCase()
+                      )
+                    }
+                    maxLength={2}
+                    autoCapitalize="characters"
+                    editable={!carregando}
+                  />
+                </View>
+              </View>
+
+              {/* SEGURANÇA DA CONTA */}
+              <Text style={styles.secao}>
+                Segurança da conta
+              </Text>
+
+              <Text style={styles.label}>
+                Senha *
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Mínimo de 8 caracteres"
+                placeholderTextColor="#A8A0A6"
+                value={senha}
+                onChangeText={setSenha}
+                secureTextEntry={!mostrarSenha}
+                autoComplete="new-password"
+                editable={!carregando}
+              />
+
+              <Text style={styles.label}>
+                Confirmar senha *
+              </Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Digite sua senha novamente"
+                placeholderTextColor="#A8A0A6"
+                value={confirmarSenha}
+                onChangeText={setConfirmarSenha}
+                secureTextEntry={!mostrarSenha}
+                editable={!carregando}
+              />
+
+              <TouchableOpacity
+                onPress={() =>
+                  setMostrarSenha(!mostrarSenha)
+                }
+                disabled={carregando}
+              >
+                <Text style={styles.mostrarSenha}>
+                  {mostrarSenha
+                    ? 'Ocultar senhas'
+                    : 'Mostrar senhas'}
+                </Text>
+              </TouchableOpacity>
+
+              {/* ERRO */}
+              {!!erro && (
+                <Text style={styles.erro}>
+                  {erro}
+                </Text>
+              )}
+
+              {/* CRIAR CONTA */}
+              <TouchableOpacity
+                style={[
+                  styles.botao,
+                  (carregando || buscandoCep) &&
+                    styles.botaoDesabilitado,
+                ]}
+                onPress={fazerCadastro}
+                disabled={carregando || buscandoCep}
+              >
+                {carregando ? (
+                  <ActivityIndicator color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.botaoTexto}>
+                    Criar conta
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {/* VOLTAR PARA LOGIN */}
+              <TouchableOpacity
+                style={styles.linkContainer}
+                onPress={onVoltarLogin}
+                disabled={carregando}
+              >
+                <Text style={styles.link}>
+                  Já tenho uma conta. Entrar
+                </Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
-      </Modal>
-    </>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
-
-// ========================================
-// ESTILOS
-// ========================================
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDFC',
   },
   scroll: {
     flexGrow: 1,
@@ -774,12 +699,8 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderWidth: 1,
-    borderColor: '#D8CDD5',
-    borderRadius: 9,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    fontSize: 13,
+    maxWidth: 420,
+    padding: 28,
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
   },
@@ -807,6 +728,12 @@ const styles = StyleSheet.create({
   secao: {
     fontSize: 18,
     fontWeight: '600',
+    color: '#69445D',
+    marginTop: 16,
+    marginBottom: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8DFE5',
+    paddingBottom: 8,
   },
   label: {
     fontSize: 14,
@@ -818,10 +745,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D8CDD5',
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E9E2E6',
-    padding: 9,
-    marginBottom: 10,
+    padding: 14,
+    marginBottom: 18,
+    fontSize: 15,
+    backgroundColor: '#FFFDFC',
+    minWidth: 0,
+    color: '#333333',
   },
   linha: {
     flexDirection: 'row',
@@ -830,8 +759,6 @@ const styles = StyleSheet.create({
   coluna: {
     flex: 1,
     minWidth: 0,
-    marginLeft: 11,
-    paddingVertical: 2,
   },
   colunaCidade: {
     flex: 2,
@@ -848,7 +775,8 @@ const styles = StyleSheet.create({
   },
   mensagemCep: {
     color: '#69445D',
-    marginTop: 3,
+    fontSize: 13,
+    marginBottom: 15,
   },
   mostrarSenha: {
     color: '#69445D',
@@ -862,26 +790,10 @@ const styles = StyleSheet.create({
   },
   botao: {
     backgroundColor: '#69445D',
-    borderRadius: 7,
-    paddingVertical: 7,
-    paddingHorizontal: 13,
-    alignSelf: 'flex-start',
-    marginTop: 7,
-  },
-
-  textoBotaoDetalhes: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-
-  // ESTADO VAZIO
-  estadoVazio: {
-    flex: 1,
-    paddingVertical: 35,
+    padding: 17,
+    borderRadius: 12,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 14,
+    marginTop: 10,
   },
   botaoDesabilitado: {
     opacity: 0.7,
@@ -893,24 +805,16 @@ const styles = StyleSheet.create({
   },
   linkContainer: {
     alignItems: 'center',
-    padding: 25,
-  },
-
-  modalCartao: {
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 18,
-    elevation: 5,
+    marginTop: 25,
   },
   link: {
     color: '#69445D',
-    marginBottom: 12,
+    fontSize: 15,
+    textDecorationLine: 'underline',
   },
   areaSucesso: {
     alignItems: 'center',
-    justifyContent: 'space-between',
+    paddingVertical: 20,
   },
   sucesso: {
     color: '#287D45',
@@ -920,26 +824,8 @@ const styles = StyleSheet.create({
   },
   textoSucesso: {
     color: '#69445D',
-    fontWeight: 'bold',
-  },
-
-  marcacaoSelecionada: {
-    color: '#69445D',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-
-  botaoFecharModal: {
-    marginTop: 12,
-    backgroundColor: '#69445D',
-    paddingVertical: 11,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-
-  textoFecharModal: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 13,
+    fontSize: 15,
+    textAlign: 'center',
+    marginVertical: 20,
   },
 });

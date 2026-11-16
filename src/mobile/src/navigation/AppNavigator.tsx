@@ -286,7 +286,12 @@ export default function AppNavigator() {
                 headerShown: true,
               }}
             >
-              {() => <HistoricoScreen token={sessao.access_token} />}
+              {({ navigation }) => (
+                <HistoricoScreen
+                  token={sessao.access_token}
+                  navigation={navigation}
+                />
+              )}
             </Stack.Screen>
 
             <Stack.Screen

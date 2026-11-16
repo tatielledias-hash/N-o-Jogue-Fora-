@@ -72,12 +72,13 @@ export default function EntregaConfirmadaScreen({
 
       <TouchableOpacity
         style={styles.botaoSecundario}
-        onPress={voltarAoInicio}
+        onPress={() => navigation.navigate('Historico')}
       >
         <Text style={styles.textoSecundario}>
-          Voltar ao início
+          Fazer isso depois
         </Text>
       </TouchableOpacity>
+
     </ScrollView>
   );
 }

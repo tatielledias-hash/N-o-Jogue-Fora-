@@ -29,6 +29,17 @@ export class ResgatesController {
     return this.resgatesService.listarTodos();
   }
 
+  @Get('meus')
+  @UseGuards(JwtAuthGuard)
+  listarMeusResgates(@Req() requisicao: RequisicaoAutenticada) {
+    const idUsuario = requisicao.usuario?.id_usuario;
+    if (!idUsuario) {
+      throw new BadRequestException('Usuário autenticado não identificado.');
+    }
+
+    return this.resgatesService.listarPorUsuario(idUsuario);
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard)
   buscarPorId(
@@ -57,7 +68,7 @@ export class ResgatesController {
     return this.resgatesService.criar(criarResgateDto, idUsuario);
   }
 
-    @Patch(':id/confirmar-retirada')
+  @Patch(':id/confirmar-retirada')
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
   confirmarRetirada(

@@ -41,7 +41,6 @@ export class CriarItemDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(500)
   foto?: string;
 
   @IsString()

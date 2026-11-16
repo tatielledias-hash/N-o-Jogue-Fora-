@@ -6,67 +6,34 @@ type MenuProps = {
   aoNavegar?: (tela: string) => void;
 };
 
-const Menu = ({ telaAtual = 'MuralDemandas', aoNavegar = () => {} }: MenuProps) => {
+const itensMenu = [
+  { tela: 'Inicio', rotulo: 'Início' },
+  { tela: 'Catalogo', rotulo: 'Doações' },
+  { tela: 'MuralDemandas', rotulo: 'Demandas' },
+  { tela: 'Perfil', rotulo: 'Perfil' },
+];
+
+const Menu = ({ telaAtual = 'Inicio', aoNavegar = () => {} }: MenuProps) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity 
-        style={[styles.button, telaAtual === 'Home' && styles.buttonActive]}
-        onPress={() => aoNavegar('Home')}>
-        <Text style={[styles.text, telaAtual === 'Home' && styles.textActive]}>Home</Text>
-      </TouchableOpacity>
+      {itensMenu.map((item) => {
+        const ativo = telaAtual === item.tela;
 
-      <TouchableOpacity 
-        style={[styles.button, telaAtual === 'MuralDemandas' && styles.buttonActive]}
-        onPress={() => aoNavegar('MuralDemandas')}>
-        <Text style={[styles.text, telaAtual === 'MuralDemandas' && styles.textActive]}>Mural</Text>
-      </TouchableOpacity>
-
-      {/* CATÁLOGO */}
-      <TouchableOpacity
-        style={[
-          styles.button,
-          telaAtual === 'Catalogo' && styles.buttonActive,
-        ]}
-        onPress={() => aoNavegar('Catalogo')}
-      >
-        <Text
-          style={[
-            styles.text,
-            telaAtual === 'Catalogo' && styles.textActive,
-          ]}
-        >
-          Catálogo
-        </Text>
-      </TouchableOpacity>
-      
-            {/* MINHAS DOAÇÕES */}
-      <TouchableOpacity
-        style={[
-          styles.button,
-          telaAtual === 'MinhasDoacoes' && styles.buttonActive,
-        ]}
-        onPress={() => aoNavegar('MinhasDoacoes')}
-      >
-        <Text
-          style={[
-            styles.text,
-            telaAtual === 'MinhasDoacoes' && styles.textActive,
-          ]}
-        >
-          Minhas Doações
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity 
-        style={[styles.button, telaAtual === 'Perfil' && styles.buttonActive]}
-        onPress={() => aoNavegar('Perfil')}>
-        <Text style={[styles.text, telaAtual === 'Perfil' && styles.textActive]}>Perfil</Text>
-      </TouchableOpacity>
+        return (
+          <TouchableOpacity
+            key={item.tela}
+            style={[styles.button, ativo && styles.buttonActive]}
+            onPress={() => aoNavegar(item.tela)}
+          >
+            <Text style={[styles.text, ativo && styles.textActive]}>
+              {item.rotulo}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
-
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {

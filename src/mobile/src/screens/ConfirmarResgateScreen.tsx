@@ -22,7 +22,7 @@ export default function ConfirmarResgateScreen({
 
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState('');
-    const [saldoFichas, setSaldoFichas] = useState(1);
+    const [saldoFichas, setSaldoFichas] = useState(0);
     const [nomeDoador, setNomeDoador] = useState('Doador');
     const [modalVisivel, setModalVisivel] = useState(false);
 
@@ -37,12 +37,15 @@ export default function ConfirmarResgateScreen({
                 });
                 if (respostaUsuario.ok) {
                     const dadosUsuario = await respostaUsuario.json();
-                    if (dadosUsuario?.fichas !== undefined) {
-                        setSaldoFichas(dadosUsuario.fichas);
+                    if (dadosUsuario?.saldo_fichas !== undefined) {
+                        setSaldoFichas(dadosUsuario.saldo_fichas);
                     }
                 }
 
-                const respostaDoador = await fetch(`${API_BASE_URL}/usuarios/${itemSelecionado.id_usuario}`);
+                const respostaDoador = await fetch(`${API_BASE_URL}/usuarios/${itemSelecionado.id_usuario}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
                 if (respostaDoador.ok) {
                     const dadosDoador = await respostaDoador.json();
                     if (dadosDoador?.nome) {

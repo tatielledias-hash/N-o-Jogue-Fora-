@@ -19,7 +19,7 @@ export class UsuariosService {
   constructor(
     @InjectRepository(UsuarioEntity)
     private readonly usuariosRepository: Repository<UsuarioEntity>,
-  ) {}
+  ) { }
 
   private async geocodificarCep(cep?: string | null) {
     const limpo = cep?.replace(/\D/g, '');
@@ -139,6 +139,21 @@ export class UsuariosService {
       endereco: usuario.endereco,
       data_cadastro: usuario.data_cadastro,
       saldo_fichas: usuario.saldo_fichas,
+    };
+  }
+
+  async buscarNomePorId(idUsuario: number) {
+    const usuario = await this.usuariosRepository.findOne({
+      where: { id_usuario: idUsuario },
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    return {
+      id_usuario: usuario.id_usuario,
+      nome: usuario.nome,
     };
   }
 

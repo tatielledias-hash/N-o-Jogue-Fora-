@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { CriarResgateDto } from './dto/criar-resgate.dto';
 import { ReservaEntity } from './reserva.entity';
 import { ItemEntity, StatusItem } from '../itens/item.entity';
+import { UsuarioEntity } from '../usuarios/usuario.entity';
 
 @Injectable()
 export class ResgatesService {
@@ -13,7 +14,10 @@ export class ResgatesService {
         private readonly reservaRepository: Repository<ReservaEntity>,
         @InjectRepository(ItemEntity)
         private readonly itemRepository: Repository<ItemEntity>,
+        @InjectRepository(UsuarioEntity)
+        private readonly usuarioRepository: Repository<UsuarioEntity>,
     ) { }
+    
 
     async criar(criarResgateDto: CriarResgateDto, idUsuario: number) {
         const item = await this.itemRepository.findOne({
@@ -28,9 +32,24 @@ export class ResgatesService {
             throw new ConflictException('Este item não está mais disponível para resgate.');
         }
 
+        const fichas = criarResgateDto.fichas_utilizadas === 0 ? 0 : 1;
+
+        const usuario = await this.usuarioRepository.findOne({
+            where: { id_usuario: idUsuario },
+        });
+
+        if (!usuario) {
+            throw new NotFoundException('Usuário não encontrado.');
+        }
+
+        if (fichas > 0 && usuario.saldo_fichas < fichas) {
+            throw new BadRequestException('Saldo de fichas insuficiente.');
+        }
+
         const codigoQr = randomBytes(24).toString('hex');
         const novaReserva = this.reservaRepository.create({
             ...criarResgateDto,
+            fichas_utilizadas: fichas,
             id_usuario: idUsuario,
             status: 'PENDENTE',
             data_reserva: new Date(),
@@ -38,6 +57,11 @@ export class ResgatesService {
         });
 
         const reservaSalva = await this.reservaRepository.save(novaReserva);
+
+        if (fichas > 0) {
+            usuario.saldo_fichas -= fichas;
+            await this.usuarioRepository.save(usuario);
+        }
 
         item.status = StatusItem.RESERVADO;
         await this.itemRepository.save(item);
@@ -48,10 +72,37 @@ export class ResgatesService {
         };
     }
 
-    async listarTodos() {
-        return await this.reservaRepository.find();
-    }
+   async listarTodos() {
+  return await this.reservaRepository.find();
+}
 
+   async listarPorUsuario(idUsuario: number) {
+    const reservas = await this.reservaRepository.find({
+        where: { id_usuario: idUsuario },
+        order: { data_reserva: 'DESC' },
+    });
+
+    return Promise.all(
+        reservas.map(async (reserva) => {
+            const item = await this.itemRepository.findOne({
+                where: { id_item: reserva.id_item },
+                relations: { categoria: true },
+            });
+
+            return {
+                ...reserva,
+                item: item
+                    ? {
+                        titulo: item.titulo,
+                        foto: item.foto,
+                        tipo_item: item.tipo_item,
+                        categoria_nome: item.categoria?.nome,
+                    }
+                    : null,
+            };
+        }),
+    );
+}
     async buscarPorId(id: number) {
         const reserva = await this.reservaRepository.findOne({
             where: { id_reserva: id },
@@ -64,7 +115,7 @@ export class ResgatesService {
         return reserva;
     }
 
-        async detalhar(id: number, idUsuario: number) {
+    async detalhar(id: number, idUsuario: number) {
         const reserva = await this.buscarPorId(id);
         const item = await this.itemRepository.findOne({
             where: { id_item: reserva.id_item },
@@ -100,7 +151,7 @@ export class ResgatesService {
         return await this.reservaRepository.save(reserva);
     }
 
-        async confirmarRetirada(id: number, codigo: string, idUsuario: number) {
+    async confirmarRetirada(id: number, codigo: string, idUsuario: number) {
         const reserva = await this.buscarPorId(id);
         const item = await this.itemRepository.findOne({
             where: { id_item: reserva.id_item },

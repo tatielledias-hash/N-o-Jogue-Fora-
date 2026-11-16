@@ -7,8 +7,12 @@ import {
   FlatList,
   ActivityIndicator,
   StyleSheet,
+  Image,
+  TouchableOpacity,
 } from 'react-native';
-import { Card, Button } from 'react-native-paper';
+import { Card, Button, FAB } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 
 type Item = {
   id_item: number;
@@ -16,6 +20,7 @@ type Item = {
   descricao?: string;
   tipo_item: string;
   estado_conservacao?: string;
+  foto?: string | null;
   status: string;
   id_categoria?: number;
   categoria?: {
@@ -58,7 +63,13 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
   useEffect(() => {
     carregarItens();
-  }, []);
+  }, [token]);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregarItens();
+    }, [])
+  );
 
   const itensFiltrados = itens.filter((item) => {
     const correspondePesquisa = item.titulo
@@ -94,7 +105,6 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>Catálogo de Doações</Text>
 
       <TextInput
         style={styles.pesquisa}
@@ -157,39 +167,57 @@ export default function CatalogoScreen({ navigation, token }: any) {
             </Text>
           }
           renderItem={({ item }) => (
-            <Card style={styles.card}>
-              <Card.Content>
-                <Text style={styles.tituloCard}>{item.titulo}</Text>
+            <View style={styles.card}>
+              {item.foto ? (
+                <Image
+                  source={{ uri: item.foto }}
+                  style={styles.imagemCard}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.semImagem}>
+                  <Text style={styles.textoSemImagem}>Sem foto</Text>
+                </View>
+              )}
 
-                <Text>
-                  {item.descricao || 'Sem descrição'}
+              <View style={styles.conteudoCard}>
+                <Text style={styles.tituloCard} numberOfLines={1}>
+                  {item.titulo}
                 </Text>
 
-                <Text>Tipo: {item.tipo_item}</Text>
+                <Text style={styles.categoriaCard} numberOfLines={1}>
+                  {nomeCategoria(item)}
+                </Text>
 
-                <Text>Categoria: {nomeCategoria(item)}</Text>
+                <Text style={styles.descricaoCard} numberOfLines={2}>
+                  {item.descricao || 'Sem descrição informada.'}
+                </Text>
 
-                {item.estado_conservacao ? (
-                  <Text>
-                    Conservação: {item.estado_conservacao}
-                  </Text>
-                ) : null}
-
-                <Button
-                  mode="contained"
+                <TouchableOpacity
                   style={styles.botaoDetalhes}
                   onPress={() =>
                     navigation.navigate('DetalhesDoacao', { item })
                   }
+                  activeOpacity={0.8}
                 >
-                  Ver detalhes
-                </Button>
-
-              </Card.Content>
-            </Card>
+                  <Text style={styles.textoBotaoDetalhes}>
+                    Ver detalhes
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           )}
         />
+
       )}
+      {/* BOTÃO FLUTUANTE DE NOVA DOAÇÃO */}
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        onPress={() => navigation.navigate('CadastrarDoacao')}
+        label="Nova Doação"
+        color="#FFFDFC"
+      />
     </View>
   );
 }
@@ -226,22 +254,88 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   card: {
-    marginBottom: 12,
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#EEE5EB',
+    padding: 10,
+    marginBottom: 12,
+    overflow: 'hidden',
+    elevation: 2,
+  },
+  imagemCard: {
+    width: 92,
+    height: 92,
+    borderRadius: 9,
+    backgroundColor: '#F0E9ED',
+  },
+  semImagem: {
+    width: 92,
+    height: 92,
+    borderRadius: 9,
+    backgroundColor: '#F0E9ED',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoSemImagem: {
+    color: '#888888',
+    fontSize: 11,
+    textAlign: 'center',
+  },
+  conteudoCard: {
+    flex: 1,
+    marginLeft: 12,
   },
   tituloCard: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: 'bold',
     color: '#69445D',
-    marginBottom: 8,
+  },
+  categoriaCard: {
+    color: '#FF6B5A',
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
+  descricaoCard: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#666666',
+    marginTop: 4,
+  },
+  botaoDetalhes: {
+    backgroundColor: '#69445D',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginTop: 8,
+  },
+  textoBotaoDetalhes: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  fab: {
+    position: 'absolute',
+    margin: 16,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#FF6B5A',
+    borderRadius: 28,
   },
   mensagem: {
     textAlign: 'center',
     marginTop: 24,
     color: '#666666',
   },
-  botaoDetalhes: {
-    marginTop: 12,
-    backgroundColor: '#69445D',
+  estadoVazio: {
+    paddingVertical: 35,
+    alignItems: 'center',
+    gap: 14,
   },
 });

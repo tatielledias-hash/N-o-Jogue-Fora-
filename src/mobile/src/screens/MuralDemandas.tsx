@@ -391,7 +391,7 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
 const styles = StyleSheet.create({
 
   filtrosContainer: {
-    paddingHorizontal: 8,
+    
     paddingVertical: 6,
     flexDirection: 'row',
   },

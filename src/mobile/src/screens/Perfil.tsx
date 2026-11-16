@@ -46,6 +46,7 @@ type PerfilProps = {
   onEditar: (usuario: UsuarioPerfil) => void;
   onHistorico: () => void;
   onMinhasDoacoes?: () => void;
+  onMinhasSolicitacoes: () => void;
 };
 
 // Mensagens retornadas pela API
@@ -223,6 +224,7 @@ export default function PerfilScreen({
   onEditar,
   onHistorico,
   onMinhasDoacoes,
+  onMinhasSolicitacoes,
 }: PerfilProps) {
   const [usuario, setUsuario] =
     useState<UsuarioPerfil | null>(null);
@@ -493,6 +495,7 @@ export default function PerfilScreen({
         {/* MINHAS SOLICITAÇÕES - ROTA A DEFINIR */}
         <TouchableOpacity
           style={styles.menuItem}
+          onPress={onMinhasSolicitacoes} activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>♡</Text>
           <Text style={styles.menuTexto}>

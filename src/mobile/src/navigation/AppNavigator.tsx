@@ -43,14 +43,18 @@ export type AbasPrincipais = {
   Catalogo: {
     categoriaInicial?: number;
   } | undefined;
-  MuralDemandas: undefined;
+  MuralDemandas: {
+    apenasMinhas?: boolean;
+  } | undefined;
   Perfil: undefined;
 };
 
 export type Rotas = {
   MainTabs: NavigatorScreenParams<AbasPrincipais> | undefined;
   Inicio: undefined;
-  MuralDemandas: undefined;
+  MuralDemandas: {
+    apenasMinhas?: boolean;
+  } | undefined;
   CadastrarDoacao: undefined;
   Perfil: undefined;
   Sobre: undefined;
@@ -186,6 +190,13 @@ function MainTabsNavigator({ token, onSair }: MainTabsProps) {
               onMinhasDoacoes={() => {
                 stackNavigation?.navigate('MinhasDoacoes');
               }}
+
+              onMinhasSolicitacoes={() => {
+                stackNavigation?.navigate('MainTabs', {
+                  screen: 'MuralDemandas',
+                  params: { apenasMinhas: true },
+                });
+              }}
             />
           );
         }}
@@ -252,6 +263,7 @@ export default function AppNavigator() {
               }}
             />
 
+            {/* MINHAS DOAÇÕES */}
             <Stack.Screen
               name="MinhasDoacoes"
               options={{

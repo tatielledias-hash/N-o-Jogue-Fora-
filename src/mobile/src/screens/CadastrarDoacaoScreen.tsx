@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,13 +9,25 @@ import {
   Alert,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 
 type Props = {
   token: string;
+  onItemCadastrado?: () => void;
 };
 
-export default function CadastrarDoacaoScreen({ token }: Props) {
+type ViaCepResposta = {
+  cep?: string;
+  logradouro?: string;
+  bairro?: string;
+  localidade?: string;
+  uf?: string;
+  erro?: boolean;
+};
+
+export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props) {
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
   const [tipoItem, setTipoItem] = useState('OBJETO');
@@ -24,7 +36,7 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
   const [dataValidade, setDataValidade] = useState('');
   const [foto, setFoto] = useState('');
 
-  const [categoria, setCategoria] = useState('1');
+  const [categoria, setCategoria] = useState('');
 
   const [cep, setCep] = useState('');
   const [rua, setRua] = useState('');
@@ -33,6 +45,10 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
   const [bairro, setBairro] = useState('');
   const [cidade, setCidade] = useState('');
   const [estado, setEstado] = useState('');
+
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const [mensagemCep, setMensagemCep] = useState('');
+
   const [mensagemSucesso, setMensagemSucesso] = useState('');
 
   const [carregando, setCarregando] = useState(false);
@@ -117,11 +133,18 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
       setBairro('');
       setCidade('');
       setEstado('');
+
+      if (onItemCadastrado) {
+        onItemCadastrado();
+      }
+
     } catch {
       Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
     } finally {
       setCarregando(false);
     }
+
+
   }
 
   function campo(
@@ -146,87 +169,208 @@ export default function CadastrarDoacaoScreen({ token }: Props) {
     );
   }
 
+  async function selecionarImagem() {
+    const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissao.granted) {
+      Alert.alert('Permissão negada', 'Precisamos de permissão para acessar sua galeria.');
+      return;
+    }
+
+    const resultado = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!resultado.canceled && resultado.assets && resultado.assets.length > 0) {
+      const asset = resultado.assets[0];
+
+      if (asset.base64) {
+        const imagemBase64 = `data:image/jpeg;base64,${asset.base64}`;
+        setFoto(imagemBase64);
+      } else {
+        setFoto(asset.uri);
+      }
+    }
+  }
+  function atualizarCep(valor: string): void {
+    const numeros = valor.replace(/\D/g, '').slice(0, 8);
+
+    const formatado =
+      numeros.length > 5
+        ? `${numeros.slice(0, 5)}-${numeros.slice(5)}`
+        : numeros;
+
+    if (formatado !== cep) {
+      setRua('');
+      setBairro('');
+      setCidade('');
+      setEstado('');
+      setMensagemCep('');
+    }
+
+    setCep(formatado);
+  }
+
+  useEffect(() => {
+    const numeros = cep.replace(/\D/g, '');
+
+    if (numeros.length !== 8) {
+      setBuscandoCep(false);
+      return;
+    }
+
+    let ativo = true;
+    const controlador = new AbortController();
+
+    setBuscandoCep(true);
+    setMensagemCep('');
+
+    const tempo = setTimeout(async () => {
+      try {
+        const resposta = await fetch(
+          `https://viacep.com.br/ws/${numeros}/json/`,
+          {
+            signal: controlador.signal,
+          }
+        );
+
+        if (!resposta.ok) {
+          throw new Error('Falha ao consultar o CEP.');
+        }
+
+        const dados = (await resposta.json()) as ViaCepResposta;
+
+        if (!ativo) {
+          return;
+        }
+
+        if (dados.erro) {
+          setMensagemCep('CEP não encontrado. Preencha manualmente.');
+          return;
+        }
+
+        setRua(dados.logradouro || '');
+        setBairro(dados.bairro || '');
+        setCidade(dados.localidade || '');
+        setEstado(dados.uf || '');
+        setMensagemCep('CEP consultado com sucesso!');
+      } catch {
+        if (!ativo || controlador.signal.aborted) {
+          return;
+        }
+        setMensagemCep('Não foi possível consultar o CEP.');
+      } finally {
+        if (ativo) {
+          setBuscandoCep(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      ativo = false;
+      clearTimeout(tempo);
+      controlador.abort();
+    };
+  }, [cep]);
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.titulo}>Cadastrar doação</Text>
-      <Text style={styles.subtitulo}>
-        Preencha as informações do item que deseja doar.
-      </Text>
 
+      <View style={styles.containerFoto}>
+        <TouchableOpacity style={styles.molduraFoto} onPress={selecionarImagem}>
+          {foto ? (
+            <Image source={{ uri: foto }} style={styles.imagemPreview} />
+          ) : (
+            <View style={styles.placeholderFoto}>
+              <Text style={styles.textoX}>×</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.botaoAdicionarFoto} onPress={selecionarImagem}>
+          <Text style={styles.textoBotaoAdicionar}>
+            {foto ? 'Alterar foto' : 'Adicionar foto'}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {campo('Título', titulo, setTitulo, true)}
       {campo('Descrição', descricao, setDescricao)}
 
-      <Text style={styles.label}>Tipo do item *</Text>
-      <View style={styles.opcoes}>
-        <TouchableOpacity
-          style={[styles.opcao, tipoItem === 'OBJETO' && styles.opcaoAtiva]}
-          onPress={() => {
-            setTipoItem('OBJETO');
-            setCategoria('1');
-            setEstadoConservacao('');
-            setDataValidade('');
-          }}
-        >
-          <Text style={styles.textoOpcao}>Objeto</Text>
-        </TouchableOpacity>
+      <Text style={styles.label}>Categoria *</Text>
 
-        <TouchableOpacity
-          style={[styles.opcao, tipoItem === 'ALIMENTO' && styles.opcaoAtiva]}
-          onPress={() => {
-            setTipoItem('ALIMENTO');
-            setCategoria('2');
-            setCondicao('');
-          }}
-        >
-          <Text style={styles.textoOpcao}>Alimento</Text>
-        </TouchableOpacity>
+      <View style={styles.opcoes}>
+        {[
+          { id: '1', nome: 'Alimentos' },
+          { id: '2', nome: 'Casa' },
+          { id: '3', nome: 'Roupas' },
+          { id: '4', nome: 'Pet' },
+          { id: '5', nome: 'Higiene' },
+          { id: '6', nome: 'Outros' },
+        ].map((item) => (
+          <TouchableOpacity
+            key={item.id}
+            style={[
+              styles.opcao,
+              categoria === item.id && styles.opcaoAtiva,
+            ]}
+            onPress={() => {
+              setCategoria(item.id);
+              if (item.id === '1' || item.id === '5') {
+                setTipoItem('ALIMENTO');
+              } else {
+                setTipoItem('OBJETO');
+                setDataValidade('');
+              }
+            }}
+          >
+            <Text style={styles.textoOpcao}>
+              {item.nome}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {tipoItem === 'OBJETO' && (
+      {categoria === '1' || categoria === '5' ? (
+        <>
+          {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
+          {campo('Data de validade (AAAA-MM-DD)', dataValidade, setDataValidade)}
+        </>
+      ) : (
         campo('Condição do item', condicao, setCondicao)
       )}
 
-      {tipoItem === 'ALIMENTO' && (
-        <>
-          {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
-
-          {campo('Data de validade (AAAA-MM-DD)', dataValidade, setDataValidade)}
-        </>
-      )}
-
-      {tipoItem === 'OBJETO' && (
-        <>
-          <Text style={styles.label}>Categoria *</Text>
-
-          <View style={styles.opcoes}>
-            {[
-              { id: '1', nome: 'Roupas' },
-              { id: '3', nome: 'Eletrônicos' },
-              { id: '4', nome: 'Outros' },
-            ].map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[
-                  styles.opcao,
-                  categoria === item.id && styles.opcaoAtiva,
-                ]}
-                onPress={() => setCategoria(item.id)}
-              >
-                <Text style={styles.textoOpcao}>
-                  {item.nome}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </>
-      )}
-
-      {campo('Foto (URL)', foto, setFoto)}
-
       <Text style={styles.secao}>Local de disponibilização</Text>
 
-      {campo('CEP', cep, setCep, true)}
+      <Text style={styles.label}>CEP *</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="00000-000"
+        placeholderTextColor="#999"
+        keyboardType="numeric"
+        value={cep}
+        onChangeText={atualizarCep}
+        maxLength={9}
+        editable={!carregando}
+      />
+
+      {buscandoCep && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <ActivityIndicator size="small" color="#5B3A8E" />
+          <Text style={{ color: '#5B3A8E', fontSize: 13 }}>Buscando endereço...</Text>
+        </View>
+      )}
+
+      {!!mensagemCep && !buscandoCep && (
+        <Text style={{ color: '#5B3A8E', fontSize: 13, marginBottom: 12 }}>
+          {mensagemCep}
+        </Text>
+      )}
+
       {campo('Rua', rua, setRua, true)}
       {campo('Número', numero, setNumero, true)}
       {campo('Complemento', complemento, setComplemento)}
@@ -348,5 +492,48 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  containerFoto: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  molduraFoto: {
+    width: 140,
+    height: 140,
+    borderWidth: 1.5,
+    borderColor: '#69445D',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8F9FA',
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  placeholderFoto: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textoX: {
+    fontSize: 50,
+    color: '#8E7DBE',
+    fontWeight: '300',
+  },
+  imagemPreview: {
+    width: '100%',
+    height: '100%',
+  },
+  botaoAdicionarFoto: {
+    backgroundColor: '#E8DDF5',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#69445D',
+  },
+  textoBotaoAdicionar: {
+    color: '#69445D',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
 });

@@ -284,7 +284,14 @@ export default function AppNavigator() {
                 headerShown: true,
               }}
             >
-              {() => <CadastrarDoacaoScreen token={sessao.access_token} />}
+              {({ navigation }) => (
+                <CadastrarDoacaoScreen
+                  token={sessao.access_token}
+                  onItemCadastrado={() => {
+                    navigation.goBack();
+                  }}
+                />
+              )}
             </Stack.Screen>
 
             <Stack.Screen

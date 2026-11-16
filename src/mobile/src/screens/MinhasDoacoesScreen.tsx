@@ -14,6 +14,8 @@ import {
 } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 
+import { API_URL } from '../services/api';
+
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { Rotas } from '../navigation/AppNavigator';
 
@@ -28,6 +30,7 @@ type Doacao = {
   descricao?: string | null;
   tipo_item: string;
   status: string;
+  solicitacoes_pendentes?: number;
 };
 
 export default function MinhasDoacoesScreen({
@@ -38,24 +41,53 @@ export default function MinhasDoacoesScreen({
   const [carregando, setCarregando] = useState(true);
   const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [doacaoParaCancelar, setDoacaoParaCancelar] = useState<number | null>(null);
+  const [solicitacoes, setSolicitacoes] = useState<any[]>([]);
 
   const carregarDoacoes = useCallback(async () => {
     try {
       setCarregando(true);
 
-      const resposta = await fetch('http://localhost:3000/itens/meus', {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
 
-      if (!resposta.ok) {
-        throw new Error('Não foi possível carregar suas doações.');
+      const [respostaDoacoes, respostaResgates] = await Promise.all([
+        fetch(`${API_URL}/itens/meus`, { headers }),
+        fetch(`${API_URL}/resgates/meus`, { headers }),
+      ]);
+
+      if (!respostaDoacoes.ok || !respostaResgates.ok) {
+        throw new Error('Não foi possível carregar suas doações e solicitações.');
       }
 
-      const dados: Doacao[] = await resposta.json();
-      setDoacoes(dados);
+      const dadosDoacoes = await respostaDoacoes.json();
+      const dadosResgates = await respostaResgates.json();
+
+      const listaDoacoes = Array.isArray(dadosDoacoes)
+        ? dadosDoacoes
+        : dadosDoacoes.dados ?? [];
+
+      const listaResgates = Array.isArray(dadosResgates)
+        ? dadosResgates
+        : dadosResgates.dados ?? [];
+
+      const recebidas = listaResgates.filter(
+        (resgate: any) =>
+          resgate.eh_doador &&
+          resgate.status?.trim().toUpperCase() === 'PENDENTE'
+      );
+
+      setSolicitacoes(recebidas);
+
+      const doacoesAtualizadas = listaDoacoes.map((doacao: Doacao) => ({
+        ...doacao,
+        solicitacoes_pendentes: recebidas.filter(
+          (resgate: any) =>
+            Number(resgate.id_item) === Number(doacao.id_item)
+        ).length,
+      }));
+
+      setDoacoes(doacoesAtualizadas);
     } catch (erro) {
       Alert.alert(
         'Erro',
@@ -74,37 +106,27 @@ export default function MinhasDoacoesScreen({
 
   async function abrirDetalhesResgate(item: Doacao) {
     try {
-      const resposta = await fetch('http://localhost:3000/resgates', {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!resposta.ok) {
-        throw new Error('Não foi possível localizar o resgate deste item.');
-      }
-
-      const listaResgates = await resposta.json();
-      const resgateEncontrado = listaResgates.find(
-        (r: any) =>
-          Number(r.id_item) === Number(item.id_item) &&
-          r.status !== 'CANCELADO' &&
-          r.status !== 'CANCELADA'
+      const resgateEncontrado = solicitacoes.find(
+        (resgate: any) =>
+          Number(resgate.id_item) === Number(item.id_item) &&
+          resgate.status?.trim().toUpperCase() === 'PENDENTE'
       );
 
       if (!resgateEncontrado?.id_reserva) {
-        Alert.alert('Aviso', 'Nenhum resgate ativo encontrado para este item.');
+        Alert.alert(
+          'Aviso',
+          'Nenhuma solicitação pendente encontrada para este item.'
+        );
         return;
       }
 
       navigation.navigate('DetalhesResgate', {
-        id_reserva: resgateEncontrado.id_reserva,
+        id_reserva: String(resgateEncontrado.id_reserva),
       });
     } catch (erro) {
       Alert.alert(
         'Erro',
-        erro instanceof Error ? erro.message : 'Erro ao abrir detalhes do resgate.',
+        erro instanceof Error ? erro.message : 'Erro ao abrir a solicitação.',
       );
     }
   }
@@ -193,6 +215,17 @@ export default function MinhasDoacoesScreen({
                   <Text>{item.descricao || 'Sem descrição'}</Text>
                   <Text>Tipo: {item.tipo_item}</Text>
                   <Text>Status: {item.status}</Text>
+                  {(item.solicitacoes_pendentes ?? 0) > 0 && (
+                    <View style={styles.avisoSolicitacao}>
+                      <Text style={styles.textoAvisoSolicitacao}>
+                        🔴 {item.solicitacoes_pendentes} nova(s) solicitação(ões)
+                      </Text>
+
+                      <Text style={styles.ajudaSolicitacao}>
+                        Toque no item para consultar os detalhes.
+                      </Text>
+                    </View>
+                  )}
                 </Card.Content>
               </TouchableOpacity>
 
@@ -294,5 +327,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 24,
     color: '#69445D',
+  },
+
+  avisoSolicitacao: {
+    backgroundColor: '#FCE8E8',
+    padding: 12,
+    borderRadius: 10,
+    marginTop: 12,
+  },
+
+  textoAvisoSolicitacao: {
+    color: '#B3261E',
+    fontWeight: '700',
+    fontSize: 14,
+  },
+
+  ajudaSolicitacao: {
+    color: '#7F5555',
+    fontSize: 12,
+    marginTop: 4,
   },
 });

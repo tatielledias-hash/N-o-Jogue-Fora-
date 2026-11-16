@@ -39,6 +39,12 @@ type Avaliacao = {
   id_reserva: number;
 };
 
+type ResgateNotificacao = {
+  id_reserva: number;
+  status: string;
+  eh_doador: boolean;
+};
+
 // Propriedades da tela
 type PerfilProps = {
   token: string;
@@ -241,6 +247,8 @@ export default function PerfilScreen({
   const [erroAvaliacoes, setErroAvaliacoes] =
     useState('');
 
+  const [solicitacoesPendentes, setSolicitacoesPendentes] = useState(0);
+
   // BUSCAR PERFIL E AVALIAÇÕES AO ABRIR A TELA
   useFocusEffect(
     useCallback(() => {
@@ -316,6 +324,44 @@ export default function PerfilScreen({
         }
 
         setCarregando(false);
+
+        // Buscar solicitações recebidas nas minhas doações
+        try {
+          const respostaResgates = await fetch(
+            `${API_URL}/resgates/meus`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              signal: controlador.signal,
+            }
+          );
+
+          if (!respostaResgates.ok) {
+            throw new Error('Não foi possível consultar as solicitações.');
+          }
+
+          const dadosResgates = await respostaResgates.json();
+
+          const listaResgates: ResgateNotificacao[] =
+            Array.isArray(dadosResgates)
+              ? dadosResgates
+              : dadosResgates.dados ?? [];
+
+          if (!ativo) return;
+
+          const pendentes = listaResgates.filter(
+            (resgate) =>
+              resgate.eh_doador &&
+              resgate.status?.trim().toUpperCase() === 'PENDENTE'
+          );
+
+          setSolicitacoesPendentes(pendentes.length);
+        } catch (error) {
+          if (!ativo || controlador.signal.aborted) return;
+          console.error('Erro ao consultar solicitações:', error);
+        }
 
         // 2. Buscar avaliações recebidas
         try {
@@ -483,9 +529,19 @@ export default function PerfilScreen({
             activeOpacity={0.7}
           >
             <Text style={styles.menuIcone}>♧</Text>
+
             <Text style={styles.menuTexto}>
               Gerenciar minhas doações
             </Text>
+
+            {solicitacoesPendentes > 0 && (
+              <View style={styles.badgeNotificacao}>
+                <Text style={styles.textoBadge}>
+                  {solicitacoesPendentes > 99 ? '99+' : solicitacoesPendentes}
+                </Text>
+              </View>
+            )}
+
             <Text style={styles.seta}>›</Text>
           </TouchableOpacity>
         )}
@@ -746,5 +802,22 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#C62828',
     textAlign: 'center',
+  },
+
+  badgeNotificacao: {
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+
+  textoBadge: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

@@ -61,11 +61,12 @@ export default function LeitorQRCode({ navigation, route, token }) {
     }
 
     navigation.replace('EntregaConfirmada', {
-      id_reserva: reservaConfirmada.id_reserva,
-      id_usuario_avaliado: reservaConfirmada.id_usuario_resgatante,
-      nomeUsuario: 'Usuário',
+      id_reserva: reserva.id_reserva,
+      id_usuario_avaliado: reserva.id_usuario_resgatante,
+      nomeUsuario: 'Pessoa que resgatou',
+      ehDoador: true,
       item: {
-        titulo: 'Item recebido',
+        titulo: `Item #${reserva.id_item}`,
       },
     });
   }

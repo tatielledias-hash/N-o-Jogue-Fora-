@@ -44,8 +44,8 @@ type PerfilProps = {
   token: string;
   onSair: () => void;
   onEditar: (usuario: UsuarioPerfil) => void;
-  onMinhasDoacoes: () => void;
   onHistorico: () => void;
+  onMinhasDoacoes?: () => void;
 };
 
 // Mensagens retornadas pela API
@@ -221,8 +221,8 @@ export default function PerfilScreen({
   token,
   onSair,
   onEditar,
-  onMinhasDoacoes,
   onHistorico,
+  onMinhasDoacoes,
 }: PerfilProps) {
   const [usuario, setUsuario] =
     useState<UsuarioPerfil | null>(null);
@@ -474,17 +474,19 @@ export default function PerfilScreen({
         </Text>
 
         {/* GERENCIAR MINHAS DOAÇÕES */}
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={onMinhasDoacoes}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.menuIcone}>♧</Text>
-          <Text style={styles.menuTexto}>
-            Gerenciar minhas doações
-          </Text>
-          <Text style={styles.seta}>›</Text>
-        </TouchableOpacity>
+        {onMinhasDoacoes && (
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={onMinhasDoacoes}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.menuIcone}>♧</Text>
+            <Text style={styles.menuTexto}>
+              Gerenciar minhas doações
+            </Text>
+            <Text style={styles.seta}>›</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.divisor} />
 
@@ -530,20 +532,18 @@ export default function PerfilScreen({
             Você ainda não recebeu avaliações.
           </Text>
         ) : (
-          <>
-            {avaliacoes.map((avaliacao) => (
-              <View
-                key={avaliacao.id_avaliacao}
-                style={styles.cardAvaliacao}
-              >
-                <Estrelas nota={avaliacao.nota} />
+          avaliacoes.map((avaliacao) => (
+            <View
+              key={avaliacao.id_avaliacao}
+              style={styles.cardAvaliacao}
+            >
+              <Estrelas nota={avaliacao.nota} />
 
-                <Text style={styles.textoAvaliacao}>
-                  {avaliacao.comentario || 'Avaliação recebida'}
-                </Text>
-              </View>
-            ))}
-          </>
+              <Text style={styles.textoAvaliacao}>
+                {avaliacao.comentario || 'Avaliação recebida'}
+              </Text>
+            </View>
+          ))
         )}
       </View>
 

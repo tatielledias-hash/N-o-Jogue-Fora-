@@ -17,6 +17,7 @@ export class ResgatesService {
         @InjectRepository(UsuarioEntity)
         private readonly usuarioRepository: Repository<UsuarioEntity>,
     ) { }
+    
 
     async criar(criarResgateDto: CriarResgateDto, idUsuario: number) {
         const item = await this.itemRepository.findOne({
@@ -71,10 +72,37 @@ export class ResgatesService {
         };
     }
 
-    async listarTodos() {
-        return await this.reservaRepository.find();
-    }
+   async listarTodos() {
+  return await this.reservaRepository.find();
+}
 
+   async listarPorUsuario(idUsuario: number) {
+    const reservas = await this.reservaRepository.find({
+        where: { id_usuario: idUsuario },
+        order: { data_reserva: 'DESC' },
+    });
+
+    return Promise.all(
+        reservas.map(async (reserva) => {
+            const item = await this.itemRepository.findOne({
+                where: { id_item: reserva.id_item },
+                relations: { categoria: true },
+            });
+
+            return {
+                ...reserva,
+                item: item
+                    ? {
+                        titulo: item.titulo,
+                        foto: item.foto,
+                        tipo_item: item.tipo_item,
+                        categoria_nome: item.categoria?.nome,
+                    }
+                    : null,
+            };
+        }),
+    );
+}
     async buscarPorId(id: number) {
         const reserva = await this.reservaRepository.findOne({
             where: { id_reserva: id },

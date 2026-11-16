@@ -24,9 +24,20 @@ type RequisicaoAutenticada = {
 export class ResgatesController {
   constructor(private readonly resgatesService: ResgatesService) { }
 
-  @Get()
+    @Get()
   listarResgates() {
     return this.resgatesService.listarTodos();
+  }
+
+@Get('meus')
+  @UseGuards(JwtAuthGuard)
+  listarMeusResgates(@Req() requisicao: RequisicaoAutenticada) {
+    const idUsuario = requisicao.usuario?.id_usuario;
+    if (!idUsuario) {
+      throw new BadRequestException('Usuário autenticado não identificado.');
+    }
+
+    return this.resgatesService.listarPorUsuario(idUsuario);
   }
 
   @Get(':id')
@@ -42,6 +53,8 @@ export class ResgatesController {
 
     return this.resgatesService.detalhar(Number(id), idUsuario);
   }
+  
+  @Get(':id')
 
   @Post()
   @UseGuards(JwtAuthGuard)

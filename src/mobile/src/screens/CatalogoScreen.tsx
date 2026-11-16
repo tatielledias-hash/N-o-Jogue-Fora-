@@ -58,7 +58,7 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
   useEffect(() => {
     carregarItens();
-  }, []);
+  }, [token]);
 
   const itensFiltrados = itens.filter((item) => {
     const correspondePesquisa = item.titulo
@@ -94,7 +94,6 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>Catálogo de Doações</Text>
 
       <TextInput
         style={styles.pesquisa}

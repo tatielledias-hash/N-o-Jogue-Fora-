@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -67,33 +68,33 @@ export default function MinhasDoacoesScreen({
   useEffect(() => {
     carregarDoacoes();
   }, [token]);
- async function cancelarDoacao(id_item: number) {
-  try {
-    const resposta = await fetch(
-      `http://localhost:3000/itens/${id_item}/cancelar`,
-      {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token}`,
+  async function cancelarDoacao(id_item: number) {
+    try {
+      const resposta = await fetch(
+        `http://localhost:3000/itens/${id_item}/cancelar`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
+      );
 
-    if (!resposta.ok) {
-      throw new Error('Não foi possível cancelar a doação.');
+      if (!resposta.ok) {
+        throw new Error('Não foi possível cancelar a doação.');
+      }
+
+      setDoacaoParaCancelar(null);
+      setMensagemSucesso('Doação cancelada com sucesso!');
+      await carregarDoacoes();
+
+    } catch (erro) {
+      Alert.alert(
+        'Erro',
+        erro instanceof Error ? erro.message : 'Ocorreu um erro.',
+      );
     }
-
-    setDoacaoParaCancelar(null);
-    setMensagemSucesso('Doação cancelada com sucesso!');
-    await carregarDoacoes();
-
-  } catch (erro) {
-    Alert.alert(
-      'Erro',
-      erro instanceof Error ? erro.message : 'Ocorreu um erro.',
-    );
   }
-}
 
   return (
     <View style={styles.container}>
@@ -102,30 +103,34 @@ export default function MinhasDoacoesScreen({
       </Text>
 
       {mensagemSucesso !== '' && (
-      <Text style={styles.mensagemSucesso}>
-       {mensagemSucesso}
+        <Text style={styles.mensagemSucesso}>
+          {mensagemSucesso}
 
-     </Text>
-    )}
+        </Text>
+      )}
 
-      
+
       <Button
-       mode="contained"
-       buttonColor="#69445D"
-       onPress={() => navigation.navigate('CadastrarDoacao')}
-       style={styles.botao}
-     >
-     Cadastrar nova doação
+        mode="contained"
+        buttonColor="#69445D"
+        onPress={() =>
+          navigation.navigate('MainTabs', {
+            screen: 'CadastrarDoacao',
+          })
+        }
+        style={styles.botao}
+      >
+        Cadastrar nova doação
       </Button>
 
       <Button
-       mode="contained"
-      buttonColor="#FF6B5A"
-      onPress={carregarDoacoes}
-      style={styles.botao}
-     >
-    Atualizar lista
-       </Button>
+        mode="contained"
+        buttonColor="#FF6B5A"
+        onPress={carregarDoacoes}
+        style={styles.botao}
+      >
+        Atualizar lista
+      </Button>
       {carregando ? (
         <ActivityIndicator size="large" color="#69445D" />
       ) : (
@@ -137,72 +142,72 @@ export default function MinhasDoacoesScreen({
               Você ainda não possui doações cadastradas.
             </Text>
           }
-         renderItem={({ item }) => (
-  <Card style={styles.card}>
-    <Card.Content>
-      <Text variant="titleMedium" style={styles.tituloCard}>
-        {item.titulo}
-      </Text>
+          renderItem={({ item }) => (
+            <Card style={styles.card}>
+              <Card.Content>
+                <Text variant="titleMedium" style={styles.tituloCard}>
+                  {item.titulo}
+                </Text>
 
-      <Text>{item.descricao || 'Sem descrição'}</Text>
-          <Text>Tipo: {item.tipo_item}</Text>
-      <Text>Status: {item.status}</Text>
+                <Text>{item.descricao || 'Sem descrição'}</Text>
+                <Text>Tipo: {item.tipo_item}</Text>
+                <Text>Status: {item.status}</Text>
 
-      {item.status === 'DISPONIVEL' && (
-        <>
-          <Button
-            mode="outlined"
-            textColor="#69445D"
-            onPress={() =>
-              navigation.navigate('EditarDoacao', {
-                id_item: item.id_item,
-              })
-            }
-            style={{ marginTop: 10 }}
-          >
-            Editar doação
-          </Button>
+                {item.status === 'DISPONIVEL' && (
+                  <>
+                    <Button
+                      mode="outlined"
+                      textColor="#69445D"
+                      onPress={() =>
+                        navigation.navigate('EditarDoacao', {
+                          id_item: item.id_item,
+                        })
+                      }
+                      style={{ marginTop: 10 }}
+                    >
+                      Editar doação
+                    </Button>
 
-         {doacaoParaCancelar === item.id_item ? (
-  <View style={{ marginTop: 10 }}>
-    <Text style={{ marginBottom: 10, fontWeight: 'bold' }}>
-      Tem certeza que deseja cancelar esta doação?
-    </Text>
+                    {doacaoParaCancelar === item.id_item ? (
+                      <View style={{ marginTop: 10 }}>
+                        <Text style={{ marginBottom: 10, fontWeight: 'bold' }}>
+                          Tem certeza que deseja cancelar esta doação?
+                        </Text>
 
-    <Button
-      mode="contained"
-      buttonColor="#FF6B5A"
-      onPress={() => cancelarDoacao(item.id_item)}
-    >
-      Sim, cancelar
-    </Button>
+                        <Button
+                          mode="contained"
+                          buttonColor="#FF6B5A"
+                          onPress={() => cancelarDoacao(item.id_item)}
+                        >
+                          Sim, cancelar
+                        </Button>
 
-    <Button
-      mode="outlined"
-      textColor="#69445D"
-      onPress={() => setDoacaoParaCancelar(null)}
-    >
-      Não
-    </Button>
-  </View>
-    ) : (
-    <Button
-      mode="outlined"
-      textColor="#FF6B5A"
-      onPress={() => {
-      setMensagemSucesso('');
-      setDoacaoParaCancelar(item.id_item);
-    }}
-       style={{ marginTop: 10 }}
-    >
-     Cancelar doação
-    </Button>
-     )}
-        </>
-      )}
-    </Card.Content>
-  </Card>
-)}
+                        <Button
+                          mode="outlined"
+                          textColor="#69445D"
+                          onPress={() => setDoacaoParaCancelar(null)}
+                        >
+                          Não
+                        </Button>
+                      </View>
+                    ) : (
+                      <Button
+                        mode="outlined"
+                        textColor="#FF6B5A"
+                        onPress={() => {
+                          setMensagemSucesso('');
+                          setDoacaoParaCancelar(item.id_item);
+                        }}
+                        style={{ marginTop: 10 }}
+                      >
+                        Cancelar doação
+                      </Button>
+                    )}
+                  </>
+                )}
+              </Card.Content>
+            </Card>
+          )}
         />
       )}
     </View>
@@ -216,13 +221,13 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   mensagemSucesso: {
-   color: '#2E7D32',
-   backgroundColor: '#E8F5E9',
-   padding: 12,
-   borderRadius: 8,
-   marginBottom: 15,
-   fontWeight: '600',
-},
+    color: '#2E7D32',
+    backgroundColor: '#E8F5E9',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 15,
+    fontWeight: '600',
+  },
   titulo: {
     color: '#69445D',
     fontWeight: 'bold',
@@ -247,3 +252,6 @@ const styles = StyleSheet.create({
     color: '#69445D',
   },
 });
+
+
+

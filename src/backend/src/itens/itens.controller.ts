@@ -24,7 +24,7 @@ interface RequisicaoAutenticada {
 }
 @Controller('itens')
 export class ItensController {
-  constructor(private readonly itensService: ItensService) {}
+  constructor(private readonly itensService: ItensService) { }
 
   // Cadastrar um item
   @Post()
@@ -38,21 +38,21 @@ export class ItensController {
       dados,
     );
   }
-    // Listar itens disponíveis com filtros
+  // Listar itens disponíveis com filtros
 
   @Get()
+  @UseGuards(JwtAuthGuard)
   listar(
+    @Req() requisicao: RequisicaoAutenticada,
     @Query('categoria') categoria?: string,
     @Query('tipo_item') tipo_item?: string,
     @Query('cidade') cidade?: string,
     @Query('estado') estado?: string,
   ) {
-    return this.itensService.listar({
-      categoria,
-      tipo_item,
-      cidade,
-      estado,
-    });
+    return this.itensService.listar(
+      { categoria, tipo_item, cidade, estado },
+      requisicao.usuario.id_usuario,
+    );
   }
 
   // Listar itens do usuário logado
@@ -65,21 +65,26 @@ export class ItensController {
   }
   // Buscar um item pelo ID
   @Get(':id')
-  buscarPorId(@Param('id', ParseIntPipe) id: number) {
-    return this.itensService.buscarPorId(id);
+  @UseGuards(JwtAuthGuard)
+  buscarPorId(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() requisicao: RequisicaoAutenticada,
+  ) {
+    return this.itensService.buscarPorId(id, requisicao.usuario.id_usuario);
   }
-// Cancelar uma doação
-@Patch(':id/cancelar')
-@UseGuards(JwtAuthGuard)
-cancelar(
-  @Param('id', ParseIntPipe) id_item: number,
-  @Req() requisicao: RequisicaoAutenticada,
-) {
-  return this.itensService.cancelar(
-    id_item,
-    requisicao.usuario.id_usuario,
-  );
-}
+
+  // Cancelar uma doação
+  @Patch(':id/cancelar')
+  @UseGuards(JwtAuthGuard)
+  cancelar(
+    @Param('id', ParseIntPipe) id_item: number,
+    @Req() requisicao: RequisicaoAutenticada,
+  ) {
+    return this.itensService.cancelar(
+      id_item,
+      requisicao.usuario.id_usuario,
+    );
+  }
   // Atualizar um item
   @Patch(':id')
   @UseGuards(JwtAuthGuard)

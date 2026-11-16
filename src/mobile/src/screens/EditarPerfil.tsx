@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
+import { API_URL } from '../services/api';
 
 import {
   View,
@@ -468,8 +469,10 @@ export default function EditarPerfilScreen({
     setCarregando(true);
 
     try {
+      // Utiliza a URL centralizada do projeto,
+      // compatível com a versão web.
       const resposta = await fetch(
-        'http://localhost:3000/usuarios/me',
+        `${API_URL}/usuarios/me`,
         {
           method: 'PATCH',
           headers: {

@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import {
   View,
@@ -29,6 +27,7 @@ import {
 // Componentes do projeto
 import Container from '../components/Container';
 import Body from '../components/Body';
+import Menu from '../components/Menu';
 
 type Demanda = {
   id: string;
@@ -40,7 +39,10 @@ type Demanda = {
   urgencia: 'Baixa' | 'Média' | 'Alta';
 };
 
+type NavegacaoMural = NativeStackNavigationProp<Rotas, 'MuralDemandas'>;
+
 const MuralDemandas = () => {
+  const navigation = useNavigation<NavegacaoMural>();
 
   // Busca e Filtros
   const [searchQuery, setSearchQuery] = useState('');
@@ -78,6 +80,28 @@ const MuralDemandas = () => {
       urgencia: 'Média',
     },
   ]);
+
+  const navegarPeloMenu = (tela: string): void => {
+    switch (tela) {
+      case 'Home':
+      case 'Inicio':
+        navigation.navigate('Inicio');
+        break;
+      case 'MuralDemandas':
+        break;
+      case 'Catalogo':
+        navigation.navigate('Catalogo');
+        break;
+      case 'MinhasDoacoes':
+        navigation.navigate('MinhasDoacoes');
+        break;
+      case 'Perfil':
+        navigation.navigate('Perfil');
+        break;
+      default:
+        break;
+    }
+  };
 
   // Ação ao clicar no botão "Ajudar"
   const handleAjudar = (item: Demanda) => {
@@ -360,6 +384,7 @@ const MuralDemandas = () => {
             )}
           </View>
         </Modal>
+        <Menu telaAtual="MuralDemandas" aoNavegar={navegarPeloMenu} />
       </Container>
     </Provider>
   );

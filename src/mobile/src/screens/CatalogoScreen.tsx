@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Card, Button } from 'react-native-paper';
+import { API_URL } from '../services/api';
 
 type Item = {
   id_item: number;
@@ -25,11 +26,7 @@ type Item = {
   };
 };
 
-type Props = {
-  token: string;
-};
-
-export default function CatalogoScreen({ token }: Props) {
+export default function CatalogoScreen({ navigation, token }: any) {
   const [itens, setItens] = useState<Item[]>([]);
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
@@ -43,10 +40,8 @@ export default function CatalogoScreen({ token }: Props) {
       setBuscando(true);
       setErro('');
 
-      const resposta = await fetch('http://localhost:3000/itens', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const resposta = await fetch(`${API_URL}/itens`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!resposta.ok) {
@@ -180,6 +175,17 @@ export default function CatalogoScreen({ token }: Props) {
                     Conservação: {item.estado_conservacao}
                   </Text>
                 ) : null}
+
+                <Button
+                  mode="contained"
+                  style={styles.botaoDetalhes}
+                  onPress={() =>
+                    navigation.navigate('DetalhesDoacao', { item })
+                  }
+                >
+                  Ver detalhes
+                </Button>
+
               </Card.Content>
             </Card>
           )}
@@ -234,5 +240,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 24,
     color: '#666666',
+  },
+  botaoDetalhes: {
+    marginTop: 12,
+    backgroundColor: '#69445D',
   },
 });

@@ -25,6 +25,12 @@ import LeitorQRCodeScreen from '../screens/LeitorQRCode';
 import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 import DetalhesResgateScreen from '../screens/DetalhesResgateScreen';
 import HistoricoScreen from '../screens/HistoricoScreen';
+
+// Telas de Usuário e Autenticação
+import LoginScreen from '../screens/Login';
+import CadastroScreen from '../screens/Cadastro';
+import PerfilScreen from '../screens/Perfil';
+import EditarPerfilScreen from '../screens/EditarPerfil';
 import MinhasDoacoesScreen from '../screens/MinhasDoacoesScreen';
 import EditarPerfilScreen from '../screens/EditarPerfil';
 import EditarDoacaoScreen from '../screens/EditarDoacaoScreen';
@@ -45,8 +51,10 @@ import Menu from '../components/Menu';
 // Tema
 import { cores } from '../theme/tema';
 
-// ROTAS DAS QUATRO ABAS PRINCIPAIS
-export type AbasPrincipais = {
+// ROTAS DO APLICATIVO
+export type Rotas = {
+  EditarDoacao: { id_item: number };
+
   Inicio: undefined;
   CadastrarDoacao: undefined;
   MuralDemandas: undefined;
@@ -76,10 +84,10 @@ export type Rotas = {
   };
 
   MinhasDoacoes: undefined;
-  Historico: undefined;
+Historico: undefined;
   Catalogo: {
-  categoriaInicial?: number;
-} | undefined;
+    categoriaInicial?: number;
+  } | undefined;
 
   EditarDoacao: {
     id_item: number;
@@ -88,6 +96,9 @@ export type Rotas = {
   EditarPerfil: {
     usuario: UsuarioPerfil;
   };
+
+  MuralDemandas: undefined;
+  CadastrarDoacao: undefined;
 
   LeitorQRCode: {
     codigoEsperado?: string;
@@ -103,6 +114,13 @@ export type Rotas = {
 
   Login: undefined;
   Cadastro: undefined;
+
+  Perfil: undefined;
+  Historico: undefined;
+
+  EditarPerfil: {
+    usuario: UsuarioPerfil;
+  };
 
   AvaliarUsuario: {
     nomeUsuario?: string;
@@ -237,7 +255,9 @@ export default function AppNavigator() {
       <Stack.Navigator
         key={autenticado ? 'autenticado' : 'visitante'}
         initialRouteName={
-          autenticado ? 'MainTabs' : 'Login'
+          autenticado
+            ? 'Inicio'
+            : 'Login'
         }
         screenOptions={{
           headerStyle: {
@@ -254,9 +274,26 @@ export default function AppNavigator() {
       >
         {autenticado ? (
           <>
-            {/* QUATRO ABAS PRINCIPAIS */}
+            {/* TELA INICIAL - HOME */}
+            <Stack.Screen
+              name="Inicio"
+              component={InicioScreen}
+              options={{
+                title: 'Não Joga Fora',
+              }}
+            />
+
+            {/* MURAL DE DEMANDAS */}
             <Stack.Screen
               name="MainTabs"
+              options={{
+                headerShown: false,
+              }}
+            />
+
+            {/* LEITOR DE QR CODE */}
+            <Stack.Screen
+              name="LeitorQRCode"
               options={{
                 headerShown: false,
               }}
@@ -269,22 +306,14 @@ export default function AppNavigator() {
               )}
             </Stack.Screen>
 
-            {/* EDITAR PERFIL */}
+            {/* QR CODE DA RETIRADA */}
             <Stack.Screen
-              name="EditarPerfil"
+              name="GeradorQRCode"
+              component={GeradorQRCodeScreen}
               options={{
-                title: 'Editar perfil',
+                headerShown: false,
               }}
-            >
-              {({ navigation, route }) => (
-                <EditarPerfilScreen
-                  usuario={route.params.usuario}
-                  token={sessao.access_token}
-                  onSalvar={() => navigation.goBack()}
-                  onCancelar={() => navigation.goBack()}
-                />
-              )}
-            </Stack.Screen>
+            />
 
             {/* MINHAS DOAÇÕES */}
             <Stack.Screen
@@ -296,7 +325,23 @@ export default function AppNavigator() {
               {({ navigation }) => (
                 <MinhasDoacoesScreen
                   token={sessao.access_token}
-                  navigation={navigation}
+                  onSair={sairDaConta}
+                  onEditar={(usuario) => {
+                    navigation.navigate(
+                      'EditarPerfil',
+                      { usuario }
+                    );
+                  }}
+                  onMinhasDoacoes={() => {
+                    navigation.navigate(
+                      'MinhasDoacoes'
+                    );
+                  }}
+                  onHistorico={() => {
+                    navigation.navigate(
+                      'Historico'
+                    );
+                  }}
                 />
               )}
             </Stack.Screen>
@@ -315,11 +360,58 @@ export default function AppNavigator() {
               )}
             </Stack.Screen>
 
-            {/* CATÁLOGO */}
+            {/* MINHAS DOAÇÕES */}
+            <Stack.Screen
+              name="MinhasDoacoes"
+              options={{
+                title: 'Minhas Doações',
+                headerShown: true,
+              }}
+            >
+              {({ navigation }) => (
+                <MinhasDoacoesScreen
+                  token={sessao.access_token}
+                  navigation={navigation}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* HISTÓRICO - DOAÇÕES, RESGATES E FICHAS */}
+            <Stack.Screen
+              name="Historico"
+              options={{
+                title: 'Meu histórico',
+                headerShown: true,
+              }}
+            >
+              {() => (
+                <HistoricoScreen
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* CADASTRAR DOAÇÃO */}
+            <Stack.Screen
+              name="CadastrarDoacao"
+              options={{
+                title: 'Cadastrar doação',
+                headerShown: true,
+              }}
+            >
+              {() => (
+                <CadastrarDoacaoScreen
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* CATÁLOGO DE DOAÇÕES */}
             <Stack.Screen
               name="Catalogo"
               options={{
                 title: 'Catálogo de Doações',
+                headerShown: true,
               }}
             >
               {(props) => (
@@ -335,13 +427,16 @@ export default function AppNavigator() {
               name="EditarDoacao"
               options={{
                 title: 'Editar doação',
+                headerShown: true,
               }}
             >
               {({ navigation, route }) => (
                 <EditarDoacaoScreen
                   token={sessao.access_token}
                   id_item={route.params.id_item}
-                  onVoltar={() => navigation.goBack()}
+                  onVoltar={() =>
+                    navigation.goBack()
+                  }
                 />
               )}
             </Stack.Screen>
@@ -358,11 +453,17 @@ export default function AppNavigator() {
             {/* DETALHES DA DOAÇÃO */}
             <Stack.Screen
               name="DetalhesDoacao"
-              component={DetalhesDoacaoScreen}
               options={{
                 headerShown: false,
               }}
-            />
+            >
+              {(props) => (
+                <DetalhesDoacaoScreen
+                  {...props}
+                  token={sessao.access_token}
+                />
+              )}
+            </Stack.Screen>
 
             {/* CONFIRMAR RESGATE */}
             <Stack.Screen
@@ -406,31 +507,7 @@ export default function AppNavigator() {
               )}
             </Stack.Screen>
 
-            {/* LEITOR DE QR CODE */}
-            <Stack.Screen
-              name="LeitorQRCode"
-              options={{
-                headerShown: false,
-              }}
-            >
-              {(props) => (
-                <LeitorQRCodeScreen
-                  {...props}
-                  token={sessao.access_token}
-                />
-              )}
-            </Stack.Screen>
-
-            {/* QR CODE DA RETIRADA */}
-            <Stack.Screen
-              name="GeradorQRCode"
-              component={GeradorQRCodeScreen}
-              options={{
-                headerShown: false,
-              }}
-            />
-
-            {/* DETALHES DO RESGATE */}
+            {/* DETALHES RESGATE */}
             <Stack.Screen
               name="DetalhesResgate"
               options={{
@@ -456,10 +533,14 @@ export default function AppNavigator() {
             >
               {({ navigation }) => (
                 <LoginScreen
-                  onEntrar={(dados) => setSessao(dados)}
-                  onCadastrar={() =>
-                    navigation.navigate('Cadastro')
-                  }
+                  onEntrar={(dados) => {
+                    setSessao(dados);
+                  }}
+                  onCadastrar={() => {
+                    navigation.navigate(
+                      'Cadastro'
+                    );
+                  }}
                 />
               )}
             </Stack.Screen>

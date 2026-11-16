@@ -8,6 +8,8 @@ import React, {
   useState,
 } from 'react';
 
+import { API_URL } from '../services/api';
+
 import {
   View,
   Text,
@@ -135,13 +137,43 @@ function ehAlimento(item: Item): boolean {
   );
 }
 
-// Classificar urgência pela data de validade
-function obterUrgencia(
-  item: Item,
-): UrgenciaFiltro | null {
-  // A classificação de urgência é aplicada aos alimentos.
-  if (!ehAlimento(item)) {
-    return null;
+export default function CadastroScreen({
+  onVoltarLogin,
+}: CadastroProps) {
+  // Informações pessoais
+  const [nome, setNome] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [telefone, setTelefone] = useState<string>('');
+
+  // Endereço
+  const [cep, setCep] = useState<string>('');
+  const [rua, setRua] = useState<string>('');
+  const [numero, setNumero] = useState<string>('');
+  const [complemento, setComplemento] = useState<string>('');
+  const [bairro, setBairro] = useState<string>('');
+  const [cidade, setCidade] = useState<string>('');
+  const [estado, setEstado] = useState<string>('');
+
+  // Segurança da conta
+  const [senha, setSenha] = useState<string>('');
+  const [confirmarSenha, setConfirmarSenha] =
+    useState<string>('');
+  const [mostrarSenha, setMostrarSenha] =
+    useState<boolean>(false);
+
+  // Controle do formulário
+  const [buscandoCep, setBuscandoCep] =
+    useState<boolean>(false);
+  const [mensagemCep, setMensagemCep] =
+    useState<string>('');
+  const [carregando, setCarregando] =
+    useState<boolean>(false);
+  const [erro, setErro] = useState<string>('');
+  const [sucesso, setSucesso] = useState<boolean>(false);
+
+  // ATUALIZAR TELEFONE COM MÁSCARA
+  function atualizarTelefone(valor: string): void {
+    setTelefone(formatarTelefone(valor));
   }
 
   if (!item.data_validade) {
@@ -214,21 +246,18 @@ export default function CatalogoScreen({
 }: any) {
   const [itens, setItens] = useState<Item[]>([]);
 
-  const [buscando, setBuscando] = useState(true);
-  const [erro, setErro] = useState('');
-
-  const [pesquisa, setPesquisa] = useState('');
-
-  const [categoriaSelecionada, setCategoriaSelecionada] =
-    useState<number>(
-      route?.params?.categoriaInicial ?? 0,
-    );
-
-  const [localizacaoSelecionada, setLocalizacaoSelecionada] =
-    useState('');
-
-  const [urgenciaSelecionada, setUrgenciaSelecionada] =
-    useState<UrgenciaFiltro>('TODAS');
+    // O backend armazena o endereço em uma string
+    const enderecoCompleto = [
+      `${rua.trim()}, ${numero.trim()}`,
+      complemento.trim()
+        ? `Complemento: ${complemento.trim()}`
+        : null,
+      bairro.trim(),
+      `${cidade.trim()} - ${estado.trim().toUpperCase()}`,
+      `CEP: ${cep}`,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   const [filtroAberto, setFiltroAberto] =
     useState<FiltroAberto>(null);
@@ -239,8 +268,26 @@ export default function CatalogoScreen({
 
   const carregarItens = useCallback(async () => {
     try {
-      setBuscando(true);
-      setErro('');
+      // Usa a URL centralizada do projeto.
+      // Web: localhost:3000
+      // Emulador Android: 10.0.2.2:3000
+      const resposta = await fetch(
+        `${API_URL}/usuarios`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            nome: nome.trim(),
+            email: email.trim().toLowerCase(),
+            telefone: telefone.trim(),
+            endereco: enderecoCompleto,
+            cep,
+            senha,
+          }),
+        }
+      );
 
       const resposta = await fetch(`${API_URL}/itens`, {
         headers: {
@@ -719,17 +766,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-
-  conteudo: {
-    flex: 1,
-    minHeight: 0,
-    paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 8,
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
-
-  // BUSCA
-  pesquisa: {
+  card: {
     width: '100%',
     borderWidth: 1,
     borderColor: '#D8CDD5',
@@ -738,122 +781,86 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 13,
     backgroundColor: '#FFFFFF',
-    marginBottom: 12,
+    borderRadius: 18,
   },
-
-  // TRÊS FILTROS
-  filtrosLinha: {
-    width: '100%',
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
+  detalhe: {
+    width: 65,
+    height: 7,
+    backgroundColor: '#FF6B5A',
+    borderRadius: 5,
+    alignSelf: 'center',
+    marginBottom: 24,
   },
-
-  filtroBotao: {
-    flex: 1,
-    minWidth: 0,
-    borderWidth: 1,
-    borderColor: '#CFC5CC',
-    borderRadius: 7,
-    paddingHorizontal: 5,
-    paddingVertical: 10,
-    backgroundColor: '#E9E9EC',
-    alignItems: 'center',
-    justifyContent: 'center',
+  titulo: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: '#69445D',
+    textAlign: 'center',
   },
-
-  textoFiltro: {
-    color: '#333333',
-    fontSize: 11,
+  subtitulo: {
+    fontSize: 16,
+    color: '#69445D',
+    textAlign: 'center',
+    marginTop: 8,
+    marginBottom: 28,
+  },
+  secao: {
+    fontSize: 18,
     fontWeight: '600',
   },
-
-  // LISTA
-  lista: {
-    flex: 1,
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#69445D',
+    marginBottom: 8,
   },
-
-  // CARDS HORIZONTAIS
-  card: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+  input: {
+    borderWidth: 1,
+    borderColor: '#D8CDD5',
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E9E2E6',
     padding: 9,
     marginBottom: 10,
   },
-
-  imagemCard: {
-    width: 88,
-    height: 88,
-    borderRadius: 7,
-    backgroundColor: '#EEE9EC',
+  linha: {
+    flexDirection: 'row',
+    gap: 12,
   },
-
-  semImagem: {
-    width: 88,
-    height: 88,
-    borderRadius: 7,
-    backgroundColor: '#EEE9EC',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  textoSemImagem: {
-    color: '#888888',
-    fontSize: 11,
-  },
-
-  conteudoCard: {
+  coluna: {
     flex: 1,
     minWidth: 0,
     marginLeft: 11,
     paddingVertical: 2,
   },
-
-  tituloCard: {
-    fontSize: 15,
-    fontWeight: 'bold',
+  colunaCidade: {
+    flex: 2,
+  },
+  statusCep: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 15,
+  },
+  textoStatus: {
     color: '#69445D',
-    marginBottom: 3,
+    fontSize: 13,
   },
-
-  categoriaCard: {
-    fontSize: 11,
-    color: '#FF6B5A',
-    fontWeight: '600',
-    marginBottom: 3,
-  },
-
-  descricaoCard: {
-    fontSize: 11,
-    color: '#555555',
-    lineHeight: 15,
-  },
-
-  localizacaoCard: {
-    fontSize: 10,
+  mensagemCep: {
     color: '#69445D',
     marginTop: 3,
   },
-
-  distanciaCard: {
-    fontSize: 10,
-    color: '#8E7DBE',
-    marginTop: 3,
+  mostrarSenha: {
+    color: '#69445D',
+    textAlign: 'right',
+    marginBottom: 20,
   },
-
-  urgenciaCard: {
-    fontSize: 10,
-    color: '#FF6B5A',
-    fontWeight: '600',
-    marginTop: 3,
+  erro: {
+    color: '#C62828',
+    textAlign: 'center',
+    marginBottom: 15,
   },
-
-  botaoDetalhes: {
+  botao: {
     backgroundColor: '#69445D',
     borderRadius: 7,
     paddingVertical: 7,
@@ -876,25 +883,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 14,
   },
-
-  mensagem: {
-    textAlign: 'center',
-    color: '#666666',
-    fontSize: 13,
+  botaoDesabilitado: {
+    opacity: 0.7,
   },
-
-  botaoTentarNovamente: {
-    backgroundColor: '#69445D',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+  botaoTexto: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 16,
   },
-
-  // MODAL
-  modalFundo: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
+  linkContainer: {
     alignItems: 'center',
     padding: 25,
   },
@@ -907,33 +904,21 @@ const styles = StyleSheet.create({
     padding: 18,
     elevation: 5,
   },
-
-  tituloModal: {
-    fontSize: 17,
-    fontWeight: 'bold',
+  link: {
     color: '#69445D',
     marginBottom: 12,
   },
-
-  opcaoModal: {
-    minHeight: 43,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    flexDirection: 'row',
+  areaSucesso: {
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-
-  opcaoSelecionada: {
-    backgroundColor: '#F0E9ED',
+  sucesso: {
+    color: '#287D45',
+    fontWeight: '600',
+    fontSize: 20,
+    textAlign: 'center',
   },
-
-  textoOpcao: {
-    color: '#444444',
-    fontSize: 14,
-  },
-
-  textoOpcaoSelecionada: {
+  textoSucesso: {
     color: '#69445D',
     fontWeight: 'bold',
   },

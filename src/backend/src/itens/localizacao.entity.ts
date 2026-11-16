@@ -29,6 +29,12 @@ export class LocalizacaoEntity {
   @Column({ type: 'varchar', length: 2, nullable: true })
   estado!: string | null;
 
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  latitude!: number | null;
+
+  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true })
+  longitude!: number | null;
+
   @ManyToOne(() => UsuarioEntity, { nullable: false })
   @JoinColumn({ name: 'id_usuario' })
   usuario!: UsuarioEntity;

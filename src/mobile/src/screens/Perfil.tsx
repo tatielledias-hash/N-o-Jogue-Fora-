@@ -1,6 +1,11 @@
 
 import React, { useCallback, useState } from 'react';
 
+import { API_URL } from '../services/api';
+
+console.log('ENDEREÇO DA API:', API_URL);
+console.log('TELA PERFIL CARREGADA');
+
 import {
   View,
   Text,
@@ -20,6 +25,7 @@ export type UsuarioPerfil = {
   telefone?: string | null;
   endereco?: string | null;
   data_cadastro?: string | null;
+  saldo_fichas?: number;
 };
 
 // Estrutura de uma avaliação recebida do backend
@@ -198,27 +204,6 @@ function separarEndereco(
   };
 }
 
-// CAMPO PARA EXIBIR INFORMAÇÕES DO PERFIL
-function CampoPerfil({
-  label,
-  valor,
-}: {
-  label: string;
-  valor?: string | null;
-}) {
-  return (
-    <View style={styles.grupoCampo}>
-      <Text style={styles.label}>{label}</Text>
-
-      <View style={styles.campo}>
-        <Text style={styles.valor}>
-          {valor?.trim() || 'Não informado'}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 // EXIBIR ESTRELAS DA AVALIAÇÃO
 function Estrelas({ nota }: { nota: number }) {
   return (
@@ -278,7 +263,7 @@ export default function PerfilScreen({
 
         try {
           const resposta = await fetch(
-            'http://localhost:3000/usuarios/me',
+            `${API_URL}/usuarios/me`,
             {
               method: 'GET',
               headers: {
@@ -337,7 +322,7 @@ export default function PerfilScreen({
           }
 
           const respostaAvaliacoes = await fetch(
-            `http://localhost:3000/avaliacoes/usuario/${dados.id_usuario}`,
+            `${API_URL}/avaliacoes/usuario/${dados.id_usuario}`,
             {
               method: 'GET',
               headers: {
@@ -435,218 +420,125 @@ export default function PerfilScreen({
       ) / quantidadeAvaliacoes
       : 0;
 
-  // SEPARAR ENDEREÇO
-  const enderecoSeparado = separarEndereco(
-    usuario?.endereco
-  );
-
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scroll}
     >
-      <View style={styles.card}>
-        {/* AVATAR */}
+      {/* DADOS DO USUÁRIO */}
+      <View style={styles.profileSection}>
         <View style={styles.avatar}>
           <Text style={styles.inicial}>
             {usuario?.nome?.charAt(0).toUpperCase() || 'U'}
           </Text>
         </View>
 
-        {/* TÍTULO */}
-        <Text style={styles.titulo}>Meu Perfil</Text>
-
-        <Text style={styles.subtitulo}>
-          Suas informações cadastradas
-        </Text>
-
-        {/* INFORMAÇÕES PESSOAIS */}
-        <Text style={styles.secao}>
-          Informações pessoais
-        </Text>
-
-        <CampoPerfil
-          label="Nome completo"
-          valor={usuario?.nome}
-        />
-
-        <CampoPerfil
-          label="E-mail"
-          valor={usuario?.email}
-        />
-
-        <CampoPerfil
-          label="Telefone"
-          valor={formatarTelefone(usuario?.telefone)}
-        />
-
-        {/* ENDEREÇO */}
-        <Text style={styles.secao}>
-          Endereço cadastrado
-        </Text>
-
-        {enderecoSeparado ? (
-          <>
-            <View style={styles.linha}>
-              <View style={styles.coluna}>
-                <CampoPerfil
-                  label="CEP"
-                  valor={enderecoSeparado.cep}
-                />
-              </View>
-
-              <View style={styles.coluna}>
-                <CampoPerfil
-                  label="Número"
-                  valor={enderecoSeparado.numero}
-                />
-              </View>
-            </View>
-
-            <CampoPerfil
-              label="Rua / Avenida"
-              valor={enderecoSeparado.rua}
-            />
-
-            <View style={styles.linha}>
-              <View style={styles.coluna}>
-                <CampoPerfil
-                  label="Bairro"
-                  valor={enderecoSeparado.bairro}
-                />
-              </View>
-
-              <View style={styles.coluna}>
-                <CampoPerfil
-                  label="Complemento"
-                  valor={
-                    enderecoSeparado.complemento ||
-                    'Não informado'
-                  }
-                />
-              </View>
-            </View>
-
-            <View style={styles.linha}>
-              <View
-                style={[
-                  styles.coluna,
-                  styles.colunaCidade,
-                ]}
-              >
-                <CampoPerfil
-                  label="Cidade"
-                  valor={enderecoSeparado.cidade}
-                />
-              </View>
-
-              <View style={styles.coluna}>
-                <CampoPerfil
-                  label="Estado"
-                  valor={enderecoSeparado.estado}
-                />
-              </View>
-            </View>
-          </>
-        ) : (
-          <CampoPerfil
-            label="Endereço completo"
-            valor={usuario?.endereco}
-          />
-        )}
-
-        {/* INFORMAÇÕES DA CONTA */}
-        <Text style={styles.secao}>
-          Informações da conta
-        </Text>
-
-        <CampoPerfil
-          label="Data de cadastro"
-          valor={formatarData(usuario?.data_cadastro)}
-        />
-
-        {/* MINHAS AVALIAÇÕES */}
-        <Text style={styles.secao}>
-          Minhas avaliações
+        <Text style={styles.nomeUsuario}>
+          {usuario?.nome || 'Usuário'}
         </Text>
 
         {carregandoAvaliacoes ? (
-          <View style={styles.estadoAvaliacoes}>
-            <ActivityIndicator
-              size="small"
-              color="#69445D"
-            />
-
-            <Text style={styles.textoEstado}>
-              Carregando avaliações...
+          <ActivityIndicator color="#E6A23C" />
+        ) : (
+          <View style={styles.avaliacao}>
+            <Estrelas nota={Math.round(mediaAvaliacoes)} />
+            <Text style={styles.textoAvaliacao}>
+              {mediaAvaliacoes.toFixed(1).replace('.', ',')} (
+              {quantidadeAvaliacoes} avaliações)
             </Text>
           </View>
-        ) : erroAvaliacoes ? (
-          <Text style={styles.mensagemVazia}>
+        )}
+      </View>
+
+      {/* SALDO DE FICHAS */}
+      <View style={styles.saldoCard}>
+        <Text style={styles.saldoLabel}>
+          Saldo de fichas
+        </Text>
+
+        <Text style={styles.saldoValor}>
+          {usuario?.saldo_fichas ?? '—'}
+        </Text>
+
+        <Text style={styles.saldoDescricao}>
+          Fichas disponíveis
+        </Text>
+      </View>
+
+      {/* MENU */}
+      <View style={styles.menu}>
+        <Text style={styles.menuTitulo}>
+          Minha conta
+        </Text>
+
+        {/* GERENCIAR MINHAS DOAÇÕES */}
+        <TouchableOpacity
+          style={styles.menuItem}
+          onPress={onMinhasDoacoes}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.menuIcone}>♧</Text>
+          <Text style={styles.menuTexto}>
+            Gerenciar minhas doações
+          </Text>
+          <Text style={styles.seta}>›</Text>
+        </TouchableOpacity>
+
+        <View style={styles.divisor} />
+
+        {/* MINHAS SOLICITAÇÕES - ROTA A DEFINIR */}
+        <TouchableOpacity
+          style={styles.menuItem}
+        >
+          <Text style={styles.menuIcone}>♡</Text>
+          <Text style={styles.menuTexto}>
+            Minhas solicitações
+          </Text>
+          <Text style={styles.seta}>›</Text>
+        </TouchableOpacity>
+
+        <View style={styles.divisor} />
+
+        {/* MEU HISTÓRICO */}
+        <TouchableOpacity
+          style={styles.menuItem}
+          onPress={onHistorico}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.menuIcone}>◷</Text>
+          <Text style={styles.menuTexto}>
+            Meu histórico
+          </Text>
+          <Text style={styles.seta}>›</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* AVALIAÇÕES RECEBIDAS */}
+      <View style={styles.menu}>
+        <Text style={styles.menuTitulo}>
+          Avaliações
+        </Text>
+
+        {erroAvaliacoes ? (
+          <Text style={styles.textoAvaliacao}>
             {erroAvaliacoes}
           </Text>
         ) : quantidadeAvaliacoes === 0 ? (
-          <View style={styles.cardVazio}>
-            <Text style={styles.iconeVazio}>☆</Text>
-
-            <Text style={styles.tituloVazio}>
-              Você ainda não recebeu avaliações
-            </Text>
-
-            <Text style={styles.textoVazio}>
-              Quando alguém avaliar uma entrega concluída,
-              ela aparecerá aqui.
-            </Text>
-          </View>
+          <Text style={styles.textoAvaliacao}>
+            Você ainda não recebeu avaliações.
+          </Text>
         ) : (
           <>
-            {/* RESUMO DAS AVALIAÇÕES */}
-            <View style={styles.resumoAvaliacoes}>
-              <Text style={styles.mediaNota}>
-                {mediaAvaliacoes.toFixed(1).replace('.', ',')}
-              </Text>
-
-              <View style={styles.detalhesMedia}>
-                <Estrelas nota={Math.round(mediaAvaliacoes)} />
-
-                <Text style={styles.textoQuantidade}>
-                  {quantidadeAvaliacoes}{' '}
-                  {quantidadeAvaliacoes === 1
-                    ? 'avaliação recebida'
-                    : 'avaliações recebidas'}
-                </Text>
-              </View>
-            </View>
-
-            {/* LISTA DE AVALIAÇÕES */}
             {avaliacoes.map((avaliacao) => (
               <View
                 key={avaliacao.id_avaliacao}
                 style={styles.cardAvaliacao}
               >
-                <View style={styles.cabecalhoAvaliacao}>
-                  <Estrelas nota={avaliacao.nota} />
+                <Estrelas nota={avaliacao.nota} />
 
-                  <Text style={styles.dataAvaliacao}>
-                    {formatarData(
-                      avaliacao.data_avaliacao
-                    )}
-                  </Text>
-                </View>
-
-                <Text style={styles.identificacaoAvaliador}>
-                  Avaliação recebida
+                <Text style={styles.textoAvaliacao}>
+                  {avaliacao.comentario || 'Avaliação recebida'}
                 </Text>
-
-                {avaliacao.comentario?.trim() ? (
-                  <Text style={styles.comentario}>
-                    "{avaliacao.comentario.trim()}"
-                  </Text>
-                ) : (
-                  <Text style={styles.semComentario}>
-                    Nenhum comentário foi escrito.
-                  </Text>
-                )}
               </View>
             ))}
           </>
@@ -689,6 +581,26 @@ export default function PerfilScreen({
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* EDITAR PERFIL */}
+      <TouchableOpacity
+        style={styles.botaoEditar}
+        onPress={() => usuario && onEditar(usuario)}
+      >
+        <Text style={styles.textoEditar}>
+          Editar perfil
+        </Text>
+      </TouchableOpacity>
+
+      {/* SAIR */}
+      <TouchableOpacity
+        style={styles.botaoSair}
+        onPress={onSair}
+      >
+        <Text style={styles.textoSair}>
+          Sair da conta
+        </Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -698,262 +610,157 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFDFC',
   },
-
   scroll: {
+    paddingBottom: 35,
+  },
+  header: {
+    backgroundColor: '#69445D',
+    paddingVertical: 25,
+    paddingHorizontal: 20,
+  },
+  headerTitle: {
+    color: '#FFFFFF',
+    fontSize: 24,
+    fontWeight: '700',
+  },
+  profileSection: {
     alignItems: 'center',
-    padding: 20,
-    paddingBottom: 40,
+    padding: 25,
   },
-
-  card: {
-    width: '100%',
-    maxWidth: 460,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    padding: 24,
-  },
-
   avatar: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
+    width: 85,
+    height: 85,
+    borderRadius: 43,
     backgroundColor: '#F0E7ED',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
-    marginBottom: 18,
+    marginBottom: 12,
   },
-
   inicial: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: '700',
     color: '#69445D',
   },
-
-  titulo: {
-    fontSize: 28,
+  nomeUsuario: {
+    fontSize: 22,
     fontWeight: '700',
-    color: '#69445D',
-    textAlign: 'center',
+    color: '#352B31',
   },
-
-  subtitulo: {
-    fontSize: 14,
-    color: '#7F7380',
-    textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 24,
-  },
-
-  secao: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#69445D',
-    marginTop: 20,
-    marginBottom: 18,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8DFE5',
-  },
-
-  grupoCampo: {
-    flex: 1,
-    marginBottom: 18,
-  },
-
-  label: {
-    fontSize: 14,
-    color: '#69445D',
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-
-  campo: {
-    borderWidth: 1,
-    borderColor: '#D8CDD5',
-    borderRadius: 10,
-    padding: 14,
-    backgroundColor: '#FFFDFC',
-    minHeight: 52,
-    justifyContent: 'center',
-  },
-
-  valor: {
-    fontSize: 15,
-    color: '#333333',
-    flexShrink: 1,
-  },
-
-  linha: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-
-  coluna: {
-    flex: 1,
-    minWidth: 0,
-  },
-
-  colunaCidade: {
-    flex: 2,
-  },
-
-  // ESTILOS DAS AVALIAÇÕES
-  estadoAvaliacoes: {
+  avaliacao: {
     alignItems: 'center',
-    padding: 20,
-    gap: 10,
+    marginTop: 8,
   },
-
-  resumoAvaliacoes: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8F2F6',
-    borderRadius: 12,
-    padding: 18,
-    marginBottom: 16,
-    gap: 16,
-  },
-
-  mediaNota: {
-    fontSize: 38,
-    fontWeight: '700',
-    color: '#69445D',
-  },
-
-  detalhesMedia: {
-    flex: 1,
-    gap: 5,
-  },
-
   estrelas: {
     fontSize: 22,
     color: '#E6A23C',
     letterSpacing: 2,
   },
-
   estrelasVazias: {
     color: '#D8CDD5',
   },
-
-  textoQuantidade: {
+  textoAvaliacao: {
     fontSize: 13,
     color: '#7F7380',
+    marginTop: 5,
   },
-
-  cardAvaliacao: {
+  saldoCard: {
+    backgroundColor: '#F0E7ED',
+    marginHorizontal: 20,
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+  },
+  saldoLabel: {
+    fontSize: 16,
+    color: '#69445D',
+    fontWeight: '600',
+  },
+  saldoValor: {
+    fontSize: 38,
+    fontWeight: '700',
+    color: '#69445D',
+    marginVertical: 5,
+  },
+  saldoDescricao: {
+    color: '#7F7380',
+    fontSize: 13,
+  },
+  titulo: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#69445D',
+    textAlign: 'center',
+  },
+  menu: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 20,
+    marginTop: 22,
+    padding: 18,
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#E8DFE5',
-    borderRadius: 12,
-    padding: 15,
-    marginBottom: 12,
-    backgroundColor: '#FFFDFC',
+    borderColor: '#EEE5EB',
   },
-
-  cabecalhoAvaliacao: {
+  menuTitulo: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#69445D',
+    marginBottom: 12,
+  },
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    paddingVertical: 15,
   },
-
-  dataAvaliacao: {
-    fontSize: 12,
-    color: '#8A7D87',
-  },
-
-  identificacaoAvaliador: {
-    fontSize: 13,
-    fontWeight: '600',
+  menuIcone: {
+    fontSize: 22,
     color: '#69445D',
-    marginTop: 8,
+    width: 38,
   },
-
-  comentario: {
-    fontSize: 14,
-    color: '#444444',
-    lineHeight: 21,
-    marginTop: 8,
-  },
-
-  semComentario: {
-    fontSize: 13,
-    color: '#8A7D87',
-    fontStyle: 'italic',
-    marginTop: 8,
-  },
-
-  cardVazio: {
-    backgroundColor: '#F8F2F6',
-    borderRadius: 12,
-    padding: 22,
-    alignItems: 'center',
-  },
-
-  iconeVazio: {
-    fontSize: 34,
-    color: '#94758B',
-    marginBottom: 8,
-  },
-
-  tituloVazio: {
+  menuTexto: {
+    flex: 1,
     fontSize: 15,
-    fontWeight: '600',
-    color: '#69445D',
-    textAlign: 'center',
+    color: '#352B31',
   },
-
-  textoVazio: {
-    fontSize: 13,
-    color: '#7F7380',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginTop: 8,
+  seta: {
+    fontSize: 25,
+    color: '#94758B',
   },
-
-  mensagemVazia: {
-    fontSize: 14,
-    color: '#8A7D87',
-    textAlign: 'center',
-    padding: 15,
+  divisor: {
+    height: 1,
+    backgroundColor: '#EEE5EB',
   },
-
+  cardAvaliacao: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEE5EB',
+  },
   botaoEditar: {
     backgroundColor: '#69445D',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    marginHorizontal: 20,
+    marginTop: 22,
+    padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 24,
-    minHeight: 54,
   },
-
   textoEditar: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
   },
-
   botaoSair: {
     borderWidth: 1,
     borderColor: '#69445D',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    marginHorizontal: 20,
+    marginTop: 12,
+    padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-    minHeight: 54,
   },
-
   textoSair: {
     color: '#69445D',
     fontSize: 16,
     fontWeight: '600',
   },
-
   estado: {
     flex: 1,
     backgroundColor: '#FFFDFC',
@@ -962,13 +769,11 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 18,
   },
-
   textoEstado: {
     fontSize: 15,
     color: '#69445D',
     textAlign: 'center',
   },
-
   erro: {
     fontSize: 15,
     color: '#C62828',

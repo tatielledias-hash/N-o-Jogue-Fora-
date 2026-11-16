@@ -22,18 +22,17 @@ type RequisicaoAutenticada = {
 
 @Controller('resgates')
 export class ResgatesController {
-  constructor(private readonly resgatesService: ResgatesService) {}
+  constructor(private readonly resgatesService: ResgatesService) { }
 
     @Get()
   listarResgates() {
     return this.resgatesService.listarTodos();
   }
 
-  @Get('meus')
+@Get('meus')
   @UseGuards(JwtAuthGuard)
   listarMeusResgates(@Req() requisicao: RequisicaoAutenticada) {
     const idUsuario = requisicao.usuario?.id_usuario;
-
     if (!idUsuario) {
       throw new BadRequestException('Usuário autenticado não identificado.');
     }
@@ -41,6 +40,20 @@ export class ResgatesController {
     return this.resgatesService.listarPorUsuario(idUsuario);
   }
 
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  buscarPorId(
+    @Param('id') id: string,
+    @Req() requisicao: RequisicaoAutenticada,
+  ) {
+    const idUsuario = requisicao.usuario?.id_usuario;
+    if (!idUsuario) {
+      throw new BadRequestException('Usuário autenticado não identificado.');
+    }
+
+    return this.resgatesService.detalhar(Number(id), idUsuario);
+  }
+  
   @Get(':id')
 
   @Post()
@@ -57,19 +70,25 @@ export class ResgatesController {
     return this.resgatesService.criar(criarResgateDto, idUsuario);
   }
 
-  @Patch(':id/confirmar-retirada')
+    @Patch(':id/confirmar-retirada')
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
   confirmarRetirada(
     @Param('id') id: string,
     @Body() dados: ConfirmarRetiradaDto,
+    @Req() requisicao: RequisicaoAutenticada,
   ) {
     const idReserva = Number(id);
     if (!Number.isInteger(idReserva) || idReserva <= 0) {
       throw new BadRequestException('ID de reserva inválido.');
     }
 
-    return this.resgatesService.confirmarRetirada(idReserva, dados.codigo);
+    const idUsuario = requisicao.usuario?.id_usuario;
+    if (!idUsuario) {
+      throw new BadRequestException('Usuário autenticado não identificado.');
+    }
+
+    return this.resgatesService.confirmarRetirada(idReserva, dados.codigo, idUsuario);
   }
 
   @Patch(':id/status')

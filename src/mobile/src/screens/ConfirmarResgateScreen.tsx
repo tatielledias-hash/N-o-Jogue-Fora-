@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-
+import React, { useEffect, useState } from 'react';
 import {
     ScrollView,
     View,
@@ -8,9 +7,8 @@ import {
     StyleSheet,
     Image,
     ActivityIndicator,
+    Modal,
 } from 'react-native';
-
-import { itemMock, usuarioMock } from '../mocks/resgatesMock';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
@@ -20,13 +18,45 @@ export default function ConfirmarResgateScreen({
     token,
 }: any) {
     const { ehGratuito = false, item } = route.params || {};
-
-    // Utiliza o item recebido pela navegação.
-    // O itemMock fica como alternativa para o teste visual.
-    const itemSelecionado = item || itemMock;
+    const itemSelecionado = item || {};
 
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState('');
+    const [saldoFichas, setSaldoFichas] = useState(0);
+    const [nomeDoador, setNomeDoador] = useState('Doador');
+    const [modalVisivel, setModalVisivel] = useState(false);
+
+    useEffect(() => {
+        async function buscarDadosUsuario() {
+            if (!token || !itemSelecionado?.id_usuario) return;
+            try {
+                const respostaUsuario = await fetch(`${API_BASE_URL}/usuarios/me`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+                if (respostaUsuario.ok) {
+                    const dadosUsuario = await respostaUsuario.json();
+                    if (dadosUsuario?.saldo_fichas !== undefined) {
+                        setSaldoFichas(dadosUsuario.saldo_fichas);
+                    }
+                }
+
+                const respostaDoador = await fetch(`${API_BASE_URL}/usuarios/${itemSelecionado.id_usuario}`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
+                if (respostaDoador.ok) {
+                    const dadosDoador = await respostaDoador.json();
+                    if (dadosDoador?.nome) {
+                        setNomeDoador(dadosDoador.nome);
+                    }
+                }
+            } catch (e) {
+            }
+        }
+        buscarDadosUsuario();
+    }, [token, itemSelecionado]);
 
     async function confirmarResgate() {
         if (carregando) return;
@@ -38,6 +68,11 @@ export default function ConfirmarResgateScreen({
 
         if (!itemSelecionado?.id_item) {
             setErro('Não foi possível identificar o item selecionado.');
+            return;
+        }
+
+        if (!ehGratuito && saldoFichas < 1) {
+            setModalVisivel(true);
             return;
         }
 
@@ -75,7 +110,7 @@ export default function ConfirmarResgateScreen({
 
             navigation.navigate('GeradorQRCode', {
                 itemNome: itemSelecionado.titulo,
-                doador: 'João Silva',
+                doador: nomeDoador,
                 codigo: reserva.qr_code,
                 reservaId: String(reserva.id_reserva),
             });
@@ -98,7 +133,6 @@ export default function ConfirmarResgateScreen({
             style={styles.container}
             showsVerticalScrollIndicator={false}
         >
-
             <View style={styles.header}>
                 <TouchableOpacity
                     style={styles.botaoVoltar}
@@ -111,7 +145,6 @@ export default function ConfirmarResgateScreen({
             </View>
 
             <View style={styles.conteudo}>
-                <Text style={styles.titulo}>Confirmar resgate</Text>
                 <Text style={styles.subtitulo}>
                     Você está prestes a solicitar:
                 </Text>
@@ -120,18 +153,20 @@ export default function ConfirmarResgateScreen({
             <View style={styles.box}>
                 <View style={styles.textosBox}>
                     <Text style={styles.tituloItem}>
-                        {itemSelecionado.titulo}
+                        {itemSelecionado.titulo || 'Item sem título'}
                     </Text>
 
                     <Text style={styles.categoriaItem}>
-                        Categoria: {itemSelecionado.categoria_nome}
+                        Categoria: {itemSelecionado.categoria?.nome || itemSelecionado.categoria_nome || 'Geral'}
                     </Text>
                 </View>
 
-                <Image
-                    source={{ uri: itemSelecionado.foto }}
-                    style={styles.imagemItem}
-                />
+                {itemSelecionado.foto ? (
+                    <Image
+                        source={{ uri: itemSelecionado.foto }}
+                        style={styles.imagemItem}
+                    />
+                ) : null}
             </View>
 
             <View style={ehGratuito ? styles.badgeGratuito : styles.badgePago}>
@@ -155,8 +190,8 @@ export default function ConfirmarResgateScreen({
             </Text>
 
             <Text style={styles.textoSaldoValor}>
-                {usuarioMock.fichas_saldo}{' '}
-                {usuarioMock.fichas_saldo === 1 ? 'ficha' : 'fichas'}
+                {saldoFichas}{' '}
+                {saldoFichas === 1 ? 'ficha' : 'fichas'}
             </Text>
 
             <View style={styles.containerBotoes}>
@@ -191,7 +226,27 @@ export default function ConfirmarResgateScreen({
                     </Text>
                 </TouchableOpacity>
             </View>
-
+            <Modal
+                transparent={true}
+                visible={modalVisivel}
+                animationType="fade"
+                onRequestClose={() => setModalVisivel(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContainer}>
+                        <Text style={styles.modalTitulo}>Sem fichas suficientes</Text>
+                        <Text style={styles.modalTexto}>
+                            Você não possui fichas suficientes para realizar este resgate. Conquiste fichas doando itens ou aguarde.
+                        </Text>
+                        <TouchableOpacity
+                            style={styles.modalBotaoOk}
+                            onPress={() => setModalVisivel(false)}
+                        >
+                            <Text style={styles.modalTextoBotaoOk}>OK</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
         </ScrollView>
     );
 }
@@ -339,7 +394,6 @@ const styles = StyleSheet.create({
     botaoDesabilitado: {
         opacity: 0.7,
     },
-    
     textoErro: {
         color: '#B3261E',
         textAlign: 'center',
@@ -363,6 +417,53 @@ const styles = StyleSheet.create({
     },
     textoBotaoCancelar: {
         color: '#333333',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+    },
+    modalContainer: {
+        backgroundColor: '#FFFDFC',
+        borderRadius: 16,
+        padding: 24,
+        width: '100%',
+        maxWidth: 340,
+        alignItems: 'center',
+        elevation: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+    },
+    modalTitulo: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: '#69445D',
+        marginBottom: 12,
+        textAlign: 'center',
+    },
+    modalTexto: {
+        fontSize: 15,
+        color: '#333333',
+        textAlign: 'center',
+        marginBottom: 24,
+        lineHeight: 22,
+    },
+    modalBotaoOk: {
+        backgroundColor: '#69445D',
+        borderRadius: 10,
+        paddingVertical: 12,
+        paddingHorizontal: 32,
+        width: '100%',
+        alignItems: 'center',
+    },
+    modalTextoBotaoOk: {
+        color: '#FFFDFC',
         fontSize: 16,
         fontWeight: '600',
     },

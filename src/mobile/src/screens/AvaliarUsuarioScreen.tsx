@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { API_URL } from '../services/api';
 import {
   View,
   Text,
@@ -11,8 +12,6 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
-
-const API_URL = 'http://localhost:3000';
 
 export default function AvaliarUsuarioScreen({
   navigation,
@@ -26,6 +25,7 @@ export default function AvaliarUsuarioScreen({
   const nomeUsuario = route?.params?.nomeUsuario ?? 'Usuário';
   const idReserva = route?.params?.id_reserva;
   const idUsuarioAvaliado = route?.params?.id_usuario_avaliado;
+  const modoTeste = route?.params?.modoTeste === true;
 
   function mostrarMensagem(titulo: string, mensagem: string) {
     if (Platform.OS === 'web') {
@@ -36,6 +36,15 @@ export default function AvaliarUsuarioScreen({
   }
 
   async function enviarAvaliacao() {
+
+    if (modoTeste) {
+      mostrarMensagem(
+        'Modo de teste',
+        'A avaliação está apenas em demonstração e não será enviada.'
+      );
+      return;
+    }
+
     if (nota === 0) {
       mostrarMensagem(
         'Atenção',
@@ -117,7 +126,6 @@ export default function AvaliarUsuarioScreen({
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.titulo}>Avaliar usuário</Text>
 
       <Text style={styles.subtitulo}>
         Como foi sua experiência com esta pessoa?

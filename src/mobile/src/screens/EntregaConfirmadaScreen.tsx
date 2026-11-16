@@ -72,7 +72,7 @@ export default function EntregaConfirmadaScreen({
 
       <TouchableOpacity
         style={styles.botaoSecundario}
-        onPress={() => navigation.navigate('Historico')}
+        onPress={() => navigation.replace('Historico')}
       >
         <Text style={styles.textoSecundario}>
           Fazer isso depois

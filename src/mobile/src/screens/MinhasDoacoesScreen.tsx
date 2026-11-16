@@ -1,12 +1,15 @@
 import React, { useCallback, useState } from 'react';
 import {
   View,
+  Image,
+  TextInput,
   StyleSheet,
   FlatList,
   ActivityIndicator,
   Alert,
   TouchableOpacity,
 } from 'react-native';
+
 import {
   Text,
   Button,
@@ -31,6 +34,17 @@ type Doacao = {
   tipo_item: string;
   status: string;
   solicitacoes_pendentes?: number;
+
+  foto?: string | null;
+  data_validade?: string | null;
+  categoria?: {
+    nome: string;
+  };
+  localizacao?: {
+    bairro?: string;
+    cidade?: string;
+  };
+  distancia_estimada?: string | null;
 };
 
 export default function MinhasDoacoesScreen({
@@ -42,6 +56,7 @@ export default function MinhasDoacoesScreen({
   const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [doacaoParaCancelar, setDoacaoParaCancelar] = useState<number | null>(null);
   const [solicitacoes, setSolicitacoes] = useState<any[]>([]);
+  const [pesquisa, setPesquisa] = useState('');
 
   const carregarDoacoes = useCallback(async () => {
     try {
@@ -159,11 +174,18 @@ export default function MinhasDoacoesScreen({
     }
   }
 
+  const doacoesFiltradas = doacoes.filter((item) =>
+    item.titulo.toLowerCase().includes(pesquisa.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
-      <Text variant="headlineMedium" style={styles.titulo}>
-        Minhas Doações
-      </Text>
+      <TextInput
+        style={styles.pesquisa}
+        placeholder="Buscar nas minhas doações..."
+        value={pesquisa}
+        onChangeText={setPesquisa}
+      />
 
       {mensagemSucesso !== '' && (
         <Text style={styles.mensagemSucesso}>
@@ -171,119 +193,80 @@ export default function MinhasDoacoesScreen({
         </Text>
       )}
 
-      <Button
-        mode="contained"
-        buttonColor="#69445D"
+      <TouchableOpacity
+        style={styles.botaoCadastrar}
         onPress={() => navigation.navigate('CadastrarDoacao')}
-        style={styles.botao}
       >
-        Cadastrar nova doação
-      </Button>
-
-      <Button
-        mode="contained"
-        buttonColor="#FF6B5A"
-        onPress={carregarDoacoes}
-        style={styles.botao}
-      >
-        Atualizar lista
-      </Button>
+        <Text style={styles.textoBotao}>+ Cadastrar nova doação</Text>
+      </TouchableOpacity>
 
       {carregando ? (
         <ActivityIndicator size="large" color="#69445D" />
       ) : (
         <FlatList
-          data={doacoes}
+          data={doacoesFiltradas}
           keyExtractor={(item) => String(item.id_item)}
+          contentContainerStyle={{ paddingBottom: 25 }}
           ListEmptyComponent={
             <Text style={styles.vazio}>
-              Você ainda não possui doações cadastradas.
+              Nenhuma doação encontrada.
             </Text>
           }
           renderItem={({ item }) => (
-            <Card style={styles.card}>
-              <TouchableOpacity
-                activeOpacity={0.9}
-                disabled={item.status === 'DISPONIVEL' || item.status === 'CANCELADO'}
-                onPress={() => abrirDetalhesResgate(item)}
-              >
-                <Card.Content>
-                  <Text variant="titleMedium" style={styles.tituloCard}>
-                    {item.titulo}
+            <View style={styles.card}>
+              {item.foto ? (
+                <Image
+                  source={{ uri: item.foto }}
+                  style={styles.foto}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.fotoVazia}>
+                  <Text style={{ color: '#777' }}>Sem foto</Text>
+                </View>
+              )}
+
+              <View style={styles.informacoes}>
+                <Text style={styles.tituloCard} numberOfLines={2}>
+                  {item.titulo}
+                </Text>
+
+                <Text style={styles.categoria}>
+                  {item.categoria?.nome || item.tipo_item}
+                </Text>
+
+                <Text style={styles.localizacao}>
+                  {item.localizacao?.bairro ||
+                    item.localizacao?.cidade ||
+                    'Localização não informada'}
+                </Text>
+
+                {item.data_validade && (
+                  <Text style={styles.validade}>
+                    Validade: {new Date(item.data_validade).toLocaleDateString('pt-BR')}
                   </Text>
-
-                  <Text>{item.descricao || 'Sem descrição'}</Text>
-                  <Text>Tipo: {item.tipo_item}</Text>
-                  <Text>Status: {item.status}</Text>
-                  {(item.solicitacoes_pendentes ?? 0) > 0 && (
-                    <View style={styles.avisoSolicitacao}>
-                      <Text style={styles.textoAvisoSolicitacao}>
-                        🔴 {item.solicitacoes_pendentes} nova(s) solicitação(ões)
-                      </Text>
-
-                      <Text style={styles.ajudaSolicitacao}>
-                        Toque no item para consultar os detalhes.
-                      </Text>
-                    </View>
-                  )}
-                </Card.Content>
-              </TouchableOpacity>
-
-              <Card.Content>
-                {item.status === 'DISPONIVEL' && (
-                  <>
-                    <Button
-                      mode="outlined"
-                      textColor="#69445D"
-                      onPress={() =>
-                        navigation.navigate('EditarDoacao', {
-                          id_item: item.id_item,
-                        })
-                      }
-                      style={{ marginTop: 10 }}
-                    >
-                      Editar doação
-                    </Button>
-
-                    {doacaoParaCancelar === item.id_item ? (
-                      <View style={{ marginTop: 10 }}>
-                        <Text style={{ marginBottom: 10, fontWeight: 'bold' }}>
-                          Tem certeza que deseja cancelar esta doação?
-                        </Text>
-
-                        <Button
-                          mode="contained"
-                          buttonColor="#FF6B5A"
-                          onPress={() => cancelarDoacao(item.id_item)}
-                        >
-                          Sim, cancelar
-                        </Button>
-
-                        <Button
-                          mode="outlined"
-                          textColor="#69445D"
-                          onPress={() => setDoacaoParaCancelar(null)}
-                        >
-                          Não
-                        </Button>
-                      </View>
-                    ) : (
-                      <Button
-                        mode="outlined"
-                        textColor="#FF6B5A"
-                        onPress={() => {
-                          setMensagemSucesso('');
-                          setDoacaoParaCancelar(item.id_item);
-                        }}
-                        style={{ marginTop: 10 }}
-                      >
-                        Cancelar doação
-                      </Button>
-                    )}
-                  </>
                 )}
-              </Card.Content>
-            </Card>
+
+                {item.solicitacoes_pendentes ? (
+                  <Text style={styles.aviso}>
+                    {item.solicitacoes_pendentes} solicitação(ões) pendente(s)
+                  </Text>
+                ) : null}
+
+                <TouchableOpacity
+                  style={styles.botaoDetalhes}
+                  onPress={() => {
+                    if ((item.solicitacoes_pendentes ?? 0) > 0) {
+                      abrirDetalhesResgate(item);
+                    } else {
+                      navigation.navigate('DetalhesDoacao', { item });
+                    }
+                  }}
+                >
+                  <Text style={styles.textoDetalhes}>Ver detalhes</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           )}
         />
       )}
@@ -297,54 +280,102 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFDFC',
     padding: 16,
   },
-  mensagemSucesso: {
-    color: '#2E7D32',
-    backgroundColor: '#E8F5E9',
+  pesquisa: {
+    height: 44,
+    borderWidth: 1,
+    borderColor: '#BDBDBD',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    marginBottom: 16,
+    backgroundColor: '#FFFFFF',
+  },
+  botaoCadastrar: {
+    backgroundColor: '#69445D',
     padding: 12,
     borderRadius: 8,
-    marginBottom: 15,
-    fontWeight: '600',
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  titulo: {
-    color: '#69445D',
+  textoBotao: {
+    color: '#FFFFFF',
     fontWeight: 'bold',
-    marginBottom: 16,
-  },
-  botao: {
-    marginBottom: 16,
   },
   card: {
-    marginBottom: 12,
-    backgroundColor: '#FFFDFC',
-    borderColor: '#F3A883',
+    flexDirection: 'row',
     borderWidth: 1,
+    borderColor: '#C9C9C9',
+    borderRadius: 5,
+    padding: 10,
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+    minHeight: 125,
+  },
+  foto: {
+    width: 82,
+    height: 90,
+    borderWidth: 1,
+    borderColor: '#AAA',
+    marginRight: 10,
+  },
+  fotoVazia: {
+    width: 82,
+    height: 90,
+    backgroundColor: '#EEEEEE',
+    borderWidth: 1,
+    borderColor: '#AAA',
+    marginRight: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  informacoes: {
+    flex: 1,
+    justifyContent: 'center',
   },
   tituloCard: {
-    color: '#69445D',
+    fontSize: 14,
     fontWeight: 'bold',
+    color: '#333333',
+  },
+  categoria: {
+    fontSize: 12,
+    color: '#777777',
+    marginTop: 3,
+  },
+  localizacao: {
+    fontSize: 11,
+    color: '#888888',
+    marginTop: 3,
+  },
+  validade: {
+    fontSize: 11,
+    color: '#888888',
+    marginTop: 3,
+  },
+  aviso: {
+    color: '#B3261E',
+    fontSize: 11,
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
+  botaoDetalhes: {
+    backgroundColor: '#DADADA',
+    padding: 7,
+    borderRadius: 4,
+    alignItems: 'center',
+    marginTop: 7,
+  },
+  textoDetalhes: {
+    color: '#333333',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  mensagemSucesso: {
+    color: '#2E7D32',
+    marginBottom: 10,
   },
   vazio: {
     textAlign: 'center',
-    marginTop: 24,
+    marginTop: 30,
     color: '#69445D',
-  },
-
-  avisoSolicitacao: {
-    backgroundColor: '#FCE8E8',
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 12,
-  },
-
-  textoAvisoSolicitacao: {
-    color: '#B3261E',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-
-  ajudaSolicitacao: {
-    color: '#7F5555',
-    fontSize: 12,
-    marginTop: 4,
   },
 });

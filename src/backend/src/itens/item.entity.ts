@@ -1,5 +1,5 @@
 import {
-   Entity,
+  Entity,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
@@ -15,7 +15,7 @@ import { CategoriaEntity } from './categoria.entity';
 import { LocalizacaoEntity } from './localizacao.entity';
 
 
- export enum StatusItem {
+export enum StatusItem {
   DISPONIVEL = 'DISPONIVEL',
   RESERVADO = 'RESERVADO',
   DOADO = 'DOADO',
@@ -33,14 +33,17 @@ export class ItemEntity {
   @Column({ type: 'varchar', length: 150 })
   titulo!: string;
 
- @Column({ type: 'text', nullable: true })
+  @Column({ type: 'text', nullable: true })
+  foto!: string | null;
+
+  @Column({ type: 'text', nullable: true })
   descricao!: string | null;
 
   @Index()
   @Column({ type: 'varchar', length: 30 })
   tipo_item!: TipoItem;
 
-@Column({ type: 'varchar', length: 50, nullable: true })
+  @Column({ type: 'varchar', length: 50, nullable: true })
   estado_conservacao!: string | null;
 
   @Column({ type: 'varchar', length: 50, nullable: true })
@@ -62,24 +65,22 @@ export class ItemEntity {
   @Column({ type: 'datetime', nullable: true })
   data_validade!: Date | null;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
-  foto!: string | null;
 
   @ManyToOne(() => UsuarioEntity, { nullable: false })
   @JoinColumn({ name: 'id_usuario' })
   usuario!: UsuarioEntity;
- 
+
   @Index()
   @Column({ type: 'integer' })
   id_usuario!: number;
 
   @Index()
   @Column({ type: 'integer' })
-id_categoria!: number;
+  id_categoria!: number;
 
- @Index()
+  @Index()
   @Column({ type: 'integer' })
-id_localizacao!: number;
+  id_localizacao!: number;
 
   @ManyToOne(() => CategoriaEntity, { nullable: false })
   @JoinColumn({ name: 'id_categoria' })

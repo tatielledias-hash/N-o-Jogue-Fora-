@@ -29,6 +29,7 @@ import type {
 
 import { API_URL } from '../services/api';
 import Menu from '../components/Menu';
+import { useFocusEffect } from '@react-navigation/native';
 
 type ItemDoacao = {
   id_item: number;
@@ -108,6 +109,12 @@ export default function InicioScreen({
   useEffect(() => {
     carregarItens();
   }, [carregarItens]);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregarItens();
+    }, [carregarItens])
+  );
 
   // NOME DA CATEGORIA
   function nomeCategoria(item: ItemDoacao) {

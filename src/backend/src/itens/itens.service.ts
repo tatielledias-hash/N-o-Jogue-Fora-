@@ -33,16 +33,24 @@ export class ItensService implements OnModuleInit {
   async onModuleInit() {
     const categorias = [
       {
-        nome: 'Roupas',
-        descricao: 'Roupas, calçados e acessórios para doação.',
-      },
-      {
         nome: 'Alimentos',
         descricao: 'Alimentos para doação.',
       },
       {
-        nome: 'Eletrônicos',
-        descricao: 'Celulares, computadores e outros eletrônicos.',
+        nome: 'Casa',
+        descricao: 'Utensílios, móveis e itens para o lar.',
+      },
+      {
+        nome: 'Roupas',
+        descricao: 'Roupas, calçados e acessórios para doação.',
+      },
+      {
+        nome: 'Pet',
+        descricao: 'Ração, acessórios e itens para animais.',
+      },
+      {
+        nome: 'Higiene',
+        descricao: 'Produtos de higiene pessoal e limpeza.',
       },
       {
         nome: 'Outros',

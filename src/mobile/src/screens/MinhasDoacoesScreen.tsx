@@ -1,17 +1,18 @@
-
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   StyleSheet,
   FlatList,
   ActivityIndicator,
   Alert,
+  TouchableOpacity,
 } from 'react-native';
 import {
   Text,
   Button,
   Card,
 } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
 
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { Rotas } from '../navigation/AppNavigator';
@@ -38,7 +39,7 @@ export default function MinhasDoacoesScreen({
   const [mensagemSucesso, setMensagemSucesso] = useState('');
   const [doacaoParaCancelar, setDoacaoParaCancelar] = useState<number | null>(null);
 
-  async function carregarDoacoes() {
+  const carregarDoacoes = useCallback(async () => {
     try {
       setCarregando(true);
 
@@ -63,11 +64,51 @@ export default function MinhasDoacoesScreen({
     } finally {
       setCarregando(false);
     }
+  }, [token]);
+
+  useFocusEffect(
+    useCallback(() => {
+      carregarDoacoes();
+    }, [carregarDoacoes])
+  );
+
+  async function abrirDetalhesResgate(item: Doacao) {
+    try {
+      const resposta = await fetch('http://localhost:3000/resgates', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!resposta.ok) {
+        throw new Error('Não foi possível localizar o resgate deste item.');
+      }
+
+      const listaResgates = await resposta.json();
+      const resgateEncontrado = listaResgates.find(
+        (r: any) =>
+          Number(r.id_item) === Number(item.id_item) &&
+          r.status !== 'CANCELADO' &&
+          r.status !== 'CANCELADA'
+      );
+
+      if (!resgateEncontrado?.id_reserva) {
+        Alert.alert('Aviso', 'Nenhum resgate ativo encontrado para este item.');
+        return;
+      }
+
+      navigation.navigate('DetalhesResgate', {
+        id_reserva: resgateEncontrado.id_reserva,
+      });
+    } catch (erro) {
+      Alert.alert(
+        'Erro',
+        erro instanceof Error ? erro.message : 'Erro ao abrir detalhes do resgate.',
+      );
+    }
   }
 
-  useEffect(() => {
-    carregarDoacoes();
-  }, [token]);
   async function cancelarDoacao(id_item: number) {
     try {
       const resposta = await fetch(
@@ -105,19 +146,13 @@ export default function MinhasDoacoesScreen({
       {mensagemSucesso !== '' && (
         <Text style={styles.mensagemSucesso}>
           {mensagemSucesso}
-
         </Text>
       )}
-
 
       <Button
         mode="contained"
         buttonColor="#69445D"
-        onPress={() =>
-          navigation.navigate('MainTabs', {
-            screen: 'CadastrarDoacao',
-          })
-        }
+        onPress={() => navigation.navigate('CadastrarDoacao')}
         style={styles.botao}
       >
         Cadastrar nova doação
@@ -131,6 +166,7 @@ export default function MinhasDoacoesScreen({
       >
         Atualizar lista
       </Button>
+
       {carregando ? (
         <ActivityIndicator size="large" color="#69445D" />
       ) : (
@@ -144,15 +180,23 @@ export default function MinhasDoacoesScreen({
           }
           renderItem={({ item }) => (
             <Card style={styles.card}>
+              <TouchableOpacity
+                activeOpacity={0.9}
+                disabled={item.status === 'DISPONIVEL' || item.status === 'CANCELADO'}
+                onPress={() => abrirDetalhesResgate(item)}
+              >
+                <Card.Content>
+                  <Text variant="titleMedium" style={styles.tituloCard}>
+                    {item.titulo}
+                  </Text>
+
+                  <Text>{item.descricao || 'Sem descrição'}</Text>
+                  <Text>Tipo: {item.tipo_item}</Text>
+                  <Text>Status: {item.status}</Text>
+                </Card.Content>
+              </TouchableOpacity>
+
               <Card.Content>
-                <Text variant="titleMedium" style={styles.tituloCard}>
-                  {item.titulo}
-                </Text>
-
-                <Text>{item.descricao || 'Sem descrição'}</Text>
-                <Text>Tipo: {item.tipo_item}</Text>
-                <Text>Status: {item.status}</Text>
-
                 {item.status === 'DISPONIVEL' && (
                   <>
                     <Button
@@ -252,6 +296,3 @@ const styles = StyleSheet.create({
     color: '#69445D',
   },
 });
-
-
-

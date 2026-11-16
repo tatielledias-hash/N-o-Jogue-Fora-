@@ -24,12 +24,12 @@ type RequisicaoAutenticada = {
 export class ResgatesController {
   constructor(private readonly resgatesService: ResgatesService) { }
 
-    @Get()
+  @Get()
   listarResgates() {
     return this.resgatesService.listarTodos();
   }
 
-@Get('meus')
+  @Get('meus')
   @UseGuards(JwtAuthGuard)
   listarMeusResgates(@Req() requisicao: RequisicaoAutenticada) {
     const idUsuario = requisicao.usuario?.id_usuario;
@@ -53,8 +53,6 @@ export class ResgatesController {
 
     return this.resgatesService.detalhar(Number(id), idUsuario);
   }
-  
-  @Get(':id')
 
   @Post()
   @UseGuards(JwtAuthGuard)
@@ -70,7 +68,7 @@ export class ResgatesController {
     return this.resgatesService.criar(criarResgateDto, idUsuario);
   }
 
-    @Patch(':id/confirmar-retirada')
+  @Patch(':id/confirmar-retirada')
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
   confirmarRetirada(

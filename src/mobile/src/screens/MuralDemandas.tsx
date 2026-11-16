@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -10,7 +10,6 @@ import {
   TextInput,
   Text,
   Platform,
-
 } from 'react-native';
 import {
   Button,
@@ -24,10 +23,11 @@ import {
   Searchbar,
 } from 'react-native-paper';
 
+import { useRoute } from '@react-navigation/native';
+
 // Componentes do projeto
 import Container from '../components/Container';
 import Body from '../components/Body';
-import Menu from '../components/Menu';
 
 type Demanda = {
   id: string;
@@ -39,12 +39,37 @@ type Demanda = {
   urgencia: 'Baixa' | 'Média' | 'Alta';
 };
 
-const MuralDemandas = ({ navigation }: { navigation: any }) => {
+const API_URL = 'http://localhost:3000/demandas';
+
+const DEMANDAS_INICIAIS: Demanda[] = [
+  {
+    id: '1',
+    titulo: 'Cesta Básica para Família',
+    descricao:
+      'Pedido de doação de alimentos não perecíveis para família de 4 pessoas em situação de vulnerabilidade.',
+    usuario: 'Maria Silva',
+    categoria: 'Alimentos',
+    localizacao: 'A 2km',
+    urgencia: 'Alta',
+  },
+  {
+    id: '2',
+    titulo: 'Roupas de Frio (Infantil)',
+    descricao: 'Casacos de frio para crianças pequenas (tamanho 4 a 8 anos).',
+    usuario: 'Cariza',
+    categoria: 'Roupas',
+    localizacao: 'A 3.5km',
+    urgencia: 'Média',
+  },
+];
+
+const MuralDemandas = () => {
+  const route = useRoute<any>();
+  const apenasMinhas = Boolean(route.params?.apenasMinhas);
 
   // Busca e Filtros
   const [searchQuery, setSearchQuery] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('Todas');
-
 
   // Modal de Publicar Demanda
   const [modalNovaDemanda, setModalNovaDemanda] = useState(false);
@@ -56,51 +81,41 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
   // Modal de Ver Detalhes / Ajudar
   const [demandaSelecionada, setDemandaSelecionada] = useState<Demanda | null>(null);
 
+  const [confirmarCancelamento, setConfirmarCancelamento] = useState(false);
+  const [mensagemSucesso, setMensagemSucesso] = useState('');
+  const [idsCancelados, setIdsCancelados] = useState<string[]>([]);
+
   // Lista de demandas
-  const [demandas, setDemandas] = useState<Demanda[]>([
-    {
-      id: '1',
-      titulo: 'Cesta Básica para Família',
-      descricao: 'Pedido de doação de alimentos não perecíveis para família de 4 pessoas em situação de vulnerabilidade.',
-      usuario: 'Maria Silva',
-      categoria: 'Alimentos',
-      localizacao: 'A 2km',
-      urgencia: 'Alta',
-    },
-    {
-      id: '2',
-      titulo: 'Roupas de Frio (Infantil)',
-      descricao: 'Casacos de frio para crianças pequenas (tamanho 4 a 8 anos).',
-      usuario: 'Cariza',
-      categoria: 'Roupas',
-      localizacao: 'A 3.5km',
-      urgencia: 'Média',
-    },
-  ]);
+  const [demandas, setDemandas] = useState<Demanda[]>(DEMANDAS_INICIAIS);
 
-  const navegarPeloMenu = (tela: string): void => {
-    const stackNavigation = navigation.getParent();
-
-    switch (tela) {
-      case 'Home':
-      case 'Inicio':
-        navigation.navigate('Inicio');
-        break;
-      case 'MuralDemandas':
-        break;
-      case 'Catalogo':
-        navigation.navigate('Catalogo');
-        break;
-      case 'MinhasDoacoes':
-        stackNavigation?.navigate('MinhasDoacoes');
-        break;
-      case 'Perfil':
-        navigation.navigate('Perfil');
-        break;
-      default:
-        break;
+  // Carrega demandas do backend ao abrir a tela
+  const carregarDemandas = async () => {
+    try {
+      const response = await fetch(API_URL);
+      if (response.ok) {
+        const dados = await response.json();
+        if (Array.isArray(dados) && dados.length > 0) {
+          const formatadas: Demanda[] = dados.map((d: any) => ({
+            id: String(d.id),
+            titulo: d.titulo || '',
+            descricao: d.descricao || '',
+            usuario: d.usuario || 'Usuário Atual',
+            categoria: d.categoria || 'Geral',
+            localizacao: d.localizacao || 'Próximo',
+            urgencia: d.urgencia || 'Média',
+          }));
+          setDemandas(formatadas);
+        }
+      }
+    } catch (error) {
+      console.log('Usando lista local de demandas:', error);
     }
   };
+
+  useEffect(() => {
+    carregarDemandas();
+  }, []);
+
 
   // Ação ao clicar no botão "Ajudar"
   const handleAjudar = (item: Demanda) => {
@@ -113,26 +128,43 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
         setDemandaSelecionada(null);
       }
     } else {
-      Alert.alert(
-        'Oferecer Ajuda',
-        mensagem,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Confirmar',
-            onPress: () => {
-              Alert.alert('Sucesso', 'Mensagem enviada! O solicitante entrará em contato.');
-              setDemandaSelecionada(null);
-            },
+      Alert.alert('Oferecer Ajuda', mensagem, [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Confirmar',
+          onPress: () => {
+            Alert.alert('Sucesso', 'Mensagem enviada! O solicitante entrará em contato.');
+            setDemandaSelecionada(null);
           },
-        ]
-      );
+        },
+      ]);
     }
   };
+  // Ação para cancelar/remover a solicitação
+  const handleCancelarDemanda = async (item: Demanda) => {
+    try {
+      await fetch(`${API_URL}/${item.id}`, {
+        method: 'DELETE',
+      });
+    } catch (error) {
+      console.log('Removendo demanda da lista local:', error);
+    }
+    setIdsCancelados((prev) => [...prev, item.id]);
+    setDemandas((prev) => prev.filter((d) => d.id !== item.id));
 
+    setConfirmarCancelamento(false);
+    setDemandaSelecionada(null);
+    setMensagemSucesso('Solicitação cancelada com sucesso!');
+    setTimeout(() => setMensagemSucesso(''), 4000);
+  };
 
   // Filtragem dinâmica
   const demandasFiltradas = demandas.filter((item) => {
+    if (idsCancelados.includes(item.id)) return false;
+
+    if (apenasMinhas && item.usuario !== 'Usuário Atual') {
+      return false;
+    }
     const atendeTexto =
       item.titulo.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.descricao.toLowerCase().includes(searchQuery.toLowerCase());
@@ -144,32 +176,57 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
     return atendeTexto && atendeCategoria;
   });
 
-  const handlePublicar = () => {
-    if (!novoTitulo || !novaDescricao) {
-      Alert.alert('Atenção', 'Por favor, preencha o título e a descrição.');
+  const handlePublicar = async () => {
+    if (!novoTitulo.trim() || !novaDescricao.trim()) {
+      if (Platform.OS === 'web') {
+        alert('Por favor, preencha o título e a descrição.');
+      } else {
+        Alert.alert('Atenção', 'Por favor, preencha o título e a descrição.');
+      }
       return;
     }
 
-    const nova: Demanda = {
-      id: Date.now().toString(),
-      titulo: novoTitulo,
-      categoria: novaCategoria || 'Geral',
-      descricao: novaDescricao,
-      localizacao: novoRaio ? `A ${novoRaio}km` : 'Próximo',
-      urgencia: 'Média',
+    const payload = {
+      titulo: novoTitulo.trim(),
+      categoria: novaCategoria.trim() || 'Geral',
+      descricao: novaDescricao.trim(),
+      localizacao: novoRaio.trim() ? `A ${novoRaio.trim()}` : 'Próximo',
+      urgencia: 'Média' as const,
       usuario: 'Usuário Atual',
     };
 
-    setDemandas([nova, ...demandas]);
-    setModalNovaDemanda(false);
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
+      if (response.ok) {
+        const criada = await response.json();
+        const nova: Demanda = {
+          id: String(criada.id || Date.now()),
+          titulo: criada.titulo || payload.titulo,
+          categoria: criada.categoria || payload.categoria,
+          descricao: criada.descricao || payload.descricao,
+          localizacao: criada.localizacao || payload.localizacao,
+          urgencia: criada.urgencia || payload.urgencia,
+          usuario: criada.usuario || payload.usuario,
+        };
+        setDemandas((prev) => [nova, ...prev]);
+      } else {
+        setDemandas((prev) => [{ id: Date.now().toString(), ...payload }, ...prev]);
+      }
+    } catch (error) {
+      setDemandas((prev) => [{ id: Date.now().toString(), ...payload }, ...prev]);
+    }
+
+    setModalNovaDemanda(false);
     setNovoTitulo('');
     setNovaCategoria('');
     setNovaDescricao('');
     setNovoRaio('');
   };
-
-  const categoriasMenu = ['Todas', 'Alimentos', 'Casa', 'Roupas', 'Pet', 'Higiene'];
 
   return (
     <Provider>
@@ -177,7 +234,7 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
         {/* CABEÇALHO */}
         <Appbar.Header style={{ backgroundColor: '#69445D' }}>
           <Appbar.Content
-            title="Mural de Demandas"
+            title={apenasMinhas ? 'Minhas Solicitações' : 'Mural de Demandas'}
             color="#FFFDFC"
           />
         </Appbar.Header>
@@ -218,6 +275,9 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
             ))}
           </ScrollView>
         </View>
+        {mensagemSucesso !== '' && (
+          <Text style={styles.mensagemSucesso}>{mensagemSucesso}</Text>
+        )}
 
         <Body>
           <FlatList
@@ -283,56 +343,65 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
           onRequestClose={() => setModalNovaDemanda(false)}
         >
           <View style={styles.modalContainer}>
-            {/* Cabeçalho Roxo */}
-            <View style={[styles.modalHeader, { backgroundColor: '#6200ee', paddingVertical: 15, paddingHorizontal: 16 }]}>
+            {/* Cabeçalho Roxo Padrão */}
+            <View
+              style={[
+                styles.modalHeader,
+                { backgroundColor: '#69445D', paddingVertical: 15, paddingHorizontal: 16 },
+              ]}
+            >
               <TouchableOpacity onPress={() => setModalNovaDemanda(false)}>
-                <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' }}>‹ Voltar</Text>
+                <Text style={{ color: '#FFFDFC', fontSize: 16, fontWeight: 'bold' }}>
+                  ‹ Voltar
+                </Text>
               </TouchableOpacity>
-              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' }}>Publicar Demanda</Text>
+              <Text style={{ color: '#FFFDFC', fontSize: 18, fontWeight: 'bold' }}>
+                Publicar Demanda
+              </Text>
               <View style={{ width: 40 }} />
             </View>
 
-
             {/* Formulário de Nova Demanda */}
             <ScrollView style={{ padding: 16 }}>
-              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Título da Demanda</Text>
+              <Text style={styles.label}>Título da Demanda</Text>
               <TextInput
                 placeholder="Ex: Cesta Básica para Família"
                 value={novoTitulo}
                 onChangeText={setNovoTitulo}
-                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+                style={styles.inputBox}
               />
 
-              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Categoria</Text>
+              <Text style={styles.label}>Categoria</Text>
               <TextInput
-                placeholder="Ex: Alimentos, Roupas"
+                placeholder="Ex: Alimentos, Roupas, Casa"
                 value={novaCategoria}
                 onChangeText={setNovaCategoria}
-                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12 }}
+                style={styles.inputBox}
               />
 
-              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Descrição detalhada</Text>
+              <Text style={styles.label}>Descrição detalhada</Text>
               <TextInput
                 placeholder="Descreva a sua necessidade..."
                 value={novaDescricao}
                 onChangeText={setNovaDescricao}
                 multiline
                 numberOfLines={4}
-                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 12, textAlignVertical: 'top' }}
+                style={[styles.inputBox, { height: 100, textAlignVertical: 'top' }]}
               />
 
-              <Text style={{ marginBottom: 4, fontWeight: 'bold' }}>Raio de alcance</Text>
+              <Text style={styles.label}>Raio de alcance</Text>
               <TextInput
                 placeholder="Ex: 2km"
                 value={novoRaio}
                 onChangeText={setNovoRaio}
-                style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 10, marginBottom: 20 }}
+                style={[styles.inputBox, { marginBottom: 20 }]}
               />
 
               <Button
                 mode="contained"
-                onPress={() => setModalNovaDemanda(false)}
-                style={{ marginTop: 10, backgroundColor: '#6200ee' }}
+                onPress={handlePublicar}
+                style={{ marginTop: 10, backgroundColor: '#FF6B5A' }}
+                labelStyle={{ color: '#FFFDFC', fontWeight: 'bold' }}
               >
                 Publicar
               </Button>
@@ -347,51 +416,91 @@ const MuralDemandas = ({ navigation }: { navigation: any }) => {
           onRequestClose={() => setDemandaSelecionada(null)}
         >
           <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
+            <View style={[styles.modalHeader, { backgroundColor: '#69445D' }]}>
               <TouchableOpacity onPress={() => setDemandaSelecionada(null)}>
-                <Text style={styles.modalBackText}>‹ Voltar</Text>
+                <Text style={[styles.modalBackText, { color: '#FFFDFC' }]}>‹ Voltar</Text>
               </TouchableOpacity>
-              <Text style={styles.modalTitle}>Detalhes da Demanda</Text>
+              <Text style={[styles.modalTitle, { color: '#FFFDFC' }]}>
+                Detalhes da Demanda
+              </Text>
               <View style={{ width: 40 }} />
             </View>
 
             {demandaSelecionada && (
               <ScrollView style={{ padding: 16 }}>
-                <Title>{demandaSelecionada.titulo}</Title>
-                <Paragraph style={{ marginVertical: 8 }}>
+                <Title style={styles.detalheTitulo}>{demandaSelecionada.titulo}</Title>
+                <Paragraph style={styles.detalheTexto}>
                   {demandaSelecionada.descricao}
                 </Paragraph>
-                <Paragraph style={{ marginVertical: 4 }}>
+                <Paragraph style={styles.detalheSubtitulo}>
                   Solicitado por: {demandaSelecionada.usuario}
                 </Paragraph>
-                <Paragraph style={{ marginVertical: 4 }}>
+                <Paragraph style={styles.detalheSubtitulo}>
                   Categoria: {demandaSelecionada.categoria}
                 </Paragraph>
 
                 <Button
                   mode="contained"
                   onPress={() => {
+                    const item = demandaSelecionada;
                     setDemandaSelecionada(null);
-                    handleAjudar(demandaSelecionada);
+                    handleAjudar(item);
                   }}
                   style={{ marginTop: 20, backgroundColor: '#FF6B5A' }}
                   labelStyle={{ color: '#FFFDFC' }}
                 >
                   Ajudar
                 </Button>
+                {apenasMinhas && (
+                  confirmarCancelamento ? (
+                    <View style={{ marginTop: 16 }}>
+                      <Text style={{ marginBottom: 10, fontWeight: 'bold', color: '#69445D' }}>
+                        Tem certeza que deseja cancelar esta solicitação?
+                      </Text>
+
+                      <Button
+                        mode="contained"
+                        buttonColor="#FF6B5A"
+                        onPress={() => handleCancelarDemanda(demandaSelecionada)}
+                      >
+                        Sim, cancelar
+                      </Button>
+
+                      <Button
+                        mode="outlined"
+                        textColor="#69445D"
+                        style={{ marginTop: 8, borderColor: '#69445D' }}
+                        onPress={() => setConfirmarCancelamento(false)}
+                      >
+                        Não
+                      </Button>
+
+                    </View>
+                  ) : (
+                    <Button
+                      mode="outlined"
+                      textColor="#FF6B5A"
+                      style={{ marginTop: 12, borderColor: '#FF6B5A' }}
+                      onPress={() => setConfirmarCancelamento(true)}
+                    >
+                      Cancelar solicitação
+                    </Button>
+                  )
+                )}
+
               </ScrollView>
             )}
           </View>
         </Modal>
+
       </Container>
     </Provider>
   );
 };
 
 const styles = StyleSheet.create({
-
   filtrosContainer: {
-    
+
     paddingVertical: 6,
     flexDirection: 'row',
   },
@@ -403,14 +512,14 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   chipFiltroAtivo: {
-    backgroundColor: '#6200EE',
+    backgroundColor: '#69445D',
   },
   textFiltro: {
     color: '#333',
     fontSize: 14,
   },
   textFiltroAtivo: {
-    color: '#FFF',
+    color: '#FFFDFC',
     fontWeight: 'bold',
   },
   filtrosSection: {
@@ -422,17 +531,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#FFFDFC',
     elevation: 1,
-  },
-  chipsScroll: {
-    flexDirection: 'row',
-    marginVertical: 4,
-  },
-  filterChip: {
-    marginRight: 8,
-    backgroundColor: '#EAEAEA',
-  },
-  filterChipAtivo: {
-    backgroundColor: '#69445D',
   },
   list: {
     paddingBottom: 80,
@@ -490,6 +588,9 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
+    width: '100%',
+    maxWidth: 393,
+    alignSelf: 'flex-start',
     backgroundColor: '#FFFDFC',
   },
   modalHeader: {
@@ -502,34 +603,28 @@ const styles = StyleSheet.create({
     borderBottomColor: '#EEE',
   },
   modalBackText: {
-    fontSize: 20,
-    color: '#333',
+    fontSize: 16,
+    color: '#FFFDFC',
     fontWeight: 'bold',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#222',
-  },
-  formContent: {
-    padding: 20,
+    color: '#FFFDFC',
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginTop: 12,
+    fontWeight: 'bold',
+    color: '#4A3E3D',
     marginBottom: 4,
   },
-  inputField: {
-    backgroundColor: '#FFFDFC',
-    marginBottom: 8,
-  },
-  btnPublicar: {
-    marginTop: 28,
-    backgroundColor: '#8E7DBE',
-    paddingVertical: 6,
+  inputBox: {
+    borderWidth: 1,
+    borderColor: '#D8C7D3',
     borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
+    backgroundColor: '#FFFDFC',
   },
   detalheTitulo: {
     fontSize: 22,
@@ -541,12 +636,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     color: '#8E7DBE',
-    marginTop: 16,
+    marginTop: 12,
   },
   detalheTexto: {
     fontSize: 16,
     color: '#333',
     marginTop: 4,
+  },
+  mensagemSucesso: {
+    color: '#2E7D32',
+    backgroundColor: '#E8F5E9',
+    padding: 12,
+    borderRadius: 8,
+    marginHorizontal: 12,
+    marginTop: 8,
+    fontWeight: '600',
   },
 });
 

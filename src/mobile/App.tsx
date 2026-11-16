@@ -8,9 +8,9 @@ import Constants from 'expo-constants';
 const hostUri = Constants.expoConfig?.hostUri;
 if (hostUri) {
     const localIp = hostUri.split(':')[0];
-    const originalFetch = global.fetch;
+    const originalFetch = globalThis.fetch;
 
-    global.fetch = (input, init) => {
+    globalThis.fetch = (input, init) => {
         if (typeof input === 'string' && input.includes('localhost:3000')) {
             input = input.replace('localhost:3000', `${localIp}:3000`);
         }

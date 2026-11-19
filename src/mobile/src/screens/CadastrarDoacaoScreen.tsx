@@ -149,16 +149,19 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       setBairro('');
       setCidade('');
       setEstado('');
+      setTimeout(() => {
 
       if (onItemCadastrado) {
         onItemCadastrado();
       }
 
-    } catch {
-      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
-    } finally {
-      setCarregando(false);
-    }
+    }, 1200);
+  } catch (erro) {
+    console.error('Erro detalhado no fetch:', erro);
+    Alert.alert('Erro', 'Não foi possível conectar ao servidor. Veja a consola.');
+} finally {
+    setCarregando(false);
+}
 
 
   }

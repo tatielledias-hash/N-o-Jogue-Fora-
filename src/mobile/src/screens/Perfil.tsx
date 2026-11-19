@@ -1,4 +1,3 @@
-
 import React, { useCallback, useState } from 'react';
 
 import { API_URL } from '../services/api';
@@ -114,102 +113,6 @@ function formatarTelefone(telefone?: string | null): string {
   }
 
   return telefone.trim();
-}
-
-// SEPARAR O ENDEREÇO SALVO NO BANCO
-function separarEndereco(
-  endereco?: string | null
-): EnderecoSeparado | null {
-  if (!endereco?.trim()) return null;
-
-  let restante = endereco.trim();
-
-  const cepMatch = restante.match(
-    /,\s*CEP:\s*(\d{5}-?\d{3})\s*$/i
-  );
-
-  if (!cepMatch || cepMatch.index === undefined) {
-    return null;
-  }
-
-  const numerosCep = cepMatch[1].replace(/\D/g, '');
-
-  const cep =
-    `${numerosCep.slice(0, 5)}-` +
-    `${numerosCep.slice(5)}`;
-
-  restante = restante.slice(0, cepMatch.index);
-
-  const cidadeMatch = restante.match(
-    /,\s*([^,]+)\s*-\s*([A-Za-z]{2})\s*$/
-  );
-
-  if (!cidadeMatch || cidadeMatch.index === undefined) {
-    return null;
-  }
-
-  const cidade = cidadeMatch[1].trim();
-  const estado = cidadeMatch[2].toUpperCase();
-
-  restante = restante.slice(0, cidadeMatch.index);
-
-  const bairroMatch = restante.match(/,\s*([^,]+)\s*$/);
-
-  if (!bairroMatch || bairroMatch.index === undefined) {
-    return null;
-  }
-
-  const bairro = bairroMatch[1].trim();
-
-  restante = restante.slice(0, bairroMatch.index);
-
-  let complemento = '';
-
-  const complementoMatch = restante.match(
-    /,\s*Complemento:\s*(.+)$/i
-  );
-
-  if (
-    complementoMatch &&
-    complementoMatch.index !== undefined
-  ) {
-    complemento = complementoMatch[1].trim();
-
-    restante = restante.slice(
-      0,
-      complementoMatch.index
-    );
-  }
-
-  const ultimoSeparador = restante.lastIndexOf(',');
-
-  if (ultimoSeparador < 0) return null;
-
-  const rua = restante.slice(0, ultimoSeparador).trim();
-
-  const numero = restante
-    .slice(ultimoSeparador + 1)
-    .trim();
-
-  if (
-    !rua ||
-    !numero ||
-    !bairro ||
-    !cidade ||
-    !estado
-  ) {
-    return null;
-  }
-
-  return {
-    cep,
-    rua,
-    numero,
-    complemento,
-    bairro,
-    cidade,
-    estado,
-  };
 }
 
 // EXIBIR ESTRELAS DA AVALIAÇÃO
@@ -528,7 +431,7 @@ export default function PerfilScreen({
             onPress={onMinhasDoacoes}
             activeOpacity={0.7}
           >
-            <Text style={styles.menuIcone}>♧</Text>
+            <Text style={styles.menuIcone}>♻️</Text>
 
             <Text style={styles.menuTexto}>
               Gerenciar minhas doações
@@ -548,10 +451,11 @@ export default function PerfilScreen({
 
         <View style={styles.divisor} />
 
-        {/* MINHAS SOLICITAÇÕES - ROTA A DEFINIR */}
+        {/* MINHAS SOLICITAÇÕES */}
         <TouchableOpacity
           style={styles.menuItem}
-          onPress={onMinhasSolicitacoes} activeOpacity={0.7}
+          onPress={onMinhasSolicitacoes}
+          activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>♡</Text>
           <Text style={styles.menuTexto}>
@@ -803,7 +707,6 @@ const styles = StyleSheet.create({
     color: '#C62828',
     textAlign: 'center',
   },
-
   badgeNotificacao: {
     minWidth: 22,
     height: 22,
@@ -814,7 +717,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 10,
   },
-
   textoBadge: {
     color: '#FFFFFF',
     fontSize: 11,

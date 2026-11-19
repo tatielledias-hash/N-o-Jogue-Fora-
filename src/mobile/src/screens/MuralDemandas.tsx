@@ -61,15 +61,40 @@ const DEMANDAS_INICIAIS: Demanda[] = [
     localizacao: 'A 3.5km',
     urgencia: 'Média',
   },
+  {
+    id: '3',
+    titulo: 'Cadeira de Sol',
+    descricao: 'Cadeira de sol reclinável para área externa em bom estado.',
+    usuario: 'Mona',
+    categoria: 'Casa',
+    localizacao: 'A 1.5km',
+    urgencia: 'Baixa',
+  },
+  {
+    id: '4',
+    titulo: 'Cama para Pet',
+    descricao: 'Caminha confortável para cachorro de porte pequeno.',
+    usuario: 'Mona',
+    categoria: 'Pet',
+    localizacao: 'A 1.5km',
+    urgencia: 'Média',
+  },
 ];
 
-const MuralDemandas = () => {
+type MuralDemandasProps = {
+  navigation: any;
+  token?: string;
+};
+
+const MuralDemandas = ({ navigation, token }: MuralDemandasProps) => {
   const route = useRoute<any>();
   const apenasMinhas = Boolean(route.params?.apenasMinhas);
 
   // Busca e Filtros
   const [searchQuery, setSearchQuery] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('Todas');
+
+  const [carregando, setCarregando] = useState(false);
 
   // Modal de Publicar Demanda
   const [modalNovaDemanda, setModalNovaDemanda] = useState(false);
@@ -116,7 +141,6 @@ const MuralDemandas = () => {
     carregarDemandas();
   }, []);
 
-
   // Ação ao clicar no botão "Ajudar"
   const handleAjudar = (item: Demanda) => {
     const mensagem = `Deseja entrar em contato com ${item.usuario} para ajudar com "${item.titulo}"?`;
@@ -140,6 +164,7 @@ const MuralDemandas = () => {
       ]);
     }
   };
+
   // Ação para cancelar/remover a solicitação
   const handleCancelarDemanda = async (item: Demanda) => {
     try {
@@ -157,14 +182,24 @@ const MuralDemandas = () => {
     setMensagemSucesso('Solicitação cancelada com sucesso!');
     setTimeout(() => setMensagemSucesso(''), 4000);
   };
-
-  // Filtragem dinâmica
+// Filtragem dinâmica
   const demandasFiltradas = demandas.filter((item) => {
     if (idsCancelados.includes(item.id)) return false;
 
-    if (apenasMinhas && item.usuario !== 'Usuário Atual') {
-      return false;
+    if (apenasMinhas) {
+      const usuarioItem = String(item.usuario || '').trim().toLowerCase();
+      const ehMinha = 
+        usuarioItem === 'mona' || 
+        usuarioItem === 'você' || 
+        usuarioItem === 'usuário atual' || 
+        usuarioItem.includes('mona');
+
+      if (!ehMinha) {
+        return false;
+      }
     }
+  
+  
     const atendeTexto =
       item.titulo.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.descricao.toLowerCase().includes(searchQuery.toLowerCase());
@@ -176,6 +211,7 @@ const MuralDemandas = () => {
     return atendeTexto && atendeCategoria;
   });
 
+  // Função única e unificada para Publicar Demanda
   const handlePublicar = async () => {
     if (!novoTitulo.trim() || !novaDescricao.trim()) {
       if (Platform.OS === 'web') {
@@ -186,46 +222,65 @@ const MuralDemandas = () => {
       return;
     }
 
-    const payload = {
+    const dadosDemanda = {
       titulo: novoTitulo.trim(),
-      categoria: novaCategoria.trim() || 'Geral',
       descricao: novaDescricao.trim(),
-      localizacao: novoRaio.trim() ? `A ${novoRaio.trim()}` : 'Próximo',
+      categoria: novaCategoria.trim() || 'Geral',
+      localizacao: novoRaio.trim() ? `A ${novoRaio.trim()}km` : 'Próximo',
       urgencia: 'Média' as const,
       usuario: 'Usuário Atual',
     };
 
     try {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      setCarregando(true);
 
-      if (response.ok) {
-        const criada = await response.json();
-        const nova: Demanda = {
-          id: String(criada.id || Date.now()),
-          titulo: criada.titulo || payload.titulo,
-          categoria: criada.categoria || payload.categoria,
-          descricao: criada.descricao || payload.descricao,
-          localizacao: criada.localizacao || payload.localizacao,
-          urgencia: criada.urgencia || payload.urgencia,
-          usuario: criada.usuario || payload.usuario,
-        };
-        setDemandas((prev) => [nova, ...prev]);
-      } else {
-        setDemandas((prev) => [{ id: Date.now().toString(), ...payload }, ...prev]);
+      if (token) {
+        const resposta = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(dadosDemanda),
+        });
+
+        if (!resposta.ok) {
+          console.warn('Aviso: Backend não salvou na BD, mas vamos atualizar o ecrã localmente.');
+        }
       }
-    } catch (error) {
-      setDemandas((prev) => [{ id: Date.now().toString(), ...payload }, ...prev]);
-    }
 
-    setModalNovaDemanda(false);
-    setNovoTitulo('');
-    setNovaCategoria('');
-    setNovaDescricao('');
-    setNovoRaio('');
+      const nova: Demanda = {
+        id: Date.now().toString(),
+        ...dadosDemanda,
+      };
+
+      setDemandas([nova, ...demandas]);
+      setModalNovaDemanda(false);
+      setNovoTitulo('');
+      setNovaCategoria('');
+      setNovaDescricao('');
+      setNovoRaio('');
+
+      if (Platform.OS === 'web') {
+        alert('Demanda publicada com sucesso!');
+      } else {
+        Alert.alert('Sucesso', 'Demanda publicada com sucesso!');
+      }
+    } catch (erro) {
+      console.error('Erro ao publicar demanda:', erro);
+      const nova: Demanda = {
+        id: Date.now().toString(),
+        ...dadosDemanda,
+      };
+      setDemandas([nova, ...demandas]);
+      setModalNovaDemanda(false);
+      setNovoTitulo('');
+      setNovaCategoria('');
+      setNovaDescricao('');
+      setNovoRaio('');
+    } finally {
+      setCarregando(false);
+    }
   };
 
   return (
@@ -248,7 +303,6 @@ const MuralDemandas = () => {
             style={styles.searchBar}
           />
 
-          {/* Filtros por Categoria */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -275,6 +329,7 @@ const MuralDemandas = () => {
             ))}
           </ScrollView>
         </View>
+
         {mensagemSucesso !== '' && (
           <Text style={styles.mensagemSucesso}>{mensagemSucesso}</Text>
         )}
@@ -282,7 +337,7 @@ const MuralDemandas = () => {
         <Body>
           <FlatList
             data={demandasFiltradas}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => `${item.id}-${index}`}
             contentContainerStyle={styles.list}
             renderItem={({ item }) => (
               <Card style={styles.card}>
@@ -343,25 +398,14 @@ const MuralDemandas = () => {
           onRequestClose={() => setModalNovaDemanda(false)}
         >
           <View style={styles.modalContainer}>
-            {/* Cabeçalho Roxo Padrão */}
-            <View
-              style={[
-                styles.modalHeader,
-                { backgroundColor: '#69445D', paddingVertical: 15, paddingHorizontal: 16 },
-              ]}
-            >
+            <View style={styles.modalHeader}>
               <TouchableOpacity onPress={() => setModalNovaDemanda(false)}>
-                <Text style={{ color: '#FFFDFC', fontSize: 16, fontWeight: 'bold' }}>
-                  ‹ Voltar
-                </Text>
+                <Text style={styles.modalBackText}>‹ Voltar</Text>
               </TouchableOpacity>
-              <Text style={{ color: '#FFFDFC', fontSize: 18, fontWeight: 'bold' }}>
-                Publicar Demanda
-              </Text>
+              <Text style={styles.modalTitle}>Publicar Demanda</Text>
               <View style={{ width: 40 }} />
             </View>
 
-            {/* Formulário de Nova Demanda */}
             <ScrollView style={{ padding: 16 }}>
               <Text style={styles.label}>Título da Demanda</Text>
               <TextInput
@@ -373,7 +417,7 @@ const MuralDemandas = () => {
 
               <Text style={styles.label}>Categoria</Text>
               <TextInput
-                placeholder="Ex: Alimentos, Roupas, Casa"
+                placeholder="Ex: Alimentos, Roupas, Pet"
                 value={novaCategoria}
                 onChangeText={setNovaCategoria}
                 style={styles.inputBox}
@@ -386,7 +430,7 @@ const MuralDemandas = () => {
                 onChangeText={setNovaDescricao}
                 multiline
                 numberOfLines={4}
-                style={[styles.inputBox, { height: 100, textAlignVertical: 'top' }]}
+                style={[styles.inputBox, { textAlignVertical: 'top' }]}
               />
 
               <Text style={styles.label}>Raio de alcance</Text>
@@ -400,6 +444,8 @@ const MuralDemandas = () => {
               <Button
                 mode="contained"
                 onPress={handlePublicar}
+                loading={carregando}
+                disabled={carregando}
                 style={{ marginTop: 10, backgroundColor: '#FF6B5A' }}
                 labelStyle={{ color: '#FFFDFC', fontWeight: 'bold' }}
               >
@@ -416,28 +462,24 @@ const MuralDemandas = () => {
           onRequestClose={() => setDemandaSelecionada(null)}
         >
           <View style={styles.modalContainer}>
-            <View style={[styles.modalHeader, { backgroundColor: '#69445D' }]}>
+            <View style={styles.modalHeader}>
               <TouchableOpacity onPress={() => setDemandaSelecionada(null)}>
-                <Text style={[styles.modalBackText, { color: '#FFFDFC' }]}>‹ Voltar</Text>
+                <Text style={styles.modalBackText}>‹ Voltar</Text>
               </TouchableOpacity>
-              <Text style={[styles.modalTitle, { color: '#FFFDFC' }]}>
-                Detalhes da Demanda
-              </Text>
+              <Text style={styles.modalTitle}>Detalhes da Demanda</Text>
               <View style={{ width: 40 }} />
             </View>
 
             {demandaSelecionada && (
               <ScrollView style={{ padding: 16 }}>
-                <Title style={styles.detalheTitulo}>{demandaSelecionada.titulo}</Title>
-                <Paragraph style={styles.detalheTexto}>
-                  {demandaSelecionada.descricao}
-                </Paragraph>
-                <Paragraph style={styles.detalheSubtitulo}>
-                  Solicitado por: {demandaSelecionada.usuario}
-                </Paragraph>
-                <Paragraph style={styles.detalheSubtitulo}>
-                  Categoria: {demandaSelecionada.categoria}
-                </Paragraph>
+                <Text style={styles.detalheTitulo}>{demandaSelecionada.titulo}</Text>
+                <Text style={styles.detalheTexto}>{demandaSelecionada.descricao}</Text>
+                
+                <Text style={styles.detalheSubtitulo}>Solicitado por:</Text>
+                <Text style={styles.detalheTexto}>{demandaSelecionada.usuario}</Text>
+
+                <Text style={styles.detalheSubtitulo}>Categoria:</Text>
+                <Text style={styles.detalheTexto}>{demandaSelecionada.categoria}</Text>
 
                 <Button
                   mode="contained"
@@ -447,12 +489,13 @@ const MuralDemandas = () => {
                     handleAjudar(item);
                   }}
                   style={{ marginTop: 20, backgroundColor: '#FF6B5A' }}
-                  labelStyle={{ color: '#FFFDFC' }}
+                  labelStyle={{ color: '#FFFDFC', fontWeight: 'bold' }}
                 >
                   Ajudar
                 </Button>
-                {apenasMinhas && (
-                  confirmarCancelamento ? (
+
+                {apenasMinhas &&
+                  (confirmarCancelamento ? (
                     <View style={{ marginTop: 16 }}>
                       <Text style={{ marginBottom: 10, fontWeight: 'bold', color: '#69445D' }}>
                         Tem certeza que deseja cancelar esta solicitação?
@@ -474,7 +517,6 @@ const MuralDemandas = () => {
                       >
                         Não
                       </Button>
-
                     </View>
                   ) : (
                     <Button
@@ -485,14 +527,11 @@ const MuralDemandas = () => {
                     >
                       Cancelar solicitação
                     </Button>
-                  )
-                )}
-
+                  ))}
               </ScrollView>
             )}
           </View>
         </Modal>
-
       </Container>
     </Provider>
   );
@@ -500,7 +539,6 @@ const MuralDemandas = () => {
 
 const styles = StyleSheet.create({
   filtrosContainer: {
-
     paddingVertical: 6,
     flexDirection: 'row',
   },
@@ -589,8 +627,6 @@ const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
     width: '100%',
-    maxWidth: 393,
-    alignSelf: 'flex-start',
     backgroundColor: '#FFFDFC',
   },
   modalHeader: {
@@ -598,7 +634,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 15,
+    backgroundColor: '#69445D',
     borderBottomWidth: 1,
     borderBottomColor: '#EEE',
   },

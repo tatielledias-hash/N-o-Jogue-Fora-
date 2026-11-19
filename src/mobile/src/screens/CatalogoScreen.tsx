@@ -28,21 +28,30 @@ type Item = {
     nome?: string;
     nome_categoria?: string;
   };
+    distancia_estimada?: string | null;
 };
 
-export default function CatalogoScreen({ navigation, token }: any) {
+export default function CatalogoScreen({ navigation, route, token }: any) {
   const [itens, setItens] = useState<Item[]>([]);
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
 
   const [pesquisa, setPesquisa] = useState('');
   const [tipoSelecionado, setTipoSelecionado] = useState('TODOS');
-  const [categoriaSelecionada, setCategoriaSelecionada] = useState(0);
+  const [categoriaSelecionada, setCategoriaSelecionada] = useState(
+  route?.params?.categoriaInicial ?? 0
+);
+
+useEffect(() => {
+  setCategoriaSelecionada(route?.params?.categoriaInicial ?? 0);
+}, [route?.params?.categoriaInicial]);
 
   async function carregarItens() {
     try {
       setBuscando(true);
       setErro('');
+
+      console.log('Token recebido no catálogo:', token ? 'EXISTE' : 'NÃO EXISTE');
 
       const resposta = await fetch('http://localhost:3000/itens', {
         headers: { Authorization: `Bearer ${token}` },
@@ -53,6 +62,7 @@ export default function CatalogoScreen({ navigation, token }: any) {
       }
 
       const dados = await resposta.json();
+      console.log('Itens recebidos no catálogo:', dados);
       setItens(dados);
     } catch (error) {
       setErro('Não foi possível conectar ao servidor.');
@@ -122,8 +132,13 @@ export default function CatalogoScreen({ navigation, token }: any) {
             mode={tipoSelecionado === tipo ? 'contained' : 'outlined'}
             onPress={() => setTipoSelecionado(tipo)}
             compact
+            labelStyle={{ fontSize: 11 }}
           >
-            {tipo === 'TODOS' ? 'Todos' : tipo}
+            {tipo === 'TODOS'
+            ? 'Todos'
+            : tipo === 'ALIMENTO'
+            ? 'Alimento'
+            : 'Objeto'}
           </Button>
         ))}
       </View>
@@ -132,12 +147,14 @@ export default function CatalogoScreen({ navigation, token }: any) {
 
       <View style={styles.filtros}>
         {[
-          { id: 0, nome: 'Todas' },
-          { id: 1, nome: 'Roupas' },
-          { id: 2, nome: 'Alimentos' },
-          { id: 3, nome: 'Eletrônicos' },
-          { id: 4, nome: 'Outros' },
-        ].map((categoria) => (
+           { id: 0, nome: 'Todas' },
+           { id: 1, nome: 'Alimentos' },
+           { id: 2, nome: 'Casa' },
+           { id: 3, nome: 'Roupas' },
+           { id: 4, nome: 'Pet' },
+           { id: 5, nome: 'Higiene' },
+           { id: 6, nome: 'Outros' },
+         ].map((categoria) => (
           <Button
             key={categoria.id}
             mode={
@@ -147,6 +164,7 @@ export default function CatalogoScreen({ navigation, token }: any) {
             }
             onPress={() => setCategoriaSelecionada(categoria.id)}
             compact
+            labelStyle={{ fontSize: 11 }}
           >
             {categoria.nome}
           </Button>
@@ -184,6 +202,11 @@ export default function CatalogoScreen({ navigation, token }: any) {
                 <Text style={styles.tituloCard} numberOfLines={1}>
                   {item.titulo}
                 </Text>
+                {item.distancia_estimada ? (
+                <Text style={styles.descricaoCard}>
+                Distância: {item.distancia_estimada}
+               </Text>
+              ) : null}
 
                 <Text style={styles.categoriaCard} numberOfLines={1}>
                   {nomeCategoria(item)}
@@ -241,18 +264,19 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
   },
-  subtitulo: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    marginTop: 8,
-  },
-  filtros: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
-  },
+ subtitulo: {
+  fontSize: 13,
+  fontWeight: 'bold',
+  color: '#69445D',
+  marginBottom: 5,
+  marginTop: 5,
+},
+filtros: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: 5,
+  marginBottom: 7,
+},
   card: {
     width: '100%',
     flexDirection: 'row',

@@ -10,8 +10,10 @@ import {
   ActivityIndicator,
   StyleSheet,
   Image,
+  Platform,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 type Props = {
   token: string;
@@ -34,6 +36,18 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
   const [estadoConservacao, setEstadoConservacao] = useState('');
   const [condicao, setCondicao] = useState('');
   const [dataValidade, setDataValidade] = useState('');
+  const [mostrarCalendario, setMostrarCalendario] = useState(false);
+  const selecionarData = (event: any, dataSelecionada?: Date) => {
+  setMostrarCalendario(false);
+
+  if (dataSelecionada) {
+    const dia = String(dataSelecionada.getDate()).padStart(2, '0');
+    const mes = String(dataSelecionada.getMonth() + 1).padStart(2, '0');
+    const ano = dataSelecionada.getFullYear();
+
+    setDataValidade(`${dia}-${mes}-${ano}`);
+  }
+};
   const [foto, setFoto] = useState('');
 
   const [categoria, setCategoria] = useState('');
@@ -79,8 +93,10 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       condicao:
         tipoItem === 'OBJETO' ? condicao || undefined : undefined,
 
-      data_validade:
-        tipoItem === 'ALIMENTO' ? dataValidade || undefined : undefined,
+     data_validade:
+       tipoItem === 'ALIMENTO' && dataValidade.length === 10
+     ? dataValidade.split('-').reverse().join('-')
+     : undefined,
 
       foto: foto || undefined,
       id_categoria: Number(categoria),
@@ -338,7 +354,76 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       {categoria === '1' || categoria === '5' ? (
         <>
           {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
-          {campo('Data de validade (AAAA-MM-DD)', dataValidade, setDataValidade)}
+        <View style={styles.grupo}>
+  <Text style={styles.label}>Data de validade (DD-MM-AAAA)</Text>
+
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <TextInput
+      style={[styles.input, { flex: 1 }]}
+      value={dataValidade}
+      onChangeText={(texto) => {
+        const numeros = texto.replace(/\D/g, '').slice(0, 8);
+
+        const formatada =
+          numeros.length <= 2
+            ? numeros
+            : numeros.length <= 4
+              ? `${numeros.slice(0, 2)}-${numeros.slice(2)}`
+              : `${numeros.slice(0, 2)}-${numeros.slice(2, 4)}-${numeros.slice(4)}`;
+
+        setDataValidade(formatada);
+      }}
+      placeholder="DD-MM-AAAA"
+      placeholderTextColor="#999"
+      keyboardType="numeric"
+      maxLength={10}
+    />
+
+    {Platform.OS === 'web' ? (
+  <input
+    type="date"
+    value={
+      dataValidade.length === 10
+        ? dataValidade.split('-').reverse().join('-')
+        : ''
+    }
+    onChange={(event) => {
+      const partes = event.target.value.split('-');
+      if (partes.length === 3) {
+        setDataValidade(`${partes[2]}-${partes[1]}-${partes[0]}`);
+      }
+    }}
+    style={{
+      width: 48,
+      height: 48,
+      border: 'none',
+      borderRadius: 8,
+      cursor: 'pointer',
+    }}
+  />
+) : (
+  <TouchableOpacity
+    onPress={() => setMostrarCalendario(true)}
+    style={{
+      backgroundColor: '#69445D',
+      padding: 12,
+      borderRadius: 8,
+    }}
+  >
+    <Text style={{ fontSize: 22 }}>📅</Text>
+  </TouchableOpacity>
+)}
+  </View>
+
+  {mostrarCalendario && (
+    <DateTimePicker
+      value={new Date()}
+      mode="date"
+      display="default"
+      onChange={selecionarData}
+    />
+  )}
+</View>
         </>
       ) : (
         campo('Condição do item', condicao, setCondicao)

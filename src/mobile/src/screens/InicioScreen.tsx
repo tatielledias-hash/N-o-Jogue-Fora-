@@ -54,12 +54,14 @@ type Props = BottomTabScreenProps<AbasPrincipais, 'Inicio'> & {
   token: string;
 };
 
-const categorias = [
+  const categorias = [
   { id: 0, nome: 'Todas' },
-  { id: 2, nome: 'Alimentos' },
-  { id: 1, nome: 'Roupas' },
-  { id: 3, nome: 'Eletrônicos' },
-  { id: 4, nome: 'Outros' },
+  { id: 1, nome: 'Alimentos' },
+  { id: 2, nome: 'Casa' },
+  { id: 3, nome: 'Roupas' },
+  { id: 4, nome: 'Pet' },
+  { id: 5, nome: 'Higiene' },
+  { id: 6, nome: 'Outros' },
 ];
 
 export default function InicioScreen({

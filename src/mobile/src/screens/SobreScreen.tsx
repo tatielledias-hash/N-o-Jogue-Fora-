@@ -1,65 +1,38 @@
-import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
+import React from 'react';
+import { StyleSheet, View, FlatList } from 'react-native';
+import { Text, Card } from 'react-native-paper';
 import { cores } from '../theme/tema';
 
-export default function SobreScreen() {
+export default function MinhasSolicitacoesScreen() {
+    const solicitacoes = [
+        { id: '1', titulo: 'Mesa de Jardim', status: 'Pendente', data: '16/11/2026' },
+    ];
+
     return (
         <View style={styles.container}>
-            <View style={styles.detalhe} />
-
-            <Text variant="headlineSmall" style={styles.titulo}>
-                Compartilhar faz a diferença
-            </Text>
-
-            <Text variant="bodyLarge" style={styles.texto}>
-                Um aplicativo para doar alimentos e objetos,
-                reduzir o desperdício e ajudar outras pessoas.
-            </Text>
-
-            <View style={styles.destaque}>
-                <Text variant="titleMedium" style={styles.titulo}>
-                    Dê um novo destino ao que você não usa.
-                </Text>
-
-                <Text variant="bodyMedium" style={styles.texto}>
-                    Juntos, podemos construir uma comunidade
-                    mais solidária.
-                </Text>
-            </View>
+            <Text variant="headlineSmall" style={styles.header}>Minhas Solicitações</Text>
+            <FlatList
+                data={solicitacoes}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                    <Card style={styles.card}>
+                        <Card.Content>
+                            <Text variant="titleMedium" style={styles.titulo}>{item.titulo}</Text>
+                            <Text variant="bodyMedium" style={styles.status}>Status: {item.status}</Text>
+                            <Text variant="bodySmall" style={styles.data}>Data: {item.data}</Text>
+                        </Card.Content>
+                    </Card>
+                )}
+            />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        padding: 24,
-        gap: 24,
-    },
-    detalhe: {
-        width: 64,
-        height: 8,
-        backgroundColor: cores.coral,
-        borderRadius: 4,
-        alignSelf: 'center',
-    },
-    titulo: {
-        textAlign: 'center',
-        color: cores.roxo,
-        fontWeight: 'bold',
-    },
-    texto: {
-        textAlign: 'center',
-        color: cores.roxo,
-        lineHeight: 26,
-    },
-    destaque: {
-        backgroundColor: cores.pessego,
-        padding: 24,
-        borderRadius: 16,
-        borderLeftWidth: 5,
-        borderLeftColor: cores.lilas,
-        gap: 12,
-    },
+    container: { flex: 1, padding: 20, backgroundColor: '#f5f5f5', paddingTop: 60 },
+    header: { fontWeight: 'bold', marginBottom: 20, color: cores.roxo, textAlign: 'center' },
+    card: { backgroundColor: '#fff', marginBottom: 15, borderRadius: 12 },
+    titulo: { fontWeight: 'bold', color: cores.roxo },
+    status: { color: '#666', marginTop: 4 },
+    data: { color: '#999', marginTop: 4 },
 });

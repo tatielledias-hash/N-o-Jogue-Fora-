@@ -24,6 +24,7 @@ import GeradorQRCodeScreen from '../screens/GeradorQRCode';
 import DetalhesResgateScreen from '../screens/DetalhesResgateScreen';
 import HistoricoScreen from '../screens/HistoricoScreen';
 import EditarDoacaoScreen from '../screens/EditarDoacaoScreen';
+import MinhasSolicitacoesScreen from '../screens/MinhasSolicitacoesScreen';
 import MinhasDoacoesScreen from '../screens/MinhasDoacoesScreen';
 
 import LoginScreen from '../screens/Login';
@@ -72,6 +73,7 @@ export type Rotas = {
     nomeUsuario?: string;
   };
   MinhasDoacoes: undefined;
+  MinhasSolicitacoes: undefined;
   Historico: undefined;
   Catalogo: {
     categoriaInicial?: number;
@@ -172,7 +174,7 @@ function MainTabsNavigator({ token, onSair }: MainTabsProps) {
           headerShown: true,
         }}
       >
-        {({ navigation }) => {
+        {({ navigation }: { navigation: any }) => {
           const stackNavigation = navigation.getParent() as
             | NativeStackNavigationProp<Rotas>
             | undefined;
@@ -190,13 +192,9 @@ function MainTabsNavigator({ token, onSair }: MainTabsProps) {
               onMinhasDoacoes={() => {
                 stackNavigation?.navigate('MinhasDoacoes');
               }}
-
               onMinhasSolicitacoes={() => {
-                stackNavigation?.navigate('MainTabs', {
-                  screen: 'MuralDemandas',
-                  params: { apenasMinhas: true },
-                });
-              }}
+             stackNavigation?.navigate('MinhasSolicitacoes');
+           }}
             />
           );
         }}
@@ -263,7 +261,17 @@ export default function AppNavigator() {
               }}
             />
 
-            {/* MINHAS DOAÇÕES */}
+            {/* MINHAS DOAÇÕES / SOLICITAÇÕES */}
+            <Stack.Screen
+              name="MinhasSolicitacoes"
+              options={{
+                title: 'Minhas Solicitações',
+                headerShown: true,
+              }}
+            >
+              {() => <MinhasSolicitacoesScreen />}
+            </Stack.Screen>
+
             <Stack.Screen
               name="MinhasDoacoes"
               options={{
@@ -307,22 +315,6 @@ export default function AppNavigator() {
                   onItemCadastrado={() => {
                     navigation.goBack();
                   }}
-                />
-              )}
-            </Stack.Screen>
-
-            <Stack.Screen
-              name="EditarDoacao"
-              options={{
-                title: 'Editar doação',
-                headerShown: true,
-              }}
-            >
-              {({ navigation, route }) => (
-                <EditarDoacaoScreen
-                  token={sessao.access_token}
-                  id_item={route.params.id_item}
-                  onVoltar={() => navigation.goBack()}
                 />
               )}
             </Stack.Screen>

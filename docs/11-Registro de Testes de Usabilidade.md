@@ -6,15 +6,12 @@ O registro de testes de usabilidade é um documento onde são coletadas e organi
 ## Perfil dos usuários que participaram do teste
 
 
-*(A ser preenchido pela equipe de desenvolvimento após a aplicação dos testes com os voluntários)*
-
-
 - **Usuário 1:** (idade, escolaridade, conhecimento tecnológico)
-- **Usuário 2:** 
-- **Usuário 3:** 
-- **Usuário 4:** 
-- **Usuário 5:** 
-- **Usuário 6:** 
+- **Usuário 2:** (idade, escolaridade, conhecimento tecnológico)
+- **Usuário 3:** (idade, escolaridade, conhecimento tecnológico)
+- **Usuário 4:** (idade, escolaridade, conhecimento tecnológico)
+- **Usuário 5:** 31 anos, superior completo, conhecimento tecnológico avançado
+- **Usuário 6:** (idade, escolaridade, conhecimento tecnológico)
 
 
 ---
@@ -39,9 +36,9 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O processo é concluído de forma ágil e sem necessidade de auxílio.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 1 | | | | | |
+| Usuário 1 | | | | | | |
 
 
 <br>
@@ -60,9 +57,9 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O item é publicado e exibe corretamente o selo de urgência na listagem do catálogo.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 2 | | | | | |
+| Usuário 2 | | | | | | |
 
 
 <br>
@@ -82,9 +79,9 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - A distância estimada é exibida de forma clara na tela de detalhes do item.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 3 | | | | | |
+| Usuário 3 | | | | | | |
 
 
 <br>
@@ -104,9 +101,9 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O saldo de fichas do usuário é atualizado corretamente no perfil após a confirmação.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 4 | | | | | |
+| Usuário 4 | | | | | | |
 
 
 <br>
@@ -125,9 +122,9 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - A tela exibe uma mensagem clara de sucesso informando que a doação foi concluída.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 5 | | | | | |
+| Usuário 5 | 16s | 5 | Sim | 0 | Processo fácil, porém o perfil do recebedor não obteve um retorno | [Vídeo Cenário 5](<videos/Vídeo Cenário 5.mp4>) |
 
 
 <br>
@@ -147,18 +144,15 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O pedido é publicado com sucesso e fica visível na listagem de solicitações.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** |
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 6 | | | | | |
+| Usuário 6 | | | | | | |
 
 
 ---
 
 
 ## Relatório dos testes de usabilidade 
-
-
-*(Esta seção será preenchida pela equipe após a realização dos testes e tabulação dos dados)*
 
 
 O relatório de testes de usabilidade apresenta a análise compilada dos testes realizados, identificação de problemas, propostas de correção e melhorias na interface do sistema.
@@ -173,19 +167,26 @@ A partir do acompanhamento dos 6 cenários de testes individuais realizados, os 
 - **Taxa de Conclusão Geral das Tarefas:** [X]% *(Calculado como: Tarefas concluídas com sucesso ÷ 6 cenários testados × 100)*
 - **Tempo Médio de Execução por Cenário:** [X] segundos *(Soma do tempo de todos os cenários ÷ 6)*
 - **Total de Erros/Impasses Mapeados:** [X] ocorrências *(Soma dos erros registrados ao longo das 6 etapas)*
-- **Índice de Facilidade Percebida:** [X] / 5 *(Média das notas de facilidade atribuídas pelos usuários ao final dos testes)*
 
 
 ### Análise Qualitativa e Padrões Identificados
-- **Principais Dificuldades Enfrentadas:** *(A preencher)*
-- **Tarefas Concluídas sem Problemas vs. Com Falhas:** *(A preencher)*
-- **Sugestões de Melhorias (Interface, Navegação e Acessibilidade):** *(A preencher)*
+- **Principais Dificuldades Enfrentadas:**
+  * Cenário 5: o recebedor não recebeu nenhum retorno visual ou redirecionamento automático na tela após a validação.
+- **Tarefas Concluídas sem Problemas vs. Com Falhas:**
+  * Cenário 5: a validação pelo lado do doador foi concluída com rapidez e sem erros de operação, mas o fluxo apresentou falha de feedback na interface do recebedor.
+- **Sugestões de Melhorias (Interface, Navegação e Acessibilidade):**
+  * Cenário 5: implementar mensagem clara de confirmação e redirecionamento automático para o recebedor ao concluir a leitura do QR Code.
 
 
 ### Plano de Ação e Matriz de Prioridade
-- **Problemas Críticos (Impedem o uso):** *(A preencher)*
-- **Problemas Moderados (Dificultam o uso, mas não impedem):** *(A preencher)*
-- **Problemas Leves (Melhorias estéticas e de fluxo):** *(A preencher)*
+- **Problemas Críticos (Impedem o uso):**
+  * 
+- **Problemas Moderados (Dificultam o uso, mas não impedem):**
+  * Cenário 5: ausência de retorno visual e redirecionamento automático na tela do recebedor após a leitura do código, gerando dúvida sobre a conclusão da entrega.
+- **Problemas Leves (Melhorias estéticas e de fluxo):** 
+  * 
 
 
 ### Conclusão e Próximos Passos
+
+O fluxo de validação por QR Code demonstrou ser intuitivo e ágil na operação de leitura pelo doador (16s e zero erros). Para a próxima iteração, a equipe priorizará a sincronização do feedback visual para o recebedor após a confirmação da entrega.

@@ -86,14 +86,6 @@ export default function GeradorQRCode({ navigation, route }) {
 
       <Pressable
         accessibilityRole="button"
-        onPress={abrirLeitor}
-        style={styles.botaoPrincipal}
-      >
-        <Text style={styles.textoBotaoPrincipal}>Abrir leitor de QR Code</Text>
-      </Pressable>
-
-      <Pressable
-        accessibilityRole="button"
         onPress={() => navigation.goBack()}
         style={styles.botaoSecundario}
       >

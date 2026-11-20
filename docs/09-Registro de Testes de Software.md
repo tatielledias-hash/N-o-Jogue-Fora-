@@ -155,11 +155,11 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | :--- | :--- |
 | **Requisitos Associados** | **RF-014** - O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. |
 | **Objetivo do Teste** | Validar a leitura de QR Code da câmera para concluir a entrega presencial do item. |
-| **Passos** | - O doador gera/exibe o QR Code na tela do dispositivo<br>- O recebedor abre a ferramenta de leitor de QR Code no aplicativo<br>- Apontar a câmera do dispositivo para o QR Code para efetuar a leitura |
+| **Passos** | - O recebedor gera/exibe o QR Code na tela do dispositivo<br>- O doador abre a ferramenta de leitor de QR Code no aplicativo<br>- Apontar a câmera do dispositivo para o QR Code para efetuar a leitura |
 | **Critério de Êxito** | - A câmera reconhece o QR Code.<br>- O status do resgate/doação muda automaticamente para "Concluído". |
-| **Registro de Evidência** | Vídeo CT-11 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-11](<videos/Vídeo CT-11.mp4>) |
+| **Erro Identificado** | - O recebedor só consegue visualizar o QR Code no momento do resgate.<br> - O recebedor não recebe nenhuma mensagem de conclusão no momento da leitura, fica na página do QR Code. |
+| **Correção** | - Inclusão das solicitações do recebedor em “Minhas Solicitações” e opção para visualizar resgate no histórico.<br> - Redirecionamento do recebedor ao concluir a leitura do QR Code.<br> |
 
 
 <br>
@@ -185,9 +185,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Garantir o crédito automático de fichas ao doador assim que o resgate for confirmado pela leitura do QR Code. |
 | **Passos** | - Concluir a entrega de um item utilizando o QR Code (conforme CT11)<br>- Acessar o perfil da conta do doador<br>- Consultar o extrato de fichas |
 | **Critério de Êxito** | - O saldo do doador é incrementado com a quantidade de fichas correspondente após a conclusão da doação. |
-| **Registro de Evidência** | Vídeo CT-13 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-13](<videos/Vídeo CT-13.mp4>) |
+| **Erro Identificado** | - No CT11 foi identificado que o recebedor teve a ficha debitada antes da conclusão do resgate.<br> - Histórico sem registro das 10 fichas de criação da conta. |
+| **Correção** | - Ajustar a lógica do débito de fichas para após a conclusão do resgate.<br> - Incluir histórico das 10 fichas iniciais.<br> - Seria interessante o clique nas fichas do perfil já redirecionar para o histórico |
 
 
 <br>
@@ -213,18 +213,17 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 ### Análise dos Resultados e Desempenho
 
 
-*(A ser detalhado pela equipe pós-execução)*
-
-
 Nesta seção, o grupo apresenta os resultados consolidados da execução dos testes funcionais na aplicação móvel desenvolvida:
 
 
 * **Pontos Fortes Identificados:**
-  * (A preencher)
+  * Leitura funcional do QR Code pela câmera do doador e atualização imediata do status da doação para "Concluído". 
+  * Crédito automático da recompensa em fichas ao doador após a validação da entrega.
 
 
 * **Fragilidades e Pontos Fracos:**
-  * (A preencher)
+  * Debitação antecipada de fichas no ato da solicitação, antes da entrega física ser concluída.
+  * Falta de acesso posterior ao QR Code pelo recebedor e ausência de feedback/redirecionamento após a leitura.
 
 
 ---
@@ -233,13 +232,10 @@ Nesta seção, o grupo apresenta os resultados consolidados da execução dos te
 ### Principais Falhas Detectadas e Impactos
 
 
-*(A ser preenchido pela equipe com casos reais observados nos testes)*
-
-
-* **Falha 1:** *(A preencher)*.
-  * **Impacto:** (A preencher)
-* **Falha 2:** *(A preencher)*.
-  * **Impacto:** (A preencher)
+* **Falha 1:** *Débito imediato de fichas antes da conclusão do resgate e ausência de registro das 10 fichas iniciais no histórico (CT11/CT13)*.
+  * **Impacto:** Gera inconsistência financeira e dificulta a conferência do saldo real pelo usuário.
+* **Falha 2:** *Impossibilidade de reabrir o QR Code após sair da tela inicial de resgate e ausência de aviso/redirecionamento ao concluir a leitura (CT11)*.
+  * **Impacto:** Pode inviabilizar a entrega presencial caso o recebedor feche o app e gera insegurança por falta de confirmação visual.
 
 
 ---
@@ -252,13 +248,15 @@ Com base nos problemas identificados durante a bateria de testes, a equipe plane
 
 
 1. **Ajustes no Código e Regras de Negócio:**
-   * (A preencher)
+   * Transferir o débito de fichas do recebedor para o momento da confirmação do QR Code.
+   *Registrar automaticamente as 10 fichas iniciais de cadastro no histórico de transações. 
 
 
 2. **Aprimoramento da Interface e Usabilidade:**
-   * (A preencher)
+   * Adicionar as solicitações do recebedor em "Minhas Solicitações" com opção para reexibir o QR Code e ver o histórico.
+   * Implementar feedback visual e redirecionamento automático na tela do recebedor após a leitura do QR Code.
+   * Tornar o indicador de fichas no perfil clicável para abrir diretamente o extrato.
 
 
 3. **Ganhos e Otimizações de Desempenho:**
-   * (A preencher)
-
+   * Sincronizar automaticamente o status do resgate entre doador e recebedor em tempo real, eliminando recarregamentos manuais. 

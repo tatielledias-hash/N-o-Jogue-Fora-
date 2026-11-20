@@ -126,7 +126,7 @@ Os testes funcionais a serem realizados na aplicação são descritos a seguir.
 | :--- | :--- |
 | **Requisitos Associados** | **RF-014** - O sistema deve disponibilizar uma ferramenta de leitura de QR Code utilizando a câmera do dispositivo, permitindo validar e confirmar o resgate ou a entrega de um item doado. |
 | **Objetivo do Teste** | Validar a leitura de QR Code da câmera para concluir a entrega presencial do item. |
-| **Passos** | - O doador gera/exibe o QR Code na tela do dispositivo<br>- O recebedor abre a ferramenta de leitor de QR Code no aplicativo<br>- Apontar a câmera do dispositivo para o QR Code para efetuar a leitura |
+| **Passos** | - O recebedor gera/exibe o QR Code na tela do dispositivo<br>- O doador abre a ferramenta de leitor de QR Code no aplicativo<br>- Apontar a câmera do dispositivo para o QR Code para efetuar a leitura |
 | **Critério de Êxito** | - A câmera reconhece o QR Code.<br>- O status do resgate/doação muda automaticamente para "Concluído". |
 
 

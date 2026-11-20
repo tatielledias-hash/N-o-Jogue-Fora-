@@ -37,7 +37,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 1 | | | | | | |
 
 
@@ -58,7 +58,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 2 | | | | | | |
 
 
@@ -80,7 +80,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 3 | | | | | | |
 
 
@@ -102,7 +102,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 4 | | | | | | |
 
 
@@ -123,7 +123,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 5 | 16s | 5 | Sim | 0 | Processo fácil, porém o perfil do recebedor não obteve um retorno | [Vídeo Cenário 5](<videos/Vídeo Cenário 5.mp4>) |
 
 
@@ -145,7 +145,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Usuário 6 | | | | | | |
 
 

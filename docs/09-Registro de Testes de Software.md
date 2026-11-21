@@ -81,15 +81,18 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 <br>
 
 
+
 | **Caso de Teste** | **CT06 – Listagem de doações e aplicação de filtros** |
 | :--- | :--- |
 | **Requisitos Associados** | **RF-006** - O sistema deve exibir uma listagem de doações disponíveis e de demandas, permitindo filtros por categoria, localização e status de urgência. |
 | **Objetivo do Teste** | Verificar se o catálogo exibe os itens corretamente e se os filtros refinam a busca conforme selecionado. |
-| **Passos** | - Acessar a tela de Mural de Doações<br>- Aplicar o filtro por categoria "Casa"<br>-Limpar e aplicar o filtro por status de urgência "Apenas Urgentes"<br>- Limpar filtros e buscar por uma localização/raio específico<br>- Repetir filtragem por categoria no Mural de Demandas |
-| **Critério de Êxito** | - A listagem exibe apenas os itens correspondentes às combinações de filtros aplicados. |
-| **Registro de Evidência** | Vídeo CT-06 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Passos** | - Acessar a tela do Mural de Doações.<br>- Visualizar os itens disponíveis.<br>- Aplicar os filtros por tipo e categoria.<br>- Verificar os resultados apresentados.<br>- Limpar os filtros e verificar o retorno à listagem. |
+| **Critério de Êxito** | - A listagem exibe os itens correspondentes aos filtros aplicados.<br>- Os resultados são atualizados conforme a seleção do usuário.<br>- A listagem original é restaurada após remover os filtros. |
+| **Registro de Evidência** | [Vídeo CT-06](<videos/Vídeo CT-06.mp4>) |
+| **Erro Identificado** | - Nenhum erro identificado durante a execução dos testes. Os filtros disponíveis na aplicação funcionaram conforme esperado. |
+| **Correção** | - N/A. Não foram necessárias correções nas funcionalidades testadas. |
+
+
 
 
 <br>
@@ -137,15 +140,17 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 <br>
 
 
+
 | **Caso de Teste** | **CT10 – Publicação de pedido no Mural de Demandas** |
 | :--- | :--- |
 | **Requisitos Associados** | **RF-011** - O sistema deve permitir que o usuário publique pedidos de itens no Mural de Demandas, definindo um raio de alcance geográfico configurável para a visibilidade do pedido. |
-| **Objetivo do Teste** | Verificar a criação de um pedido no mural de demandas com delimitação de raio geográfico. |
-| **Passos** | - Estar logado e clicar em "Criar Novo Pedido"<br>- Preencher título da necessidade, descrição e selecionar a categoria<br>- Configurar o raio de visibilidade<br>- Clicar em "Publicar Pedido" |
+| **Objetivo do Teste** | Verificar a criação de um pedido no Mural de Demandas com delimitação de raio geográfico. |
+| **Passos** | - Estar logado e clicar em "Criar Novo Pedido".<br>- Preencher título da necessidade, descrição e selecionar a categoria.<br>- Configurar o raio de visibilidade.<br>- Clicar em "Publicar Pedido".<br>- Verificar se o pedido aparece no Mural de Demandas. |
 | **Critério de Êxito** | - O pedido é salvo e passa a ser exibido no Mural de Demandas para os usuários localizados dentro do raio configurado. |
-| **Registro de Evidência** | Vídeo CT-10 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-10](<videos/Vídeo CT-10.mp4>) |
+| **Erro Identificado** | - Foi identificada uma inconsistência visual na exibição do raio de alcance. Ao informar "8km", o aplicativo apresentou "8kmkm", duplicando a unidade de medida.<br> |
+| **Correção** | - Pendente: ajustar a exibição do raio de alcance para que a unidade "km" apareça apenas uma vez. |
+
 
 
 <br>

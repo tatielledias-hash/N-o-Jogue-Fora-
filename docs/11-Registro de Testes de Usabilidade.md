@@ -103,7 +103,7 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
 
 | **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 4 | | | | | | |
+| Usuário 4 |20s | 10|sim | 0|A mensagem avisando sobre o desconto de 1 ficha antes de confirmar ficou bem clara, consegui concluir a solicitação sem dificuldade e conferi no perfil que o saldo foi atualizado corretamente." |[Video Cenario 4](< videos/Video%20CT12%20-%20CT14.mp4>)|
 
 
 <br>

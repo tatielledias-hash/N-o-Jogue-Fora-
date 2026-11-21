@@ -175,26 +175,37 @@ A partir do acompanhamento dos 6 cenários de testes individuais, os dados serã
 
 - **Principais Dificuldades Enfrentadas:**
   - Cenário 5: o recebedor não recebeu nenhum retorno visual ou redirecionamento automático na tela após a validação do QR Code, dificultando a identificação da conclusão do processo.
+  - No Cenário 4, o fluxo funcional de solicitação com débito de 1 ficha e atualização do saldo no perfil ocorreu sem travamentos (20s, 10 cliques e 0 erros), mas observou-se desvio de layout na tela "Solicitar resgate" (presença de placeholder 300 x 300 no topo e caixas cinzas em blocos de leitura).   
+ 
+    
 
 - **Tarefas Concluídas sem Problemas vs. Com Falhas:**
   - Cenário 3: a navegação pelo catálogo de doações e a aplicação dos filtros disponíveis ocorreram corretamente. A listagem foi atualizada conforme as opções selecionadas, sem erros identificados durante a execução dessas funcionalidades.
   - Cenário 5: a validação pelo lado do doador foi concluída com rapidez e sem erros de operação, mas o fluxo apresentou falha de feedback na interface do recebedor.
   - Cenário 6: o usuário conseguiu preencher o formulário, publicar a demanda e visualizar o pedido no Mural de Demandas. O aplicativo apresentou uma mensagem de confirmação de sucesso. Apesar da conclusão da tarefa, foi identificada uma inconsistência visual na apresentação do raio de alcance, exibido como "8kmkm".
+  - No Cenário 4, a tarefa foi concluída (sim) com 0 erros funcionais na conclusão da solicitação e na atualização do saldo, embora tenha sido registrada uma inconsistência visual/estética na tela "Solicitar resgate"
 
 - **Sugestões de Melhorias (Interface, Navegação e Acessibilidade):**
   - Cenário 5: implementar mensagem clara de confirmação e redirecionamento automático para o recebedor ao concluir a leitura do QR Code.
   - Cenário 6: ajustar a apresentação do raio de alcance para evitar a duplicação da unidade "km", garantindo que a informação seja exibida corretamente ao usuário.
+  - **Cenario 4**
+   - Interface: Padronização visual na tela "Solicitar resgate": substituir o bloco placeholder 300 x 300 no topo por imagem válida do item (ou tratamento visual adequado quando não houver imagem) e ajustar as caixas cinzas de Descrição e Distância estimada para um formato de leitura coerente com o restante da aplicação, evitando a aparência de campos editáveis.   Destaque visual do débito de ficha e saldo: manter o aviso de desconto de 1 ficha antes da confirmação com destaque visual claro e reforçar a indicação de atualização do saldo após a conclusão da solicitação.
+   - Navegação: Feedback claro de retorno após a confirmação: após a confirmação do resgate e atualização do saldo, garantir uma indicação de navegação clara (por exemplo, retorno ou acesso direto ao histórico/perfil) para que o utilizador confirme o estado final sem cliques extras desnecessários (mantendo a fluidez observada nos 10 cliques em 20s).   Consistência entre cabeçalho e ações: manter o comportamento previsível do botão < Voltar em relação ao estado da solicitação em andamento.
+   - Acessibilidade:Texto alternativo e contraste: adicionar descrição alternativa (accessibilityLabel) para a imagem/área superior do item (evitando que leitores de tela leiam apenas dimensões como 300 x 300) e verificar o contraste e o tamanho dos textos informativos (como avisos de ficha, distância e avaliação).   Rótulos claros para leitores de tela: garantir que os blocos informativos de leitura não sejam anunciados como campos de entrada editáveis e que o botão Solicitar resgate tenha rótulo claro indicando a ação e o custo da ficha.   
 
 ### Plano de Ação e Matriz de Prioridade
 
 - **Problemas Críticos (Impedem o uso):**
   - Nenhum problema crítico foi identificado nos Cenários 3 e 6. Os registros disponíveis não indicam impedimento completo da operação no Cenário 5.
+  - Mantém o registo existente do documento de que nenhum problema crítico impediu o uso.
 
 - **Problemas Moderados (Dificultam o uso, mas não impedem):**
   - Cenário 5: ausência de retorno visual e redirecionamento automático na tela do recebedor após a leitura do código, gerando dúvida sobre a conclusão da entrega.
 
 - **Problemas Leves (Melhorias estéticas e de fluxo):**
   - Cenário 6: duplicação da unidade de medida no raio de alcance da demanda ("8kmkm"). A inconsistência compromete a apresentação visual da informação, mas não impediu a publicação e a visualização do pedido.
+  - Cenário 4: padronizar o layout da tela "Solicitar resgate", substituindo o placeholder 300 x 300 no topo por imagem válida/tratamento visual adequado e ajustando as caixas cinzas de "Descrição" e "Distância estimada" para apresentação de leitura coerente com o padrão da aplicação.
+  - 
 
 ### Conclusão e Próximos Passos
 
@@ -211,3 +222,8 @@ Como próximos passos, recomenda-se priorizar a implementação de uma confirma�
 As funcionalidades que apresentaram resultados satisfatórios devem ser mantidas, enquanto os ajustes identificados poderão contribuir para uma experiência mais clara e consistente nas próximas versões do aplicativo.
 
 A consolidação final dos indicadores quantitativos deverá ser realizada após o preenchimento dos resultados dos demais cenários de usabilidade.
+
+No **Cenário 4**, a solicitação com débito de 1 ficha e a atualização do saldo no perfil foram concluídas com sucesso (sim em 20s, com 10 cliques e 0 erros), evidenciando que o fluxo principal funciona conforme esperado, restando apenas ajustes visuais de padronização de layout na tela "Solicitar resgate".
+
+Dica de revisão rápida: na tabela, repare que o texto do link aparece como Video Cenario 4 e o ficheiro enviado na pasta de vídeos chamava-se Video CT12 - CT14.mp4 — confira se o caminho/destino do link está apontando para o ficheiro certo no repositório e se a nomenclatura (Cenário 4 vs. CT12 - CT14) bate com o título do cenário no arquivo.
+

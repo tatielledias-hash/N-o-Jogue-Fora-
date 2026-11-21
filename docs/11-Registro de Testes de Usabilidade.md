@@ -8,10 +8,10 @@ O registro de testes de usabilidade é um documento onde são coletadas e organi
 
 - **Usuário 1:** (idade, escolaridade, conhecimento tecnológico)
 - **Usuário 2:** (idade, escolaridade, conhecimento tecnológico)
-- **Usuário 3:** (idade, escolaridade, conhecimento tecnológico)
+- **Usuário 3:** (22 anos, superior completo, conhecimento tecnológico avançado)
 - **Usuário 4:** (idade, escolaridade, conhecimento tecnológico)
-- **Usuário 5:** 31 anos, superior completo, conhecimento tecnológico avançado
-- **Usuário 6:** (idade, escolaridade, conhecimento tecnológico)
+- **Usuário 5:** 31 anos, superior completo, conhecimento tecnológico avançado)
+- **Usuário 6:** (22 anos, superior completo, conhecimento tecnológico avançado)
 
 
 ---
@@ -79,9 +79,11 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - A distância estimada é exibida de forma clara na tela de detalhes do item.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
+
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída? (Sim/Não)** | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 3 | | | | | | |
+| Usuário 3 | 34s (gravação) | 8 | Parcialmente | 0 nos filtros testados | Os filtros disponíveis foram fáceis de utilizar e atualizaram corretamente a listagem. Quando não havia itens correspondentes, o aplicativo apresentou uma mensagem informativa. Os recursos de localização e distância previstos no plano não foram avaliados na gravação. | [Vídeo Cenário 3](<videos/Vídeo CT-06.mp4>) |
+
 
 
 <br>
@@ -144,49 +146,68 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - O pedido é publicado com sucesso e fica visível na listagem de solicitações.
 
 
-| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída?** (Sim/Não) | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
+
+| **Usuário** | **Tempo Total (seg)** | **Quantidade de cliques** | **Tarefa foi concluída? (Sim/Não)** | **Erros Cometidos** | **Feedback do Usuário** | **Vídeo** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Usuário 6 | | | | | | |
+| Usuário 6 | 53s (gravação) | 11 | Sim | 1 inconsistência visual | O processo de publicação foi simples e intuitivo. Consegui preencher os campos, publicar o pedido e visualizá-lo no Mural de Demandas. O aplicativo apresentou uma mensagem de confirmação. Foi identificada apenas uma inconsistência na exibição do raio de alcance, que apareceu como "8kmkm". | [Vídeo Cenário 6](<videos/Vídeo CT-10.mp4>) |
+
 
 
 ---
 
 
-## Relatório dos testes de usabilidade 
 
+## Relatório dos testes de usabilidade
 
-O relatório de testes de usabilidade apresenta a análise compilada dos testes realizados, identificação de problemas, propostas de correção e melhorias na interface do sistema.
-
+O relatório de testes de usabilidade apresenta a análise compilada dos testes realizados, a identificação de problemas, as propostas de correção e as melhorias na interface do sistema.
 
 ### Indicadores Consolidados de Usabilidade
 
+A partir do acompanhamento dos 6 cenários de testes individuais, os dados serão consolidados nos seguintes indicadores de desempenho do sistema:
 
-A partir do acompanhamento dos 6 cenários de testes individuais realizados, os dados foram consolidados nos seguintes indicadores de desempenho do sistema:
+- **Taxa de Conclusão Geral das Tarefas:** [X]% *(Tarefas concluídas com sucesso ÷ 6 cenários testados × 100)*
+- **Tempo Médio de Execução por Cenário:** [X] segundos *(Soma dos tempos de execução dos 6 cenários ÷ 6)*
+- **Total de Erros/Impasses Mapeados:** [X] ocorrências *(Soma dos erros registrados ao longo dos 6 cenários)*
 
-
-- **Taxa de Conclusão Geral das Tarefas:** [X]% *(Calculado como: Tarefas concluídas com sucesso ÷ 6 cenários testados × 100)*
-- **Tempo Médio de Execução por Cenário:** [X] segundos *(Soma do tempo de todos os cenários ÷ 6)*
-- **Total de Erros/Impasses Mapeados:** [X] ocorrências *(Soma dos erros registrados ao longo das 6 etapas)*
-
+*Os indicadores gerais serão preenchidos após a consolidação dos resultados de todos os integrantes da equipe, considerando os tempos efetivos de execução, a conclusão das tarefas e os erros registrados.*
 
 ### Análise Qualitativa e Padrões Identificados
-- **Principais Dificuldades Enfrentadas:**
-  * Cenário 5: o recebedor não recebeu nenhum retorno visual ou redirecionamento automático na tela após a validação.
-- **Tarefas Concluídas sem Problemas vs. Com Falhas:**
-  * Cenário 5: a validação pelo lado do doador foi concluída com rapidez e sem erros de operação, mas o fluxo apresentou falha de feedback na interface do recebedor.
-- **Sugestões de Melhorias (Interface, Navegação e Acessibilidade):**
-  * Cenário 5: implementar mensagem clara de confirmação e redirecionamento automático para o recebedor ao concluir a leitura do QR Code.
 
+- **Principais Dificuldades Enfrentadas:**
+  - Cenário 5: o recebedor não recebeu nenhum retorno visual ou redirecionamento automático na tela após a validação do QR Code, dificultando a identificação da conclusão do processo.
+
+- **Tarefas Concluídas sem Problemas vs. Com Falhas:**
+  - Cenário 3: a navegação pelo catálogo de doações e a aplicação dos filtros disponíveis ocorreram corretamente. A listagem foi atualizada conforme as opções selecionadas, sem erros identificados durante a execução dessas funcionalidades.
+  - Cenário 5: a validação pelo lado do doador foi concluída com rapidez e sem erros de operação, mas o fluxo apresentou falha de feedback na interface do recebedor.
+  - Cenário 6: o usuário conseguiu preencher o formulário, publicar a demanda e visualizar o pedido no Mural de Demandas. O aplicativo apresentou uma mensagem de confirmação de sucesso. Apesar da conclusão da tarefa, foi identificada uma inconsistência visual na apresentação do raio de alcance, exibido como "8kmkm".
+
+- **Sugestões de Melhorias (Interface, Navegação e Acessibilidade):**
+  - Cenário 5: implementar mensagem clara de confirmação e redirecionamento automático para o recebedor ao concluir a leitura do QR Code.
+  - Cenário 6: ajustar a apresentação do raio de alcance para evitar a duplicação da unidade "km", garantindo que a informação seja exibida corretamente ao usuário.
 
 ### Plano de Ação e Matriz de Prioridade
-- **Problemas Críticos (Impedem o uso):**
-  * 
-- **Problemas Moderados (Dificultam o uso, mas não impedem):**
-  * Cenário 5: ausência de retorno visual e redirecionamento automático na tela do recebedor após a leitura do código, gerando dúvida sobre a conclusão da entrega.
-- **Problemas Leves (Melhorias estéticas e de fluxo):** 
-  * 
 
+- **Problemas Críticos (Impedem o uso):**
+  - Nenhum problema crítico foi identificado nos Cenários 3 e 6. Os registros disponíveis não indicam impedimento completo da operação no Cenário 5.
+
+- **Problemas Moderados (Dificultam o uso, mas não impedem):**
+  - Cenário 5: ausência de retorno visual e redirecionamento automático na tela do recebedor após a leitura do código, gerando dúvida sobre a conclusão da entrega.
+
+- **Problemas Leves (Melhorias estéticas e de fluxo):**
+  - Cenário 6: duplicação da unidade de medida no raio de alcance da demanda ("8kmkm"). A inconsistência compromete a apresentação visual da informação, mas não impediu a publicação e a visualização do pedido.
 
 ### Conclusão e Próximos Passos
 
-O fluxo de validação por QR Code demonstrou ser intuitivo e ágil na operação de leitura pelo doador (16s e zero erros). Para a próxima iteração, a equipe priorizará a sincronização do feedback visual para o recebedor após a confirmação da entrega.
+Os testes de usabilidade realizados permitiram identificar comportamentos satisfatórios nas funcionalidades avaliadas, além de oportunidades de melhoria na experiência dos usuários.
+
+No **Cenário 3**, a navegação pelo catálogo de doações e a utilização dos filtros disponíveis apresentaram resultados positivos. A aplicação atualizou corretamente a listagem conforme os critérios selecionados, demonstrando funcionamento adequado das opções testadas.
+
+No **Cenário 5**, o fluxo de validação por QR Code demonstrou ser intuitivo e ágil na operação de leitura pelo doador (16 segundos e zero erros). Entretanto, foi identificada a necessidade de melhorar o feedback visual apresentado ao recebedor após a conclusão da entrega.
+
+No **Cenário 6**, o processo de publicação de demandas foi concluído com sucesso. O aplicativo permitiu preencher as informações necessárias, configurar o raio de alcance, publicar a solicitação e visualizar o pedido no Mural de Demandas. Foi identificada uma inconsistência visual na exibição da unidade de medida, sem comprometimento da conclusão do cadastro.
+
+Como próximos passos, recomenda-se priorizar a implementação de uma confirmação visual e o redirecionamento automático para o recebedor após a validação do QR Code, além de corrigir a duplicação da unidade "km" na apresentação do raio de alcance das demandas.
+
+As funcionalidades que apresentaram resultados satisfatórios devem ser mantidas, enquanto os ajustes identificados poderão contribuir para uma experiência mais clara e consistente nas próximas versões do aplicativo.
+
+A consolidação final dos indicadores quantitativos deverá ser realizada após o preenchimento dos resultados dos demais cenários de usabilidade.

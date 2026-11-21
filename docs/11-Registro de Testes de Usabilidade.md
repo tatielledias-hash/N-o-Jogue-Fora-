@@ -75,8 +75,8 @@ Para registrar os indicadores de cada cenário, é preciso manter a coerência c
   - Clicar em um dos itens retornados para visualizar os detalhes e a distância estimada.
 - **Critério(s) de Sucesso:**
   - Os controles de filtro são identificados visualmente sem ambiguidades.
-  - A listagem atualiza corretamente exibindo apenas os itens correspondentes aos filtros aplicados.
-  - A distância estimada é exibida de forma clara na tela de detalhes do item.
+  - A listagem atualiza corretamente, exibindo apenas os itens correspondentes aos filtros aplicados.
+  - A distância estimada é exibida claramente na tela de detalhes do item.
 
 
 
@@ -175,7 +175,7 @@ A partir do acompanhamento dos 6 cenários de testes individuais, os dados serã
 
 - **Principais Dificuldades Enfrentadas:**
   - Cenário 5: o recebedor não recebeu nenhum retorno visual ou redirecionamento automático na tela após a validação do QR Code, dificultando a identificação da conclusão do processo.
-  - No Cenário 4, o fluxo funcional de solicitação com débito de 1 ficha e atualização do saldo no perfil ocorreu sem travamentos (20s, 10 cliques e 0 erros), mas observou-se desvio de layout na tela "Solicitar resgate" (presença de placeholder 300 x 300 no topo e caixas cinzas em blocos de leitura).   
+  - No Cenário 4, o fluxo funcional de solicitação com débito de 1 ficha e atualização do saldo no perfil ocorreu sem travamentos , mas observou-se desvio de layout na tela "Solicitar resgate" (presença de placeholder 300 x 300 no topo e caixas cinzas em blocos de leitura).   
  
     
 

@@ -132,7 +132,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Confirmar a isenção do consumo de ficha para resgates de itens sem solicitações há mais de 48 horas. |
 | **Passos** | - Acessar um item publicado há mais de 48 horas no Mural de Doações<br>- Verificar a indicação de resgate grátis (0 fichas)<br>- Clicar em "Solicitar Resgate"<br>- Confirmar a solicitação sem consumo de fichas |
 | **Critério de Êxito** | - Solicitação de resgate efetuada com sucesso.<br>- O saldo de fichas do usuário permanece inalterado. |
-| **Registro de Evidência** | Vídeo CT-09 |
+| **Registro de Evidência** | [Vídeo CT-09](<videos/Video%20CT-09.mp4>).|
 | **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
 | **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
 

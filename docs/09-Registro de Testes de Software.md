@@ -17,7 +17,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Verificar se o usuário consegue se cadastrar preenchendo todos os dados obrigatórios e se o saldo inicial de 10 fichas é creditado corretamente. |
 | **Passos** | - Acessar a tela inicial do aplicativo<br>- Clicar em "Cadastrar"<br>- Preencher nome, e-mail, senha e CEP/endereço válido<br>- Clicar no botão "Concluir Cadastro"<br>- Verificar a mensagem "Conta criada com sucesso! Ir para Login".<br> Acessar o perfil e verificar o saldo inicial de fichas.] |
 | **Critério de Êxito** | - Cadastro realizado com sucesso.<br>- Redirecionamento para a tela principal.<br>- Saldo do usuário exibe exatamente **10 fichas**. |
-| **Registro de Evidência** | [Vídeo Cenário 1](<videos/Video CT-01.mp4>) |
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
 | **Erro Identificado** | -Nenhum erro identificado durante a execução do cadastro e a concessão das 10 fichas iniciais. |
 | **Correção** | -Nenhuma correção necessária.|
 
@@ -31,7 +31,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar se o usuário cadastrado consegue realizar o login e visualizar suas informações pessoais e de saldo no perfil. |
 | **Passos** | - Abrir o aplicativo na tela de Login<br>- Digitar o e-mail e a senha cadastrados<br>- Clicar em "Entrar"<br>- Navegar até o Perfil do Usuário |
 | **Critério de Êxito** | - Login efetuado com sucesso.<br>- Perfil exibe os dados do usuário e o saldo de fichas atual. |
-| **Registro de Evidência** |   |[Vídeo Cenário 1](<videos/Video CT-01.mp4>) | 
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
 | **Erro Identificado** |- Nenhum erro identificado durante a execução do teste. |
 | **Correção** |– Nenhuma correção necessária. |
 
@@ -59,9 +59,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar o cadastro de itens das categorias Alimentos ou Higiene, garantindo a obrigatoriedade da data de validade e a sinalização de urgência para prazos curtos. |
 | **Passos** | - Estar logado e clicar em "Nova Doação"<br>- Inserir título, descrição, categoria (Alimento ou Higiene) e foto do item<br>- Deixar o campo de data de validade em branco e tentar salvar<br>- Informar uma data de validade próxima (ex: 3 dias) e salvar |
 | **Critério de Êxito** | - Bloqueio do cadastro caso a data de validade não seja preenchida.<br>- Item cadastrado com sucesso e exibição automática da sinalização visual de "Urgente" na listagem. |
-| **Registro de Evidência** | Vídeo CT-04 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** |[Vídeo CT-04](<videos/Vídeo CT-04.mp4>) |
+| **Erro Identificado** | O sistema permitiu salvar a doação sem preencher a data de validade, embora esse campo seja obrigatório para alimentos e itens de higiene. Após a publicação, a tela de detalhes exibiu a opção “Solicitar resgate” para a própria pessoa que cadastrou a doação, em vez de apresentar uma opção adequada ao proprietário, como “Editar anúncio” ou “Ver no meu perfil”. Além disso, a tela de detalhes ultrapassou os limites visíveis do celular, e não foi possível retornar à tela anterior pelo aplicativo. Foi necessário fechar e reabrir o aplicativo, o que exigiu a gravação de um segundo vídeo. |
+| **Correção** | Não foram implementadas correções até o momento do teste. |
 
 
 <br>
@@ -73,9 +73,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar o cadastro de itens que não exigem validade, garantindo a obrigatoriedade do estado de conservação. |
 | **Passos** | - Estar logado e clicar em "Nova Doação"<br>- Inserir título, descrição, categoria (Roupa, Casa ou Pet) e foto do item<br>- Selecionar o estado de conservação e salvar |
 | **Critério de Êxito** | - O item é publicado com sucesso no catálogo sem exigir data de validade, contendo o estado de conservação informado. |
-| **Registro de Evidência** | Vídeo CT-05 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-05](<videos/Vídeo CT-05.mp4>) |
+| **Erro Identificado** | Após a publicação, a tela de detalhes exibiu a opção “Solicitar resgate” para a própria pessoa que cadastrou a doação, em vez de apresentar uma opção adequada ao proprietário, como “Editar anúncio” ou “Ver no meu perfil”. Além disso, a tela de detalhes não se ajustou corretamente à tela do celular, dificultando a navegação e o retorno à tela anterior. |
+| **Correção** | Não foram implementadas correções até o momento do teste. |
 
 
 <br>

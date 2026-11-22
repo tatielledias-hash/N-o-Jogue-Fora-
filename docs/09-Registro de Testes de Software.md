@@ -105,7 +105,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Garantir a permissão de localização no dispositivo ou informar o CEP de origem no perfil<br>- Navegar pelo catálogo do Mural de Doações<br>- Abrir os detalhes de um item cadastrado e visualizar distância |
 | **Critério de Êxito** | - O card do item e sua tela de detalhes exibem a distância estimada do usuário. |
 | **Registro de Evidência** |[ Vídeo CT-07](<videos/Video%20CT07.mp4>). |
-| **Erro Identificado** | *("Nenhum erro identificado")* |
+| **Erro Identificado** | *("Nenhuma correção necessária")* |
 | **Correção** | * "N/A")* |
 
 
@@ -119,7 +119,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Logar com um usuário que possua saldo positivo de fichas<br>- Acessar um item publicado há menos de 48 horas no Mural de Doações<br>- Clicar em "Solicitar Resgate"<br>- Confirmar o consumo de 1 ficha no Perfil |
 | **Critério de Êxito** | - Solicitação de resgate registrada com sucesso.<br>- O saldo do usuário é atualizado, subtraindo exatamente 1 ficha. |
 | **Registro de Evidência** |[Vídeo CT-08](<videos/Video%20CT-08.mp4>).|
-| **Erro Identificado** | *( "Nenhum erro identificado")* |
+| **Erro Identificado** | *( Nenhuma correção necessária")* |
 | **Correção** | * "N/A")* |
 
 
@@ -133,7 +133,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Acessar um item publicado há mais de 48 horas no Mural de Doações<br>- Verificar a indicação de resgate grátis (0 fichas)<br>- Clicar em "Solicitar Resgate"<br>- Confirmar a solicitação sem consumo de fichas |
 | **Critério de Êxito** | - Solicitação de resgate efetuada com sucesso.<br>- O saldo de fichas do usuário permanece inalterado. |
 | **Registro de Evidência** | [Vídeo CT-09](<videos/Video%20CT-09.mp4>).|
-| **Erro Identificado** | *("Nenhum erro identificado")* |
+| **Erro Identificado** | *(Nenhuma correção necessária.)* |
 | **Correção** | *( "N/A")* |
 
 

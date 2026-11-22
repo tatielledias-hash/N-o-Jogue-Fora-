@@ -104,7 +104,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar se o sistema calcula e exibe corretamente a distância em quilômetros entre a localização do usuário e o ponto de doação. |
 | **Passos** | - Garantir a permissão de localização no dispositivo ou informar o CEP de origem no perfil<br>- Navegar pelo catálogo do Mural de Doações<br>- Abrir os detalhes de um item cadastrado e visualizar distância |
 | **Critério de Êxito** | - O card do item e sua tela de detalhes exibem a distância estimada do usuário. |
-| **Registro de Evidência** | Vídeo CT-07 |
+| **Registro de Evidência** |[ Vídeo CT-07](<videos/Video%20CT07.mp4>). |
 | **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
 | **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
 

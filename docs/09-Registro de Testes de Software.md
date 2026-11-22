@@ -118,7 +118,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Garantir o débito de 1 ficha ao resgatar um item cadastrado há menos de 48 horas. |
 | **Passos** | - Logar com um usuário que possua saldo positivo de fichas<br>- Acessar um item publicado há menos de 48 horas no Mural de Doações<br>- Clicar em "Solicitar Resgate"<br>- Confirmar o consumo de 1 ficha no Perfil |
 | **Critério de Êxito** | - Solicitação de resgate registrada com sucesso.<br>- O saldo do usuário é atualizado, subtraindo exatamente 1 ficha. |
-| **Registro de Evidência** | Vídeo CT-08 |
+| **Registro de Evidência** |[Vídeo CT-08](<videos/Video%20CT-08.mp4>).|
 | **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
 | **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
 

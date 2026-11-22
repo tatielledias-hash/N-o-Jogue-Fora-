@@ -15,11 +15,11 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | :--- | :--- |
 | **Requisitos Associados** | **RF-001** - O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail, senha e endereço (ou CEP/código postal).<br>**RF-003** - O sistema deve conceder automaticamente 10 fichas à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. |
 | **Objetivo do Teste** | Verificar se o usuário consegue se cadastrar preenchendo todos os dados obrigatórios e se o saldo inicial de 10 fichas é creditado corretamente. |
-| **Passos** | - Acessar a tela inicial do aplicativo<br>- Clicar em "Cadastrar"<br>- Preencher nome, e-mail, senha e CEP/endereço válido<br>- Clicar no botão "Concluir Cadastro"<br>- Acessar o dashboard inicial |
+| **Passos** | - Acessar a tela inicial do aplicativo<br>- Clicar em "Cadastrar"<br>- Preencher nome, e-mail, senha e CEP/endereço válido<br>- Clicar no botão "Concluir Cadastro"<br>- Verificar a mensagem "Conta criada com sucesso! Ir para Login".<br> Acessar o perfil e verificar o saldo inicial de fichas.] |
 | **Critério de Êxito** | - Cadastro realizado com sucesso.<br>- Redirecionamento para a tela principal.<br>- Saldo do usuário exibe exatamente **10 fichas**. |
-| **Registro de Evidência** | Vídeo CT-01 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
+| **Erro Identificado** | -Nenhum erro identificado durante a execução do cadastro e a concessão das 10 fichas iniciais. |
+| **Correção** | -Nenhuma correção necessária.|
 
 
 <br>
@@ -31,9 +31,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar se o usuário cadastrado consegue realizar o login e visualizar suas informações pessoais e de saldo no perfil. |
 | **Passos** | - Abrir o aplicativo na tela de Login<br>- Digitar o e-mail e a senha cadastrados<br>- Clicar em "Entrar"<br>- Navegar até o Perfil do Usuário |
 | **Critério de Êxito** | - Login efetuado com sucesso.<br>- Perfil exibe os dados do usuário e o saldo de fichas atual. |
-| **Registro de Evidência** | Vídeo CT-02 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
+| **Erro Identificado** |- Nenhum erro identificado durante a execução do teste. |
+| **Correção** |– Nenhuma correção necessária. |
 
 
 <br>
@@ -46,8 +46,8 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Realizar um novo cadastro de usuário ou acessar uma conta nova<br>- Tentar utilizar as fichas para resgatar um item recém-anunciado sem antes validar o acesso<br>- Acessar a caixa de entrada do e-mail informado e clicar no link de confirmação<br>- Retornar ao aplicativo e tentar realizar o resgate novamente |
 | **Critério de Êxito** | - Tentativa de uso das fichas bloqueadas enquanto o e-mail não estiver validado.<br>- Liberação do saldo de fichas imediatamente após a confirmação do e-mail. |
 | **Registro de Evidência** | Vídeo CT-03 |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Erro Identificado** | - A funcionalidade de confirmação de e-mail não está implementada. O usuário consegue acessar o sistema sem validar o endereço de e-mail, e não é apresentado link ou código de confirmação. |
+| **Correção** |- 	Pendente - É necessário implementar a funcionalidade de confirmação de e-mail e o bloqueio/liberação das fichas conforme a validação prevista no RF-005. |
 
 
 <br>

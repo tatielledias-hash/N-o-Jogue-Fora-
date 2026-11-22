@@ -214,54 +214,58 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 
 ## Relatório de testes de software
 
-
 ### Análise dos Resultados e Desempenho
 
+Nesta seção, o grupo apresenta os resultados consolidados da execução dos testes funcionais na aplicação móvel desenvolvida.
 
-Nesta seção, o grupo apresenta os resultados consolidados da execução dos testes funcionais na aplicação móvel desenvolvida:
+- **Pontos Fortes Identificados:**
+  - Cadastro de usuários e concessão das 10 fichas iniciais realizados corretamente (CT01).
+  - Autenticação e visualização do perfil realizadas sem problemas (CT02).
+  - Aplicação dos filtros do catálogo funcionando conforme esperado (CT06).
+  - Leitura do QR Code pela câmera do doador e atualização do status da doação para "Concluído" (CT11).
 
-
-* **Pontos Fortes Identificados:**
-  * Leitura funcional do QR Code pela câmera do doador e atualização imediata do status da doação para "Concluído". 
-  * Crédito automático da recompensa em fichas ao doador após a validação da entrega.
-
-
-* **Fragilidades e Pontos Fracos:**
-  * Debitação antecipada de fichas no ato da solicitação, antes da entrega física ser concluída.
-  * Falta de acesso posterior ao QR Code pelo recebedor e ausência de feedback/redirecionamento após a leitura.
-
-
----
-
+- **Fragilidades e Pontos Fracos:**
+  - Ausência da funcionalidade de validação de e-mail durante o cadastro (CT03).
+  - Possibilidade de cadastrar alimentos e itens de higiene sem informar a data de validade, além de problemas na exibição das opções ao proprietário e na responsividade da tela de detalhes (CT04).
+  - Exibição inadequada da opção "Solicitar resgate" para o próprio usuário que publicou a doação e problemas de responsividade na tela de detalhes (CT05).
+  - Inconsistência visual na apresentação do raio de alcance, exibido como "8kmkm" (CT10).
+  - Impossibilidade de acessar novamente o QR Code pelo recebedor e ausência de feedback visual adequado após a leitura (CT11).
+  - Débito antecipado de fichas e ausência do registro das 10 fichas iniciais no histórico de transações (CT13).
 
 ### Principais Falhas Detectadas e Impactos
 
+- **Falha 1:** Ausência da validação de e-mail durante o cadastro (CT03).
+  - **Impacto:** Permite o acesso à plataforma sem a confirmação do endereço de e-mail, comprometendo o controle de validação previsto no requisito RF-005.
 
-* **Falha 1:** *Débito imediato de fichas antes da conclusão do resgate e ausência de registro das 10 fichas iniciais no histórico (CT11/CT13)*.
-  * **Impacto:** Gera inconsistência financeira e dificulta a conferência do saldo real pelo usuário.
-* **Falha 2:** *Impossibilidade de reabrir o QR Code após sair da tela inicial de resgate e ausência de aviso/redirecionamento ao concluir a leitura (CT11)*.
-  * **Impacto:** Pode inviabilizar a entrega presencial caso o recebedor feche o app e gera insegurança por falta de confirmação visual.
+- **Falha 2:** Possibilidade de cadastrar alimentos e itens de higiene sem data de validade, apresentação inadequada das opções ao proprietário e problemas de responsividade na tela de detalhes (CT04/CT05).
+  - **Impacto:** Compromete a aplicação das regras de cadastro, a experiência do usuário e a navegação pelo aplicativo.
 
+- **Falha 3:** Inconsistência na exibição do raio de alcance, apresentado como "8kmkm" (CT10).
+  - **Impacto:** Prejudica a apresentação das informações e pode gerar confusão na interpretação da distância configurada.
 
----
+- **Falha 4:** Impossibilidade de reabrir o QR Code após sair da tela de resgate e ausência de feedback visual ao recebedor após a leitura (CT11).
+  - **Impacto:** Pode dificultar a realização da entrega presencial e gerar insegurança pela ausência de confirmação visual.
 
+- **Falha 5:** Débito de ficha antes da conclusão do resgate e ausência do registro das 10 fichas iniciais no histórico de transações (CT11/CT13).
+  - **Impacto:** Gera inconsistências no controle das fichas e dificulta o acompanhamento das movimentações realizadas pelo usuário.
 
 ### Estratégia de Correção e Evolução para Próximas Iterações
 
-
 Com base nos problemas identificados durante a bateria de testes, a equipe planeja as seguintes ações de melhoria:
 
-
-1. **Ajustes no Código e Regras de Negócio:**
-   * Transferir o débito de fichas do recebedor para o momento da confirmação do QR Code.
-   *Registrar automaticamente as 10 fichas iniciais de cadastro no histórico de transações. 
-
+1. **Ajustes no Código e nas Regras de Negócio:**
+   - Implementar a validação do endereço de e-mail durante o cadastro, conforme previsto no requisito RF-005.
+   - Tornar obrigatória a data de validade para alimentos e itens de higiene.
+   - Ajustar a lógica de débito das fichas, garantindo que o desconto ocorra conforme a confirmação do resgate por meio da leitura do QR Code.
+   - Registrar as 10 fichas iniciais concedidas no cadastro no histórico de transações.
 
 2. **Aprimoramento da Interface e Usabilidade:**
-   * Adicionar as solicitações do recebedor em "Minhas Solicitações" com opção para reexibir o QR Code e ver o histórico.
-   * Implementar feedback visual e redirecionamento automático na tela do recebedor após a leitura do QR Code.
-   * Tornar o indicador de fichas no perfil clicável para abrir diretamente o extrato.
+   - Apresentar opções adequadas ao proprietário da doação, evitando a exibição de "Solicitar resgate" para quem publicou o próprio item.
+   - Corrigir a responsividade das telas de detalhes das doações.
+   - Corrigir a apresentação do raio de alcance, evitando a duplicação da unidade "km".
+   - Disponibilizar as solicitações do recebedor em "Minhas Solicitações", permitindo visualizar novamente o QR Code e consultar o histórico.
+   - Implementar feedback visual claro para o recebedor após a leitura do QR Code.
+   - Tornar o indicador de fichas no perfil clicável, permitindo acesso direto ao extrato.
 
-
-3. **Ganhos e Otimizações de Desempenho:**
-   * Sincronizar automaticamente o status do resgate entre doador e recebedor em tempo real, eliminando recarregamentos manuais. 
+3. **Sincronização e Desempenho:**
+   - Sincronizar automaticamente o status do resgate entre doador e recebedor, evitando a necessidade de recarregamentos manuais.

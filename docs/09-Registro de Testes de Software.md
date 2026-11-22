@@ -177,8 +177,8 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Com a doação no status "Concluído", acessar a tela de "Histórico de Doações"<br>- Clicar em "Avaliar Usuário"<br>- Atribuir nota (1 a 5 estrelas), escrever um comentário de feedback e enviar |
 | **Critério de Êxito** | - Avaliação registrada com sucesso e associada ao perfil do usuário avaliado. |
 | **Registro de Evidência** | [Vídeo CT-12](videos/Video%20CT-012.mp4) |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Erro Identificado** | Nenhum erro identificado |
+| **Correção** | N/A |
 
 
 <br>
@@ -205,8 +205,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Passos** | - Navegar até o perfil do usuário<br>- Clicar em "Extrato / Histórico de Atividades"<br>- Verificar as abas de "Doações Feitas", "Resgates Realizados" e "Histórico de Fichas" |
 | **Critério de Êxito** | - Exibição em linha do tempo contendo datas, quantidades de fichas debitadas/creditadas e status de cada item transacionado. |
 | **Registro de Evidência** | [Vídeo CT-14](videos/Video%20CT-014.mp4) |
-| **Erro Identificado** | *(Informar o erro encontrado durante o teste ou indicar "Nenhum erro identificado")* |
-| **Correção** | *(Informar a correção implementada na aplicação ou indicar "N/A")* |
+| **Erro Identificado** | Nenhum erro identificado |
+| **Correção** | N/A |
+
 
 
 ---

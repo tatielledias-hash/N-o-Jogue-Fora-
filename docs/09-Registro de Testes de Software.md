@@ -15,9 +15,9 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | :--- | :--- |
 | **Requisitos Associados** | **RF-001** - O sistema deve permitir que novos usuários realizem o cadastro informando nome, e-mail, senha e endereço (ou CEP/código postal).<br>**RF-003** - O sistema deve conceder automaticamente 10 fichas à conta do usuário imediatamente após a conclusão bem-sucedida do cadastro. |
 | **Objetivo do Teste** | Verificar se o usuário consegue se cadastrar preenchendo todos os dados obrigatórios e se o saldo inicial de 10 fichas é creditado corretamente. |
-| **Passos** | - Acessar a tela inicial do aplicativo<br>- Clicar em "Cadastrar"<br>- Preencher nome, e-mail, senha e CEP/endereço válido<br>- Clicar no botão "Concluir Cadastro"<br>- Verificar a mensagem "Conta criada com sucesso! Ir para Login".<br> Acessar o perfil e verificar o saldo inicial de fichas.] |
+| **Passos** | - Acessar a tela inicial do aplicativo<br>- Clicar em "Cadastrar"<br>- Preencher nome, e-mail, senha e CEP/endereço válido<br>- Clicar no botão "Concluir Cadastro"<br>- Verificar a mensagem "Conta criada com sucesso! Ir para Login".<br> Acessar o perfil e verificar o saldo inicial de fichas. |
 | **Critério de Êxito** | - Cadastro realizado com sucesso.<br>- Redirecionamento para a tela principal.<br>- Saldo do usuário exibe exatamente **10 fichas**. |
-| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Video CT-01.mp4>)
 | **Erro Identificado** | -Nenhum erro identificado durante a execução do cadastro e a concessão das 10 fichas iniciais. |
 | **Correção** | -Nenhuma correção necessária.|
 
@@ -31,7 +31,7 @@ Para cada caso de teste definido no Plano de Testes de Software, este documento 
 | **Objetivo do Teste** | Validar se o usuário cadastrado consegue realizar o login e visualizar suas informações pessoais e de saldo no perfil. |
 | **Passos** | - Abrir o aplicativo na tela de Login<br>- Digitar o e-mail e a senha cadastrados<br>- Clicar em "Entrar"<br>- Navegar até o Perfil do Usuário |
 | **Critério de Êxito** | - Login efetuado com sucesso.<br>- Perfil exibe os dados do usuário e o saldo de fichas atual. |
-| **Registro de Evidência** | [Vídeo CT-01](<videos/Vídeo CT-01.mp4>) 
+| **Registro de Evidência** | [Vídeo CT-01](<videos/Video CT-01.mp4>)
 | **Erro Identificado** |- Nenhum erro identificado durante a execução do teste. |
 | **Correção** |– Nenhuma correção necessária. |
 

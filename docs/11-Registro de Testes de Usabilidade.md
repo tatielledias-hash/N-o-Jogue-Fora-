@@ -165,9 +165,9 @@ O relatório de testes de usabilidade apresenta a análise compilada dos testes 
 
 A partir do acompanhamento dos 6 cenários de testes individuais, os dados serão consolidados nos seguintes indicadores de desempenho do sistema:
 
-- **Taxa de Conclusão Geral das Tarefas:** [X]% *(Tarefas concluídas com sucesso ÷ 6 cenários testados × 100)*
-- **Tempo Médio de Execução por Cenário:** [X] segundos *(Soma dos tempos de execução dos 6 cenários ÷ 6)*
-- **Total de Erros/Impasses Mapeados:** [X] ocorrências *(Soma dos erros registrados ao longo dos 6 cenários)*
+  - **Taxa de Conclusão Geral das Tarefas:** [83,33%] *(Tarefas concluídas com sucesso ÷ 6 cenários testados × 100)*
+- **Tempo Médio de Execução por Cenário:** [62,83] segundos *(Soma dos tempos de execução dos 6 cenários ÷ 6)*
+- **Total de Erros/Impasses Mapeados:** [3] ocorrências *(Soma dos erros registrados ao longo dos 6 cenários)*
 
 *Os indicadores gerais serão preenchidos após a consolidação dos resultados de todos os integrantes da equipe, considerando os tempos efetivos de execução, a conclusão das tarefas e os erros registrados.*
 

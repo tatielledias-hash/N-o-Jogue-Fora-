@@ -244,6 +244,3 @@ Como próximos passos, recomenda-se priorizar a correção das falhas funcionais
 
 Por fim, recomenda-se realizar novos testes após a implementação das correções, incluindo a avaliação dos recursos de localização e distância estimada, que não foram contemplados integralmente durante os testes realizados.
 
-- 
-Dica de revisão rápida: na tabela, repare que o texto do link aparece como Video Cenario 4 e o ficheiro enviado na pasta de vídeos chamava-se Video CT12 - CT14.mp4 — confira se o caminho/destino do link está apontando para o ficheiro certo no repositório e se a nomenclatura (Cenário 4 vs. CT12 - CT14) bate com o título do cenário no arquivo.
-

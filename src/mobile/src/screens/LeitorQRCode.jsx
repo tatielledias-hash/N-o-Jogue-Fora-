@@ -4,8 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+import { API_URL } from '../services/api';
 
 const cores = {
   amora: '#69445D',
@@ -37,6 +36,61 @@ function interpretarQRCode(valor) {
   }
 }
 
+function extrairNomeResgatante(reserva) {
+  const base =
+    reserva?.reserva && typeof reserva.reserva === 'object'
+      ? { ...reserva, ...reserva.reserva }
+      : reserva;
+
+  const candidatos = [
+    base?.nome_usuario_resgatante,
+    base?.nomeUsuarioResgatante,
+    base?.nome_resgatante,
+    base?.nomeResgatante,
+    base?.nome_solicitante,
+    base?.nomeSolicitante,
+    base?.resgatante?.nome,
+    base?.usuario_resgatante?.nome,
+    base?.usuarioResgatante?.nome,
+    base?.solicitante?.nome,
+    base?.usuario?.nome,
+    base?.nome,
+  ];
+
+  for (const candidato of candidatos) {
+    if (typeof candidato === 'string' && candidato.trim().length > 0) {
+      return candidato.trim();
+    }
+  }
+
+  return null;
+}
+
+function montarParametrosEntrega(reserva, fallbackReservaId) {
+  const nomeResgatante = extrairNomeResgatante(reserva);
+
+  return {
+    id_reserva: reserva?.id_reserva ?? reserva?.id ?? Number(fallbackReservaId),
+    id_usuario_avaliado:
+      reserva?.id_usuario_resgatante ??
+      reserva?.idUsuarioResgatante ??
+      reserva?.id_resgatante ??
+      reserva?.id_usuario ??
+      reserva?.resgatante?.id ??
+      reserva?.usuario?.id,
+    ...(nomeResgatante ? { nomeUsuario: nomeResgatante } : {}),
+    papelAvaliado: 'resgatante',
+    ehDoador: true,
+    item: {
+      id_item: reserva?.id_item,
+      titulo:
+        reserva?.item?.titulo ||
+        reserva?.titulo_item ||
+        `Item #${reserva?.id_item}`,
+    },
+  };
+}
+
 export default function LeitorQRCode({ navigation, route, token }) {
   const [permissao, solicitarPermissao] = useCameraPermissions();
   const [codigoLido, setCodigoLido] = useState('');
@@ -55,20 +109,18 @@ export default function LeitorQRCode({ navigation, route, token }) {
   }
 
   function concluir() {
-    if (!reservaConfirmada?.id_reserva || !reservaConfirmada?.id_usuario_resgatante) {
+    if (
+      !reservaConfirmada?.id_reserva ||
+      !reservaConfirmada?.id_usuario_resgatante
+    ) {
       setErro('Não foi possível recuperar os dados da reserva.');
       return;
     }
 
-    navigation.replace('EntregaConfirmada', {
-      id_reserva: reserva.id_reserva,
-      id_usuario_avaliado: reserva.id_usuario_resgatante,
-      nomeUsuario: 'Pessoa que resgatou',
-      ehDoador: true,
-      item: {
-        titulo: `Item #${reserva.id_item}`,
-      },
-    });
+    navigation.replace(
+      'EntregaConfirmada',
+      montarParametrosEntrega(reservaConfirmada, reservaConfirmada.id_reserva),
+    );
   }
 
   async function aoLerCodigo(resultado) {
@@ -103,7 +155,7 @@ export default function LeitorQRCode({ navigation, route, token }) {
 
     try {
       const resposta = await fetch(
-        `${API_BASE_URL}/resgates/${encodeURIComponent(dados.reservaId)}/confirmar-retirada`,
+        `${API_URL}/resgates/${encodeURIComponent(dados.reservaId)}/confirmar-retirada`,
         {
           method: 'PATCH',
           headers: {
@@ -111,34 +163,36 @@ export default function LeitorQRCode({ navigation, route, token }) {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ codigo: dados.codigo }),
-        }
+        },
       );
-      const resultadoApi = await resposta.json();
+      const resultadoApi = await resposta.json().catch(() => null);
 
       if (!resposta.ok) {
-        const mensagem = Array.isArray(resultadoApi.message)
+        const mensagem = Array.isArray(resultadoApi?.message)
           ? resultadoApi.message.join(', ')
-          : resultadoApi.message;
+          : resultadoApi?.message;
         throw new Error(mensagem || 'Não foi possível confirmar a retirada.');
       }
 
-      const reserva = resultadoApi.dados;
+      const reserva =
+        resultadoApi?.dados && typeof resultadoApi.dados === 'object'
+          ? resultadoApi.dados
+          : resultadoApi;
 
-      navigation.replace('EntregaConfirmada', {
-        id_reserva: reserva.id_reserva,
-        id_usuario_avaliado: reserva.id_usuario_resgatante,
-        nomeUsuario: 'Usuário',
-        item: {
-          titulo: `Item #${reserva.id_item}`,
-        },
-      });
+      setCodigoLido(dados.codigo);
+      setReservaConfirmada(reserva);
+
+      navigation.replace(
+        'EntregaConfirmada',
+        montarParametrosEntrega(reserva, dados.reservaId),
+      );
     } catch (erroRequisicao) {
       setErro(
         erroRequisicao instanceof TypeError
           ? 'Não foi possível conectar ao servidor.'
           : erroRequisicao instanceof Error
             ? erroRequisicao.message
-            : 'Ocorreu um erro ao validar o QR Code.'
+            : 'Ocorreu um erro ao validar o QR Code.',
       );
       travaLeitura.current = false;
     }
@@ -148,7 +202,7 @@ export default function LeitorQRCode({ navigation, route, token }) {
     () => () => {
       if (temporizadorErro.current) clearTimeout(temporizadorErro.current);
     },
-    []
+    [],
   );
 
   return (
@@ -184,8 +238,10 @@ export default function LeitorQRCode({ navigation, route, token }) {
             </View>
             <Text style={styles.tituloSucesso}>QR Code lido!</Text>
             <Text style={styles.textoSucesso}>
-              Retirada confirmada pelo servidor. Reserva #{reservaConfirmada?.id_reserva}.
-              {'\n'}Item #{reservaConfirmada?.id_item} · pessoa que solicitou #{reservaConfirmada?.id_usuario_resgatante}
+              Retirada confirmada pelo servidor. Reserva #
+              {reservaConfirmada?.id_reserva}.{'\n'}Item #
+              {reservaConfirmada?.id_item} · pessoa que solicitou #
+              {reservaConfirmada?.id_usuario_resgatante}
             </Text>
           </View>
         ) : permissao.granted ? (

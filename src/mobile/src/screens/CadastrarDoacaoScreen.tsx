@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,7 +12,10 @@ import {
   Platform,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
+import { API_URL } from '../services/api';
 
 type Props = {
   token: string;
@@ -29,6 +31,39 @@ type ViaCepResposta = {
   erro?: boolean;
 };
 
+function IconeCalendario() {
+  return (
+    <View style={styles.iconeCalendarioBox} accessible={false}>
+      <View style={styles.iconeCalendarioTopo} />
+      <View style={styles.iconeCalendarioGrade}>
+        <View style={styles.iconeCalendarioPonto} />
+        <View style={styles.iconeCalendarioPonto} />
+        <View style={styles.iconeCalendarioPonto} />
+        <View style={styles.iconeCalendarioPonto} />
+      </View>
+    </View>
+  );
+}
+
+function parseDataDdMmAaaa(valor: string): Date {
+  const partes = valor.split('-');
+  if (partes.length === 3) {
+    const dia = Number(partes[0]);
+    const mes = Number(partes[1]) - 1;
+    const ano = Number(partes[2]);
+    const data = new Date(ano, mes, dia);
+    if (
+      !Number.isNaN(data.getTime()) &&
+      data.getFullYear() === ano &&
+      data.getMonth() === mes &&
+      data.getDate() === dia
+    ) {
+      return data;
+    }
+  }
+  return new Date();
+}
+
 export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props) {
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -37,19 +72,40 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
   const [condicao, setCondicao] = useState('');
   const [dataValidade, setDataValidade] = useState('');
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
-  const selecionarData = (event: any, dataSelecionada?: Date) => {
-  setMostrarCalendario(false);
 
-  if (dataSelecionada) {
+  const inputDataWebRef = useRef<HTMLInputElement | null>(null);
+
+  const selecionarData = (event: DateTimePickerEvent, dataSelecionada?: Date) => {
+    setMostrarCalendario(false);
+
+    if (event.type === 'dismissed' || !dataSelecionada) {
+      return;
+    }
+
     const dia = String(dataSelecionada.getDate()).padStart(2, '0');
     const mes = String(dataSelecionada.getMonth() + 1).padStart(2, '0');
     const ano = dataSelecionada.getFullYear();
 
     setDataValidade(`${dia}-${mes}-${ano}`);
-  }
-};
-  const [foto, setFoto] = useState('');
+  };
 
+  function abrirSeletorData() {
+    if (Platform.OS === 'web') {
+      const inputWeb = inputDataWebRef.current;
+      if (inputWeb) {
+        if (typeof inputWeb.showPicker === 'function') {
+          inputWeb.showPicker();
+        } else {
+          inputWeb.click();
+        }
+      }
+      return;
+    }
+
+    setMostrarCalendario(true);
+  }
+
+  const [foto, setFoto] = useState('');
   const [categoria, setCategoria] = useState('');
 
   const [cep, setCep] = useState('');
@@ -64,10 +120,21 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
   const [mensagemCep, setMensagemCep] = useState('');
 
   const [mensagemSucesso, setMensagemSucesso] = useState('');
+  const [mensagemErro, setMensagemErro] = useState('');
 
   const [carregando, setCarregando] = useState(false);
 
   async function cadastrarDoacao() {
+    setMensagemErro('');
+    setMensagemSucesso('');
+
+    if (!foto.trim()) {
+      const msg = 'Adicione uma foto do item para publicar a doação.';
+      setMensagemErro(msg);
+      Alert.alert('Atenção', msg);
+      return;
+    }
+
     if (
       !titulo.trim() ||
       !cep.trim() ||
@@ -78,7 +145,18 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       !estado.trim() ||
       !categoria.trim()
     ) {
-      Alert.alert('Atenção', 'Preencha todos os campos obrigatórios.');
+      const msg = 'Preencha todos os campos obrigatórios.';
+      setMensagemErro(msg);
+      Alert.alert('Atenção', msg);
+      return;
+    }
+
+    const exigeValidade = categoria === '1' || categoria === '5';
+    if (exigeValidade && dataValidade.trim().length !== 10) {
+      const msg =
+        'A data de validade (DD-MM-AAAA) é obrigatória para Alimentos e Higiene.';
+      setMensagemErro(msg);
+      Alert.alert('Atenção', msg);
       return;
     }
 
@@ -86,18 +164,14 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       titulo: titulo.trim(),
       descricao: descricao.trim(),
       tipo_item: tipoItem,
-
       estado_conservacao:
         tipoItem === 'ALIMENTO' ? estadoConservacao || undefined : undefined,
-
       condicao:
         tipoItem === 'OBJETO' ? condicao || undefined : undefined,
-
-     data_validade:
-       tipoItem === 'ALIMENTO' && dataValidade.length === 10
-     ? dataValidade.split('-').reverse().join('-')
-     : undefined,
-
+      data_validade:
+        tipoItem === 'ALIMENTO' && dataValidade.length === 10
+          ? dataValidade.split('-').reverse().join('-')
+          : undefined,
       foto: foto || undefined,
       id_categoria: Number(categoria),
       cep: cep.trim(),
@@ -112,7 +186,7 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
     try {
       setCarregando(true);
 
-      const resposta = await fetch('http://localhost:3000/itens', {
+      const resposta = await fetch(`${API_URL}/itens`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -126,13 +200,13 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       if (!resposta.ok) {
         const mensagem = Array.isArray(resultado.message)
           ? resultado.message.join('\n')
-          : resultado.message || 'Não foi possível cadastrar a doação.';
+          : resultado.message || 'Não foi possível publicar a doação.';
 
         Alert.alert('Erro', mensagem);
         return;
       }
 
-      setMensagemSucesso('Doação cadastrada com sucesso!');
+      setMensagemSucesso('Doação publicada com sucesso!');
 
       setTitulo('');
       setDescricao('');
@@ -141,7 +215,7 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       setCondicao('');
       setDataValidade('');
       setFoto('');
-      setCategoria('1');
+      setCategoria('');
       setCep('');
       setRua('');
       setNumero('');
@@ -149,21 +223,21 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       setBairro('');
       setCidade('');
       setEstado('');
+
       setTimeout(() => {
-
-      if (onItemCadastrado) {
-        onItemCadastrado();
-      }
-
-    }, 1200);
-  } catch (erro) {
-    console.error('Erro detalhado no fetch:', erro);
-    Alert.alert('Erro', 'Não foi possível conectar ao servidor. Veja a consola.');
-} finally {
-    setCarregando(false);
-}
-
-
+        if (onItemCadastrado) {
+          onItemCadastrado();
+        }
+      }, 1200);
+    } catch (erro) {
+      console.error('Erro detalhado no fetch:', erro);
+      Alert.alert(
+        'Erro',
+        'Não foi possível conectar ao servidor. Veja a consola.'
+      );
+    } finally {
+      setCarregando(false);
+    }
   }
 
   function campo(
@@ -175,14 +249,15 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
     return (
       <View style={styles.grupo}>
         <Text style={styles.label}>
-          {label}{obrigatorio ? ' *' : ''}
+          {label}
+          {obrigatorio ? ' *' : ''}
         </Text>
         <TextInput
           style={styles.input}
           value={valor}
           onChangeText={alterar}
           placeholder={label}
-          placeholderTextColor="#999"
+          placeholderTextColor="#999999"
         />
       </View>
     );
@@ -192,7 +267,10 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
     const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permissao.granted) {
-      Alert.alert('Permissão negada', 'Precisamos de permissão para acessar sua galeria.');
+      Alert.alert(
+        'Permissão negada',
+        'Precisamos de permissão para acessar sua galeria.'
+      );
       return;
     }
 
@@ -215,6 +293,7 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       }
     }
   }
+
   function atualizarCep(valor: string): void {
     const numeros = valor.replace(/\D/g, '').slice(0, 8);
 
@@ -296,9 +375,13 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
     };
   }, [cep]);
 
+  const valorDataIsoWeb =
+    dataValidade.length === 10
+      ? dataValidade.split('-').reverse().join('-')
+      : '';
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-
       <View style={styles.containerFoto}>
         <TouchableOpacity style={styles.molduraFoto} onPress={selecionarImagem}>
           {foto ? (
@@ -310,9 +393,12 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.botaoAdicionarFoto} onPress={selecionarImagem}>
+        <TouchableOpacity
+          style={styles.botaoAdicionarFoto}
+          onPress={selecionarImagem}
+        >
           <Text style={styles.textoBotaoAdicionar}>
-            {foto ? 'Alterar foto' : 'Adicionar foto'}
+            {foto ? 'Alterar foto' : 'Adicionar foto *'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -330,103 +416,101 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
           { id: '4', nome: 'Pet' },
           { id: '5', nome: 'Higiene' },
           { id: '6', nome: 'Outros' },
-        ].map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[
-              styles.opcao,
-              categoria === item.id && styles.opcaoAtiva,
-            ]}
-            onPress={() => {
-              setCategoria(item.id);
-              if (item.id === '1' || item.id === '5') {
-                setTipoItem('ALIMENTO');
-              } else {
-                setTipoItem('OBJETO');
-                setDataValidade('');
-              }
-            }}
-          >
-            <Text style={styles.textoOpcao}>
-              {item.nome}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        ].map((item) => {
+          const ativa = categoria === item.id;
+          return (
+            <TouchableOpacity
+              key={item.id}
+              style={[styles.opcao, ativa && styles.opcaoAtiva]}
+              onPress={() => {
+                setCategoria(item.id);
+                if (item.id === '1' || item.id === '5') {
+                  setTipoItem('ALIMENTO');
+                } else {
+                  setTipoItem('OBJETO');
+                  setDataValidade('');
+                }
+              }}
+            >
+              <Text style={styles.textoOpcao}>{item.nome}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {categoria === '1' || categoria === '5' ? (
         <>
-          {campo('Estado de conservação', estadoConservacao, setEstadoConservacao)}
-        <View style={styles.grupo}>
-  <Text style={styles.label}>Data de validade (DD-MM-AAAA)</Text>
+          {campo(
+            'Estado de conservação',
+            estadoConservacao,
+            setEstadoConservacao
+          )}
+          <View style={styles.grupo}>
+            <Text style={styles.label}>Data de validade (DD-MM-AAAA) *</Text>
 
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-    <TextInput
-      style={[styles.input, { flex: 1 }]}
-      value={dataValidade}
-      onChangeText={(texto) => {
-        const numeros = texto.replace(/\D/g, '').slice(0, 8);
+            <View style={styles.linhaData}>
+              <TextInput
+                style={[styles.input, styles.inputData]}
+                value={dataValidade}
+                onChangeText={(texto) => {
+                  const numeros = texto.replace(/\D/g, '').slice(0, 8);
 
-        const formatada =
-          numeros.length <= 2
-            ? numeros
-            : numeros.length <= 4
-              ? `${numeros.slice(0, 2)}-${numeros.slice(2)}`
-              : `${numeros.slice(0, 2)}-${numeros.slice(2, 4)}-${numeros.slice(4)}`;
+                  const formatada =
+                    numeros.length <= 2
+                      ? numeros
+                      : numeros.length <= 4
+                        ? `${numeros.slice(0, 2)}-${numeros.slice(2)}`
+                        : `${numeros.slice(0, 2)}-${numeros.slice(2, 4)}-${numeros.slice(4)}`;
 
-        setDataValidade(formatada);
-      }}
-      placeholder="DD-MM-AAAA"
-      placeholderTextColor="#999"
-      keyboardType="numeric"
-      maxLength={10}
-    />
+                  setDataValidade(formatada);
+                }}
+                placeholder="DD-MM-AAAA"
+                placeholderTextColor="#999999"
+                keyboardType="numeric"
+                maxLength={10}
+              />
 
-    {Platform.OS === 'web' ? (
-  <input
-    type="date"
-    value={
-      dataValidade.length === 10
-        ? dataValidade.split('-').reverse().join('-')
-        : ''
-    }
-    onChange={(event) => {
-      const partes = event.target.value.split('-');
-      if (partes.length === 3) {
-        setDataValidade(`${partes[2]}-${partes[1]}-${partes[0]}`);
-      }
-    }}
-    style={{
-      width: 48,
-      height: 48,
-      border: 'none',
-      borderRadius: 8,
-      cursor: 'pointer',
-    }}
-  />
-) : (
-  <TouchableOpacity
-    onPress={() => setMostrarCalendario(true)}
-    style={{
-      backgroundColor: '#69445D',
-      padding: 12,
-      borderRadius: 8,
-    }}
-  >
-    <Text style={{ fontSize: 22 }}>📅</Text>
-  </TouchableOpacity>
-)}
-  </View>
+              <TouchableOpacity
+                onPress={abrirSeletorData}
+                style={styles.botaoCalendario}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir calendário para escolher data de validade"
+              >
+                <IconeCalendario />
+              </TouchableOpacity>
+            </View>
 
-  {mostrarCalendario && (
-    <DateTimePicker
-      value={new Date()}
-      mode="date"
-      display="default"
-      onChange={selecionarData}
-    />
-  )}
-</View>
+            {Platform.OS === 'web' && (
+              <input
+                ref={inputDataWebRef}
+                type="date"
+                value={valorDataIsoWeb}
+                onChange={(event) => {
+                  const partes = event.target.value.split('-');
+                  if (partes.length === 3) {
+                    setDataValidade(`${partes[2]}-${partes[1]}-${partes[0]}`);
+                  }
+                }}
+                style={{
+                  position: 'absolute',
+                  opacity: 0,
+                  pointerEvents: 'none',
+                  width: 1,
+                  height: 1,
+                }}
+              />
+            )}
+
+            {Platform.OS !== 'web' && mostrarCalendario && (
+              <DateTimePicker
+                value={parseDataDdMmAaaa(dataValidade)}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={selecionarData}
+              />
+            )}
+          </View>
         </>
       ) : (
         campo('Condição do item', condicao, setCondicao)
@@ -438,7 +522,7 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       <TextInput
         style={styles.input}
         placeholder="00000-000"
-        placeholderTextColor="#999"
+        placeholderTextColor="#999999"
         keyboardType="numeric"
         value={cep}
         onChangeText={atualizarCep}
@@ -447,14 +531,23 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
       />
 
       {buscandoCep && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <ActivityIndicator size="small" color="#5B3A8E" />
-          <Text style={{ color: '#5B3A8E', fontSize: 13 }}>Buscando endereço...</Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
+          <ActivityIndicator size="small" color="#69445D" />
+          <Text style={{ color: '#69445D', fontSize: 13 }}>
+            Buscando endereço...
+          </Text>
         </View>
       )}
 
       {!!mensagemCep && !buscandoCep && (
-        <Text style={{ color: '#5B3A8E', fontSize: 13, marginBottom: 12 }}>
+        <Text style={{ color: '#69445D', fontSize: 13, marginBottom: 12 }}>
           {mensagemCep}
         </Text>
       )}
@@ -468,56 +561,58 @@ export default function CadastrarDoacaoScreen({ token, onItemCadastrado }: Props
 
       <Text style={styles.ajuda}>* Campos obrigatórios</Text>
 
+      {mensagemErro !== '' && (
+        <Text
+          style={{
+            color: '#B3261E',
+            backgroundColor: '#FDECEA',
+            padding: 12,
+            borderRadius: 8,
+            marginBottom: 12,
+            fontWeight: '600',
+          }}
+        >
+          {mensagemErro}
+        </Text>
+      )}
+
       <TouchableOpacity
         style={styles.botao}
         onPress={cadastrarDoacao}
         disabled={carregando}
+        activeOpacity={0.85}
       >
         {carregando ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color="#FFFDFC" />
         ) : (
-          <Text style={styles.textoBotao}>Cadastrar doação</Text>
+          <Text style={styles.textoBotao}>Publicar</Text>
         )}
       </TouchableOpacity>
 
       {mensagemSucesso !== '' && (
-        <Text style={styles.mensagemSucesso}>
-          {mensagemSucesso}
-        </Text>
+        <Text style={styles.mensagemSucesso}>{mensagemSucesso}</Text>
       )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDFC',
   },
   conteudo: {
     padding: 20,
     paddingBottom: 40,
   },
-
   mensagemSucesso: {
     color: '#2E7D32',
     backgroundColor: '#E8F5E9',
     padding: 12,
     borderRadius: 8,
+    marginTop: 14,
     marginBottom: 15,
     fontWeight: '600',
-  },
-  titulo: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#5B3A8E',
-    marginBottom: 8,
-  },
-  subtitulo: {
-    fontSize: 15,
-    color: '#666666',
-    marginBottom: 22,
   },
   grupo: {
     marginBottom: 15,
@@ -525,17 +620,25 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333333',
+    color: '#69445D',
     marginBottom: 7,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CCCCCC',
-    borderRadius: 8,
+    borderColor: '#E8E2E5',
+    borderRadius: 12,
     padding: 12,
     fontSize: 15,
-    color: '#333333',
-    backgroundColor: '#FFFFFF',
+    color: '#352B31',
+    backgroundColor: '#F7F5F6',
+  },
+  linhaData: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  inputData: {
+    flex: 1,
   },
   opcoes: {
     flexDirection: 'row',
@@ -546,38 +649,78 @@ const styles = StyleSheet.create({
   },
   opcao: {
     borderWidth: 1,
-    borderColor: '#5B3A8E',
+    borderColor: '#69445D',
     borderRadius: 8,
     padding: 10,
+    backgroundColor: '#FFFDFC',
   },
   opcaoAtiva: {
-    backgroundColor: '#E8DDF5',
+    backgroundColor: '#F0E9ED',
     borderWidth: 2,
+    borderColor: '#69445D',
   },
   textoOpcao: {
-    color: '#5B3A8E',
+    color: '#69445D',
     fontWeight: '600',
+  },
+  botaoCalendario: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#69445D',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconeCalendarioBox: {
+    width: 18,
+    height: 18,
+    borderRadius: 3,
+    borderWidth: 1.6,
+    borderColor: '#FFFDFC',
+    overflow: 'hidden',
+    justifyContent: 'space-between',
+  },
+  iconeCalendarioTopo: {
+    height: 4,
+    backgroundColor: '#FFFDFC',
+    width: '100%',
+  },
+  iconeCalendarioGrade: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-evenly',
+    alignContent: 'center',
+    paddingHorizontal: 1.5,
+    gap: 2,
+  },
+  iconeCalendarioPonto: {
+    width: 2.5,
+    height: 2.5,
+    borderRadius: 1,
+    backgroundColor: '#FFFDFC',
   },
   secao: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#5B3A8E',
+    color: '#69445D',
     marginTop: 15,
     marginBottom: 15,
   },
   ajuda: {
-    color: '#777777',
+    color: '#7F7380',
     marginBottom: 15,
+    fontSize: 13,
   },
   botao: {
-    backgroundColor: '#5B3A8E',
+    backgroundColor: '#FF6B5A',
     padding: 16,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 10,
   },
   textoBotao: {
-    color: '#FFFFFF',
+    color: '#FFFDFC',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -589,11 +732,11 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderWidth: 1.5,
-    borderColor: '#69445D',
-    borderRadius: 8,
+    borderColor: '#EEE5EB',
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F7F5F6',
     marginBottom: 10,
     overflow: 'hidden',
   },
@@ -612,10 +755,10 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   botaoAdicionarFoto: {
-    backgroundColor: '#E8DDF5',
+    backgroundColor: '#F0E9ED',
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 8,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#69445D',
   },

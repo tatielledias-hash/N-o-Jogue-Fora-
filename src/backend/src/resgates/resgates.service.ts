@@ -53,7 +53,7 @@ export class ResgatesService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
-    if (fichas > 0 && usuario.saldo_fichas < fichas) {
+    if (fichas > 0 && Number(usuario.saldo_fichas ?? 0) < fichas) {
       throw new BadRequestException('Saldo de fichas insuficiente.');
     }
 
@@ -70,7 +70,7 @@ export class ResgatesService {
     const reservaSalva = await this.reservaRepository.save(novaReserva);
 
     if (fichas > 0) {
-      usuario.saldo_fichas -= fichas;
+      usuario.saldo_fichas = Number(usuario.saldo_fichas ?? 0) - fichas;
       await this.usuarioRepository.save(usuario);
     }
 
@@ -88,14 +88,12 @@ export class ResgatesService {
   }
 
   async listarPorUsuario(idUsuario: number) {
-    // Busca os itens cadastrados pelo usuário (lado do doador).
     const itensDoados = await this.itemRepository.find({
       where: { id_usuario: idUsuario },
     });
 
     const idsItensDoados = itensDoados.map((item) => item.id_item);
 
-    // Busca reservas feitas pelo usuário OU referentes aos itens que ele doou.
     const condicoes =
       idsItensDoados.length > 0
         ? [{ id_usuario: idUsuario }, { id_item: In(idsItensDoados) }]
@@ -137,7 +135,6 @@ export class ResgatesService {
 
         return {
           ...reserva,
-
           item: {
             id_item: item.id_item,
             titulo: item.titulo,
@@ -145,13 +142,10 @@ export class ResgatesService {
             tipo_item: item.tipo_item,
             categoria_nome: item.categoria?.nome,
           },
-
           eh_resgatante: ehResgatante,
           eh_doador: ehDoador,
-
           id_usuario_avaliado: idUsuarioAvaliado,
           nome_usuario_avaliado: usuarioAvaliado?.nome ?? 'Usuário',
-
           ja_avaliou: !!avaliacaoExistente,
         };
       }),
@@ -236,6 +230,15 @@ export class ResgatesService {
     item.status = StatusItem.DOADO;
     await this.itemRepository.save(item);
 
+    const doador = await this.usuarioRepository.findOne({
+      where: { id_usuario: idUsuario },
+    });
+
+    if (doador) {
+      doador.saldo_fichas = Number(doador.saldo_fichas ?? 0) + 1;
+      await this.usuarioRepository.save(doador);
+    }
+
     return {
       mensagem: 'Retirada confirmada com sucesso.',
       dados: {
@@ -243,6 +246,7 @@ export class ResgatesService {
         id_usuario_resgatante: reservaAtualizada.id_usuario,
         id_item: reservaAtualizada.id_item,
         status: reservaAtualizada.status,
+        saldo_fichas_doador: doador?.saldo_fichas,
       },
     };
   }

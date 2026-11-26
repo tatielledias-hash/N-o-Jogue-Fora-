@@ -12,6 +12,7 @@ import InicioScreen from '../screens/InicioScreen';
 import MuralDemandasScreen from '../screens/MuralDemandas';
 import PerfilScreen from '../screens/Perfil';
 import CadastrarDoacaoScreen from '../screens/CadastrarDoacaoScreen';
+import CadastrarDemandaScreen from '../screens/CadastrarDemandaScreen';
 import CatalogoScreen from '../screens/CatalogoScreen';
 
 import SobreScreen from '../screens/SobreScreen';
@@ -57,6 +58,9 @@ export type Rotas = {
     apenasMinhas?: boolean;
   } | undefined;
   CadastrarDoacao: undefined;
+  CadastrarDemanda: {
+    nomeUsuario?: string;
+  } | undefined;
   Perfil: undefined;
   Sobre: undefined;
   DetalhesDoacao: {
@@ -74,7 +78,9 @@ export type Rotas = {
   };
   MinhasDoacoes: undefined;
   MinhasSolicitacoes: undefined;
-  Historico: undefined;
+  Historico: {
+    abaInicial?: 'Doações' | 'Resgates' | 'Fichas';
+  } | undefined;
   Catalogo: {
     categoriaInicial?: number;
   } | undefined;
@@ -114,6 +120,8 @@ export type Rotas = {
     };
     pontoRetirada?: string;
     dataHorario?: string;
+    nomeUsuario?: string;
+    id_usuario_avaliado?: number;
   } | undefined;
 };
 
@@ -122,10 +130,11 @@ const Tab = createBottomTabNavigator<AbasPrincipais>();
 
 type MainTabsProps = {
   token: string;
+  usuarioLogado?: SessaoAutenticada['usuario'] | null;
   onSair: () => void;
 };
 
-function MainTabsNavigator({ token, onSair }: MainTabsProps) {
+function MainTabsNavigator({ token, usuarioLogado, onSair }: MainTabsProps) {
   return (
     <Tab.Navigator
       initialRouteName="Inicio"
@@ -164,8 +173,21 @@ function MainTabsNavigator({ token, onSair }: MainTabsProps) {
 
       <Tab.Screen
         name="MuralDemandas"
-        component={MuralDemandasScreen}
-      />
+        options={({ route }: any) => ({
+          title: route?.params?.apenasMinhas
+            ? 'Minhas Solicitações'
+            : 'Mural de Demandas',
+          headerShown: true,
+        })}
+      >
+        {(props) => (
+          <MuralDemandasScreen
+            {...props}
+            token={token}
+            usuarioLogado={usuarioLogado}
+          />
+        )}
+      </Tab.Screen>
 
       <Tab.Screen
         name="Perfil"
@@ -186,15 +208,18 @@ function MainTabsNavigator({ token, onSair }: MainTabsProps) {
               onEditar={(usuario: UsuarioPerfil) => {
                 stackNavigation?.navigate('EditarPerfil', { usuario });
               }}
-              onHistorico={() => {
-                stackNavigation?.navigate('Historico');
+              onHistorico={(abaInicial) => {
+                stackNavigation?.navigate(
+                  'Historico',
+                  abaInicial ? { abaInicial } : undefined,
+                );
               }}
               onMinhasDoacoes={() => {
                 stackNavigation?.navigate('MinhasDoacoes');
               }}
               onMinhasSolicitacoes={() => {
-             stackNavigation?.navigate('MinhasSolicitacoes');
-           }}
+                stackNavigation?.navigate('MinhasSolicitacoes');
+              }}
             />
           );
         }}
@@ -239,6 +264,7 @@ export default function AppNavigator() {
               {() => (
                 <MainTabsNavigator
                   token={sessao.access_token}
+                  usuarioLogado={sessao.usuario}
                   onSair={sairDaConta}
                 />
               )}
@@ -255,11 +281,12 @@ export default function AppNavigator() {
 
             <Stack.Screen
               name="GeradorQRCode"
-              component={GeradorQRCodeScreen}
               options={{
                 headerShown: false,
               }}
-            />
+            >
+              {(props) => <GeradorQRCodeScreen {...props} token={sessao.access_token} />}
+            </Stack.Screen>
 
             {/* MINHAS DOAÇÕES / SOLICITAÇÕES */}
             <Stack.Screen
@@ -269,7 +296,15 @@ export default function AppNavigator() {
                 headerShown: true,
               }}
             >
-              {() => <MinhasSolicitacoesScreen />}
+              {({ navigation, route }) => (
+                <MinhasSolicitacoesScreen
+                  token={sessao.access_token}
+                  usuarioLogado={sessao.usuario}
+                  nomeUsuario={sessao.usuario?.nome}
+                  navigation={navigation}
+                  route={route}
+                />
+              )}
             </Stack.Screen>
 
             <Stack.Screen
@@ -294,10 +329,11 @@ export default function AppNavigator() {
                 headerShown: true,
               }}
             >
-              {({ navigation }) => (
+              {({ navigation, route }) => (
                 <HistoricoScreen
                   token={sessao.access_token}
                   navigation={navigation}
+                  route={route}
                 />
               )}
             </Stack.Screen>
@@ -316,6 +352,36 @@ export default function AppNavigator() {
                     navigation.goBack();
                   }}
                 />
+              )}
+            </Stack.Screen>
+
+            <Stack.Screen
+              name="CadastrarDemanda"
+              options={{
+                title: 'Cadastrar demanda',
+                headerShown: true,
+              }}
+            >
+              {({ navigation }) => (
+                <CadastrarDemandaScreen
+                  token={sessao.access_token}
+                  usuarioLogado={sessao.usuario}
+                  onDemandaCadastrada={() => {
+                    navigation.goBack();
+                  }}
+                />
+              )}
+            </Stack.Screen>
+
+            <Stack.Screen
+              name="EditarDoacao"
+              options={{
+                title: 'Editar doação',
+                headerShown: true,
+              }}
+            >
+              {(props) => (
+                <EditarDoacaoScreen {...props} token={sessao.access_token} />
               )}
             </Stack.Screen>
 

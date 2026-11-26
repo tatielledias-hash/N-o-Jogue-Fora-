@@ -18,6 +18,14 @@ interface CriarAvaliacaoDto {
   id_reserva: number;
 }
 
+function normalizarStatus(status?: string | null): string {
+  return String(status ?? '')
+    .trim()
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
 @Injectable()
 export class AvaliacoesService {
   constructor(
@@ -35,10 +43,22 @@ export class AvaliacoesService {
     idUsuarioAvaliador: number,
     dados: CriarAvaliacaoDto,
   ) {
+    const avaliadorId = Number(idUsuarioAvaliador);
+    const nota = Number(dados?.nota);
+    const idReserva = Number(dados?.id_reserva);
+    const idUsuarioAvaliado = Number(dados?.id_usuario_avaliado);
+
     if (
-      !Number.isInteger(dados.nota) ||
-      dados.nota < 1 ||
-      dados.nota > 5
+      !Number.isInteger(avaliadorId) ||
+      avaliadorId <= 0
+    ) {
+      throw new BadRequestException('Usuário avaliador inválido.');
+    }
+
+    if (
+      !Number.isInteger(nota) ||
+      nota < 1 ||
+      nota > 5
     ) {
       throw new BadRequestException(
         'A nota deve ser um número inteiro de 1 a 5.',
@@ -46,29 +66,35 @@ export class AvaliacoesService {
     }
 
     if (
-      !Number.isInteger(dados.id_reserva) ||
-      !Number.isInteger(dados.id_usuario_avaliado)
+      !Number.isInteger(idReserva) ||
+      idReserva <= 0 ||
+      !Number.isInteger(idUsuarioAvaliado) ||
+      idUsuarioAvaliado <= 0
     ) {
       throw new BadRequestException(
         'Resgate ou usuário avaliado inválido.',
       );
     }
 
-    if (dados.id_usuario_avaliado === idUsuarioAvaliador) {
+    if (idUsuarioAvaliado === avaliadorId) {
       throw new BadRequestException(
         'Você não pode avaliar a si mesmo.',
       );
     }
 
     const reserva = await this.reservaRepository.findOne({
-      where: { id_reserva: dados.id_reserva },
+      where: { id_reserva: idReserva },
     });
 
     if (!reserva) {
       throw new NotFoundException('Resgate não encontrado.');
     }
 
-    if (reserva.status?.trim().toUpperCase() !== 'CONCLUIDO') {
+    const statusNormalizado = normalizarStatus(reserva.status);
+    if (
+      statusNormalizado !== 'CONCLUIDO' &&
+      statusNormalizado !== 'CONCLUIDA'
+    ) {
       throw new BadRequestException(
         'Só é possível avaliar uma retirada concluída.',
       );
@@ -83,13 +109,13 @@ export class AvaliacoesService {
     }
 
     // Quem solicitou é o usuário registrado na reserva.
-    const idResgatante = reserva.id_usuario;
+    const idResgatante = Number(reserva.id_usuario);
 
     // Quem doou é o proprietário do item.
-    const idDoador = item.id_usuario;
+    const idDoador = Number(item.id_usuario);
 
-    const ehDoador = idUsuarioAvaliador === idDoador;
-    const ehResgatante = idUsuarioAvaliador === idResgatante;
+    const ehDoador = avaliadorId === idDoador;
+    const ehResgatante = avaliadorId === idResgatante;
 
     if (!ehDoador && !ehResgatante) {
       throw new ForbiddenException(
@@ -102,7 +128,7 @@ export class AvaliacoesService {
       ? idResgatante
       : idDoador;
 
-    if (dados.id_usuario_avaliado !== idUsuarioEsperado) {
+    if (idUsuarioAvaliado !== idUsuarioEsperado) {
       throw new ForbiddenException(
         'Você só pode avaliar a outra pessoa deste resgate.',
       );
@@ -110,8 +136,8 @@ export class AvaliacoesService {
 
     const avaliacaoExistente = await this.avaliacaoRepository.findOne({
       where: {
-        id_usuario_avaliador: idUsuarioAvaliador,
-        id_reserva: dados.id_reserva,
+        id_usuario_avaliador: avaliadorId,
+        id_reserva: idReserva,
       },
     });
 
@@ -122,11 +148,11 @@ export class AvaliacoesService {
     }
 
     const novaAvaliacao = this.avaliacaoRepository.create({
-      nota: dados.nota,
+      nota,
       comentario: dados.comentario?.trim() || null,
-      id_usuario_avaliador: idUsuarioAvaliador,
+      id_usuario_avaliador: avaliadorId,
       id_usuario_avaliado: idUsuarioEsperado,
-      id_reserva: dados.id_reserva,
+      id_reserva: idReserva,
     });
 
     return this.avaliacaoRepository.save(novaAvaliacao);
@@ -134,7 +160,7 @@ export class AvaliacoesService {
 
   async listarDoUsuario(idUsuario: number) {
     return this.avaliacaoRepository.find({
-      where: { id_usuario_avaliado: idUsuario },
+      where: { id_usuario_avaliado: Number(idUsuario) },
       order: { data_avaliacao: 'DESC' },
     });
   }

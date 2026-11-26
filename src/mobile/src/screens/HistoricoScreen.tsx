@@ -1,5 +1,4 @@
-
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import {
   View,
@@ -18,11 +17,11 @@ type AbaHistorico = 'Doações' | 'Resgates' | 'Fichas';
 type Props = {
   token: string;
   navigation: any;
-};
-
-type RespostaPerfil = {
-  saldo_fichas?: number;
-  message?: string | string[];
+  route?: {
+    params?: {
+      abaInicial?: AbaHistorico;
+    };
+  };
 };
 
 type RegistroHistorico = {
@@ -30,6 +29,7 @@ type RegistroHistorico = {
   id_usuario: number;
   status: string;
   data_reserva?: string;
+  qr_code?: string;
   eh_doador: boolean;
   eh_resgatante: boolean;
   id_usuario_avaliado: number;
@@ -44,16 +44,42 @@ type RegistroHistorico = {
   } | null;
 };
 
-export default function HistoricoScreen({ token, navigation }: Props) {
+function estaConcluido(status?: string) {
+  const normalizado = status?.trim().toUpperCase() || '';
+  return [
+    'CONCLUIDO',
+    'CONCLUÍDO',
+    'CONCLUIDA',
+    'CONCLUÍDA',
+    'ENTREGUE',
+    'FINALIZADO',
+    'FINALIZADA',
+  ].includes(normalizado);
+}
+
+function formatarData(dataIso?: string) {
+  if (!dataIso) return '';
+  const [parteData] = dataIso.split('T');
+  const partes = parteData.split('-');
+  return partes.length === 3
+    ? `${partes[2]}/${partes[1]}/${partes[0]}`
+    : dataIso;
+}
+
+export default function HistoricoScreen({ token, navigation, route }: Props) {
+  const abaInicial = route?.params?.abaInicial;
+
   const [abaAtiva, setAbaAtiva] =
-    useState<AbaHistorico>('Doações');
+    useState<AbaHistorico>(abaInicial ?? 'Doações');
 
-  const [saldoFichas, setSaldoFichas] =
-    useState<number | null>(null);
+  useEffect(() => {
+    if (route?.params?.abaInicial) {
+      setAbaAtiva(route.params.abaInicial);
+    }
+  }, [route?.params?.abaInicial]);
 
-  const [historico, setHistorico] =
-    useState<RegistroHistorico[]>([]);
-
+  const [saldoFichas, setSaldoFichas] = useState<number | null>(null);
+  const [historico, setHistorico] = useState<RegistroHistorico[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
@@ -75,31 +101,27 @@ export default function HistoricoScreen({ token, navigation }: Props) {
             Authorization: `Bearer ${token}`,
           };
 
-          const [respostaPerfil, respostaHistorico] =
-            await Promise.all([
-              fetch(`${API_URL}/usuarios/me`, {
-                headers,
-                signal: controlador.signal,
-              }),
-              fetch(`${API_URL}/resgates/meus`, {
-                headers,
-                signal: controlador.signal,
-              }),
-            ]);
+          const [respostaPerfil, respostaHistorico] = await Promise.all([
+            fetch(`${API_URL}/usuarios/me`, {
+              headers,
+              signal: controlador.signal,
+            }),
+            fetch(`${API_URL}/resgates/meus`, {
+              headers,
+              signal: controlador.signal,
+            }),
+          ]);
 
           const perfil = await respostaPerfil.json();
           const dadosHistorico = await respostaHistorico.json();
 
           if (!respostaPerfil.ok) {
-            throw new Error(
-              perfil.message || 'Erro ao consultar seu saldo.'
-            );
+            throw new Error(perfil.message || 'Erro ao consultar seu saldo.');
           }
 
           if (!respostaHistorico.ok) {
             throw new Error(
-              dadosHistorico.message ||
-              'Erro ao consultar seu histórico.'
+              dadosHistorico.message || 'Erro ao consultar seu histórico.',
             );
           }
 
@@ -107,21 +129,18 @@ export default function HistoricoScreen({ token, navigation }: Props) {
 
           setSaldoFichas(perfil.saldo_fichas ?? 0);
 
-          // Aceita resposta em array ou envelopada em "dados".
           const registros = Array.isArray(dadosHistorico)
             ? dadosHistorico
             : dadosHistorico.dados;
 
-          setHistorico(
-            Array.isArray(registros) ? registros : []
-          );
+          setHistorico(Array.isArray(registros) ? registros : []);
         } catch (error: unknown) {
           if (!ativo || controlador.signal.aborted) return;
 
           setErro(
             error instanceof Error
               ? error.message
-              : 'Não foi possível carregar o histórico.'
+              : 'Não foi possível carregar o histórico.',
           );
         } finally {
           if (ativo) setCarregando(false);
@@ -134,7 +153,7 @@ export default function HistoricoScreen({ token, navigation }: Props) {
         ativo = false;
         controlador.abort();
       };
-    }, [token])
+    }, [token]),
   );
 
   function abrirAvaliacao(registro: RegistroHistorico) {
@@ -145,9 +164,35 @@ export default function HistoricoScreen({ token, navigation }: Props) {
     });
   }
 
+  function abrirQrCode(registro: RegistroHistorico) {
+    navigation.navigate('GeradorQRCode', {
+      itemNome: registro.item?.titulo || 'Item reservado',
+      doador: registro.nome_usuario_avaliado || 'Doador',
+      codigo: registro.qr_code || '',
+      reservaId: String(registro.id_reserva),
+    });
+  }
+
+  function abrirLeitorQrCode(registro: RegistroHistorico) {
+    navigation.navigate('LeitorQRCode', {
+      id_reserva: registro.id_reserva,
+      codigoEsperado: registro.qr_code,
+    });
+  }
+
+  function abrirDetalhes(registro: RegistroHistorico) {
+    navigation.navigate('DetalhesResgate', {
+      id_reserva: String(registro.id_reserva),
+      status: registro.status,
+      item: registro.item ?? undefined,
+      nomeUsuario: registro.nome_usuario_avaliado,
+      id_usuario_avaliado: registro.id_usuario_avaliado,
+    });
+  }
+
   function renderRegistros(ehDoacao: boolean) {
     const registros = historico.filter((registro) =>
-      ehDoacao ? registro.eh_doador : registro.eh_resgatante
+      ehDoacao ? registro.eh_doador : registro.eh_resgatante,
     );
 
     if (carregando) {
@@ -172,9 +217,7 @@ export default function HistoricoScreen({ token, navigation }: Props) {
     if (registros.length === 0) {
       return (
         <View style={styles.estadoVazio}>
-          <Text style={styles.iconeVazio}>
-            {ehDoacao ? '♧' : '♡'}
-          </Text>
+          <Text style={styles.iconeVazio}>{ehDoacao ? '♧' : '♡'}</Text>
 
           <Text style={styles.tituloVazio}>
             {ehDoacao
@@ -194,21 +237,17 @@ export default function HistoricoScreen({ token, navigation }: Props) {
     return (
       <>
         {registros.map((registro) => {
-          const concluido =
-            registro.status?.trim().toUpperCase() === 'CONCLUIDO';
+          const statusNormalizado = registro.status?.trim().toUpperCase();
+          const concluido = estaConcluido(statusNormalizado);
+          const pendente = statusNormalizado === 'PENDENTE';
 
           return (
-            <View
-              key={registro.id_reserva}
-              style={styles.cardHistorico}
-            >
+            <View key={registro.id_reserva} style={styles.cardHistorico}>
               <Text style={styles.nomeItem}>
                 {registro.item?.titulo ?? 'Item não disponível'}
               </Text>
 
-              <Text style={styles.detalhe}>
-                Reserva #{registro.id_reserva}
-              </Text>
+              <Text style={styles.detalhe}>Reserva #{registro.id_reserva}</Text>
 
               <Text style={styles.detalhe}>
                 {ehDoacao ? 'Resgatante: ' : 'Doador: '}
@@ -218,9 +257,7 @@ export default function HistoricoScreen({ token, navigation }: Props) {
               <View
                 style={[
                   styles.status,
-                  concluido
-                    ? styles.statusConcluido
-                    : styles.statusPendente,
+                  concluido ? styles.statusConcluido : styles.statusPendente,
                 ]}
               >
                 <Text style={styles.textoStatus}>
@@ -228,8 +265,26 @@ export default function HistoricoScreen({ token, navigation }: Props) {
                 </Text>
               </View>
 
-              {concluido && (
-                registro.ja_avaliou ? (
+              {pendente && !ehDoacao && registro.qr_code && (
+                <TouchableOpacity
+                  style={styles.botaoAvaliar}
+                  onPress={() => abrirQrCode(registro)}
+                >
+                  <Text style={styles.textoBotaoAvaliar}>Exibir QR Code</Text>
+                </TouchableOpacity>
+              )}
+
+              {pendente && ehDoacao && (
+                <TouchableOpacity
+                  style={styles.botaoAvaliar}
+                  onPress={() => abrirLeitorQrCode(registro)}
+                >
+                  <Text style={styles.textoBotaoAvaliar}>Validar Entrega</Text>
+                </TouchableOpacity>
+              )}
+
+              {concluido &&
+                (registro.ja_avaliou ? (
                   <Text style={styles.avaliacaoFeita}>
                     ✓ Você já avaliou este usuário
                   </Text>
@@ -238,17 +293,74 @@ export default function HistoricoScreen({ token, navigation }: Props) {
                     style={styles.botaoAvaliar}
                     onPress={() => abrirAvaliacao(registro)}
                   >
-                    <Text style={styles.textoBotaoAvaliar}>
-                      Avaliar usuário
-                    </Text>
+                    <Text style={styles.textoBotaoAvaliar}>Avaliar usuário</Text>
                   </TouchableOpacity>
-                )
-              )}
+                ))}
+
+              <TouchableOpacity
+                style={styles.botaoSecundario}
+                onPress={() => abrirDetalhes(registro)}
+              >
+                <Text style={styles.textoBotaoSecundario}>Ver detalhes</Text>
+              </TouchableOpacity>
             </View>
           );
         })}
       </>
     );
+  }
+
+  function renderMovimentacoesFichas() {
+    const movimentacoes = historico.filter((registro) => {
+      if (registro.eh_resgatante) return true;
+      if (registro.eh_doador && estaConcluido(registro.status)) return true;
+      return false;
+    });
+
+    if (carregando) {
+      return <ActivityIndicator color="#69445D" style={{ marginTop: 12 }} />;
+    }
+
+    if (movimentacoes.length === 0) {
+      return null;
+    }
+
+    return movimentacoes.map((registro) => {
+      const ehCredito = registro.eh_doador && estaConcluido(registro.status);
+      const dataFormatada = formatarData(registro.data_reserva);
+
+      return (
+        <View
+          key={`ficha-${registro.id_reserva}`}
+          style={styles.cardHistorico}
+        >
+          <Text style={styles.nomeItem}>
+            {registro.item?.titulo ?? `Reserva #${registro.id_reserva}`}
+          </Text>
+          <Text style={styles.detalhe}>
+            {ehCredito
+              ? `Entrega concluída · Resgatante: ${registro.nome_usuario_avaliado}`
+              : `Resgate solicitado · Doador: ${registro.nome_usuario_avaliado}`}
+            {dataFormatada ? ` · ${dataFormatada}` : ''}
+          </Text>
+          <View
+            style={[
+              styles.status,
+              ehCredito ? styles.statusConcluido : styles.statusDebito,
+            ]}
+          >
+            <Text
+              style={[
+                styles.textoStatus,
+                !ehCredito && styles.textoStatusDebito,
+              ]}
+            >
+              {ehCredito ? '+1 ficha' : '-1 ficha'}
+            </Text>
+          </View>
+        </View>
+      );
+    });
   }
 
   function renderConteudo() {
@@ -263,9 +375,7 @@ export default function HistoricoScreen({ token, navigation }: Props) {
         return (
           <View>
             <View style={styles.saldoCard}>
-              <Text style={styles.saldoLabel}>
-                Saldo atual de fichas
-              </Text>
+              <Text style={styles.saldoLabel}>Saldo atual de fichas</Text>
 
               {carregando ? (
                 <ActivityIndicator color="#69445D" />
@@ -273,26 +383,20 @@ export default function HistoricoScreen({ token, navigation }: Props) {
                 <Text style={styles.textoErro}>{erro}</Text>
               ) : (
                 <>
-                  <Text style={styles.saldoValor}>
-                    {saldoFichas ?? '—'}
-                  </Text>
-                  <Text style={styles.saldoDescricao}>
-                    Fichas disponíveis
-                  </Text>
+                  <Text style={styles.saldoValor}>{saldoFichas ?? '—'}</Text>
+                  <Text style={styles.saldoDescricao}>Fichas disponíveis</Text>
                 </>
               )}
             </View>
 
-            <View style={styles.estadoVazio}>
-              <Text style={styles.iconeVazio}>◷</Text>
-              <Text style={styles.tituloVazio}>
-                Movimentações
-              </Text>
-              <Text style={styles.descricaoVazio}>
-                O saldo é consultado no banco de dados.
-                O histórico individual de movimentações
-                ainda não está integrado.
-              </Text>
+            {renderMovimentacoesFichas()}
+
+            <View style={styles.cardHistorico}>
+              <Text style={styles.nomeItem}>Criação de conta</Text>
+              <Text style={styles.detalhe}>Bônus inicial de boas-vindas</Text>
+              <View style={[styles.status, styles.statusConcluido]}>
+                <Text style={styles.textoStatus}>+10 fichas</Text>
+              </View>
             </View>
           </View>
         );
@@ -301,34 +405,27 @@ export default function HistoricoScreen({ token, navigation }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>Meu histórico</Text>
-
       <Text style={styles.subtitulo}>
         Consulte suas atividades no Não Joga Fora.
       </Text>
 
       <View style={styles.abas}>
-        {(['Doações', 'Resgates', 'Fichas'] as AbaHistorico[]).map(
-          (aba) => (
-            <TouchableOpacity
-              key={aba}
+        {(['Doações', 'Resgates', 'Fichas'] as AbaHistorico[]).map((aba) => (
+          <TouchableOpacity
+            key={aba}
+            style={[styles.aba, abaAtiva === aba && styles.abaAtiva]}
+            onPress={() => setAbaAtiva(aba)}
+          >
+            <Text
               style={[
-                styles.aba,
-                abaAtiva === aba && styles.abaAtiva,
+                styles.textoAba,
+                abaAtiva === aba && styles.textoAbaAtiva,
               ]}
-              onPress={() => setAbaAtiva(aba)}
             >
-              <Text
-                style={[
-                  styles.textoAba,
-                  abaAtiva === aba && styles.textoAbaAtiva,
-                ]}
-              >
-                {aba}
-              </Text>
-            </TouchableOpacity>
-          )
-        )}
+              {aba}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <ScrollView
@@ -452,10 +549,16 @@ const styles = StyleSheet.create({
   statusPendente: {
     backgroundColor: '#F0E7ED',
   },
+  statusDebito: {
+    backgroundColor: '#FCEBE8',
+  },
   textoStatus: {
     color: '#69445D',
     fontWeight: '700',
     fontSize: 12,
+  },
+  textoStatusDebito: {
+    color: '#A83232',
   },
   botaoAvaliar: {
     backgroundColor: '#69445D',
@@ -502,5 +605,18 @@ const styles = StyleSheet.create({
     color: '#C62828',
     textAlign: 'center',
     marginTop: 10,
+  },
+  botaoSecundario: {
+    borderWidth: 1,
+    borderColor: '#69445D',
+    paddingVertical: 11,
+    borderRadius: 9,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  textoBotaoSecundario: {
+    color: '#69445D',
+    fontWeight: '700',
+    fontSize: 14,
   },
 });

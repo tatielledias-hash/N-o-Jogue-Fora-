@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import QRCode from 'react-native-qrcode-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { API_URL } from '../services/api';
+import { CommonActions } from '@react-navigation/native';
 
 const cores = {
   amora: '#69445D',
@@ -14,11 +16,165 @@ const cores = {
   texto: '#352B31',
 };
 
-export default function GeradorQRCode({ navigation, route }) {
+function parseIdPositivo(valor) {
+  if (valor === undefined || valor === null || valor === '') return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) && numero > 0 ? numero : null;
+}
+
+function resolverIdReserva(registro, reservaId) {
+  return (
+    parseIdPositivo(registro?.id_reserva) ??
+    parseIdPositivo(registro?.idReserva) ??
+    parseIdPositivo(registro?.reservaId) ??
+    parseIdPositivo(registro?.id) ??
+    parseIdPositivo(registro?.reserva?.id_reserva) ??
+    parseIdPositivo(registro?.reserva?.id) ??
+    parseIdPositivo(reservaId)
+  );
+}
+
+function resolverIdAvaliado(registro, routeParams) {
+  return (
+    parseIdPositivo(registro?.id_usuario_avaliado) ??
+    parseIdPositivo(registro?.idUsuarioAvaliado) ??
+    parseIdPositivo(registro?.id_doador) ??
+    parseIdPositivo(registro?.idDoador) ??
+    parseIdPositivo(registro?.doadorId) ??
+    parseIdPositivo(registro?.doador?.id_usuario) ??
+    parseIdPositivo(registro?.doador?.idUsuario) ??
+    parseIdPositivo(registro?.doador?.id) ??
+    parseIdPositivo(registro?.item?.id_usuario) ??
+    parseIdPositivo(registro?.item?.idUsuario) ??
+    parseIdPositivo(registro?.item?.doadorId) ??
+    parseIdPositivo(registro?.item?.doador?.id) ??
+    parseIdPositivo(registro?.usuario?.id_usuario) ??
+    parseIdPositivo(registro?.usuario?.id) ??
+    parseIdPositivo(routeParams?.id_usuario_avaliado) ??
+    parseIdPositivo(routeParams?.idUsuarioAvaliado) ??
+    parseIdPositivo(routeParams?.id_doador) ??
+    parseIdPositivo(routeParams?.doadorId)
+  );
+}
+
+function resolverNomeAvaliado(registro, fallbackNome) {
+  return (
+    registro?.nome_usuario_avaliado ??
+    registro?.nomeUsuarioAvaliado ??
+    registro?.nome_doador ??
+    registro?.nomeDoador ??
+    registro?.doador?.nome ??
+    registro?.item?.doador?.nome ??
+    registro?.usuario?.nome ??
+    fallbackNome ??
+    'Usuário'
+  );
+}
+
+export default function GeradorQRCode({ navigation, route, token }) {
   const itemNome = route?.params?.itemNome || 'Cesta básica';
   const doador = route?.params?.doador || 'João Silva';
   const codigo = route?.params?.codigo;
   const reservaId = route?.params?.reservaId;
+
+  const redirecionouRef = useRef(false);
+  const paramsRef = useRef(route?.params);
+  paramsRef.current = route?.params;
+
+  function irParaMinhasSolicitacoes() {
+    redirecionouRef.current = true;
+    navigation?.reset?.({
+      index: 1,
+      routes: [
+        { name: 'MainTabs', params: { screen: 'Perfil' } },
+        { name: 'MinhasSolicitacoes' },
+      ],
+    });
+  }
+
+  useEffect(() => {
+    if (!reservaId || !token) return;
+
+    let ativo = true;
+    let intervalo = null;
+
+    async function verificarConclusao() {
+      if (!ativo || redirecionouRef.current) return;
+
+      try {
+        const resposta = await fetch(`${API_URL}/resgates/${reservaId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!resposta.ok) return;
+
+        const dados = await resposta.json();
+        const registro =
+          dados?.dados && typeof dados.dados === 'object' ? dados.dados : dados;
+
+        const statusBruto =
+          registro?.status ??
+          registro?.status_reserva ??
+          registro?.reserva?.status ??
+          '';
+
+        const statusNormalizado = String(statusBruto)
+          .trim()
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+
+        const concluido =
+          statusNormalizado === 'CONCLUIDO' ||
+          statusNormalizado === 'CONCLUIDA' ||
+          statusNormalizado === 'RETIRADO' ||
+          statusNormalizado === 'FINALIZADO';
+
+        if (!concluido || !ativo || redirecionouRef.current) return;
+
+        const idReservaResolvido = resolverIdReserva(registro, reservaId);
+        const idAvaliadoResolvido = resolverIdAvaliado(
+          registro,
+          paramsRef.current,
+        );
+        const nomeAvaliadoResolvido = resolverNomeAvaliado(registro, doador);
+
+        if (!idReservaResolvido) return;
+
+        redirecionouRef.current = true;
+        if (intervalo) clearInterval(intervalo);
+
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'AvaliarUsuario',
+                params: {
+                  id_reserva: idReservaResolvido,
+                  id_usuario_avaliado: idAvaliadoResolvido,
+                  nomeUsuario: nomeAvaliadoResolvido,
+                  papelAvaliado: 'doador',
+                },
+              },
+            ],
+          }),
+        );
+      } catch { }
+    }
+
+    void verificarConclusao();
+    intervalo = setInterval(() => {
+      void verificarConclusao();
+    }, 3000);
+
+    return () => {
+      ativo = false;
+      if (intervalo) clearInterval(intervalo);
+    };
+  }, [reservaId, token, doador, navigation]);
 
   const valorQRCode = JSON.stringify({
     app: 'nao-joga-fora',
@@ -26,10 +182,6 @@ export default function GeradorQRCode({ navigation, route }) {
     codigo,
     reservaId: String(reservaId),
   });
-
-  function abrirLeitor() {
-    navigation.navigate('LeitorQRCode', { codigoEsperado: codigo });
-  }
 
   return (
     <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
@@ -59,7 +211,12 @@ export default function GeradorQRCode({ navigation, route }) {
       </View>
 
       <View style={styles.areaQRCode}>
-        <Ionicons name="leaf-outline" size={33} color={cores.lilas} style={styles.folhaEsquerda} />
+        <Ionicons
+          name="leaf-outline"
+          size={33}
+          color={cores.lilas}
+          style={styles.folhaEsquerda}
+        />
         <View style={styles.cartaoQRCode}>
           <QRCode
             value={valorQRCode}
@@ -70,7 +227,12 @@ export default function GeradorQRCode({ navigation, route }) {
             ecl="M"
           />
         </View>
-        <Ionicons name="leaf-outline" size={33} color={cores.pessego} style={styles.folhaDireita} />
+        <Ionicons
+          name="leaf-outline"
+          size={33}
+          color={cores.pessego}
+          style={styles.folhaDireita}
+        />
       </View>
 
       <Text style={styles.instrucao}>
@@ -86,10 +248,10 @@ export default function GeradorQRCode({ navigation, route }) {
 
       <Pressable
         accessibilityRole="button"
-        onPress={() => navigation.goBack()}
+        onPress={irParaMinhasSolicitacoes}
         style={styles.botaoSecundario}
       >
-        <Text style={styles.textoBotaoSecundario}>Voltar para minhas solicitações</Text>
+        <Text style={styles.textoBotaoSecundario}>Ir para minhas solicitações</Text>
       </Pressable>
     </SafeAreaView>
   );
@@ -207,19 +369,6 @@ const styles = StyleSheet.create({
     color: cores.amora,
     fontSize: 17,
     fontWeight: '800',
-  },
-  botaoPrincipal: {
-    minHeight: 52,
-    borderRadius: 14,
-    backgroundColor: cores.amora,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-  },
-  textoBotaoPrincipal: {
-    color: cores.creme,
-    fontSize: 15,
-    fontWeight: '700',
   },
   botaoSecundario: {
     minHeight: 48,

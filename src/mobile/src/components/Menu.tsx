@@ -24,8 +24,12 @@ const Menu = ({ telaAtual = 'Inicio', aoNavegar = () => {} }: MenuProps) => {
             key={item.tela}
             style={[styles.button, ativo && styles.buttonActive]}
             onPress={() => aoNavegar(item.tela)}
+            activeOpacity={0.8}
           >
-            <Text style={[styles.text, ativo && styles.textActive]}>
+            <Text
+              style={[styles.text, ativo && styles.textActive]}
+              numberOfLines={1}
+            >
               {item.rotulo}
             </Text>
           </TouchableOpacity>
@@ -41,15 +45,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#69445D',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 8,
     paddingVertical: 10,
+    gap: 4,
     borderTopWidth: 1,
     borderTopColor: '#F3A883',
   },
   button: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    flex: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 7,
     borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonActive: {
     backgroundColor: '#FF6B5A',
@@ -57,10 +65,11 @@ const styles = StyleSheet.create({
   text: {
     color: '#8E7DBE',
     fontWeight: 'bold',
-    fontSize: 12,
+    fontSize: 13.5,
   },
   textActive: {
     color: '#FFFDFC',
   },
 });
+
 export default Menu;

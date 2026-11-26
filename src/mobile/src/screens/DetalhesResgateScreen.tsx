@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
     ScrollView,
     View,
@@ -13,12 +13,55 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Rotas } from '../navigation/AppNavigator';
+import { useFocusEffect } from '@react-navigation/native';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
 type Props = NativeStackScreenProps<Rotas, 'DetalhesResgate'> & {
     token?: string;
 };
+
+function decodeJwtPayload(token?: string): Record<string, any> | null {
+    if (!token) return null;
+    try {
+        const partes = token.split('.');
+        if (partes.length < 2) return null;
+        const base64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(
+            atob(base64)
+                .split('')
+                .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+                .join('')
+        );
+        return JSON.parse(json);
+    } catch {
+        return null;
+    }
+}
+
+function parseIdPositivo(valor: any): number | null {
+    if (valor === undefined || valor === null || valor === '') return null;
+    const numero = Number(valor);
+    return Number.isFinite(numero) && numero > 0 ? numero : null;
+}
+
+function extrairFlagJaAvaliou(dados: any): boolean {
+    if (!dados || typeof dados !== 'object') return false;
+    const fonte =
+        dados?.dados && typeof dados.dados === 'object' ? dados.dados : dados;
+
+    const candidatos = [
+        fonte?.ja_avaliou,
+        fonte?.jaAvaliou,
+        fonte?.avaliado,
+        fonte?.avaliacao_realizada,
+        fonte?.avaliacaoRealizada,
+        fonte?.ja_avaliado,
+        fonte?.jaAvaliado,
+    ];
+
+    return candidatos.some((v) => v === true || v === 1 || v === 'true');
+}
 
 function formatarStatus(status?: string) {
     if (!status || status === 'PENDENTE') return 'Aguardando retirada';
@@ -48,66 +91,154 @@ function formatarDataHorario(valor?: string) {
 }
 
 export default function DetalhesResgateScreen({ route, navigation, token }: Props) {
-    const { id_reserva } = route.params || {};
+    const { id_reserva, nomeUsuario, id_usuario_avaliado } = route.params || {};
 
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
     const [resgate, setResgate] = useState<any>(null);
     const [item, setItem] = useState<any>(null);
+    const [jaAvaliouResgate, setJaAvaliouResgate] = useState(false);
 
-    useEffect(() => {
-        async function buscarDetalhesResgate() {
-            if (!id_reserva) {
-                setErro('ID do resgate não informado.');
-                setCarregando(false);
-                return;
-            }
+    useFocusEffect(
+        useCallback(() => {
+            let ativo = true;
 
-            const headers: Record<string, string> = token
-                ? { Authorization: `Bearer ${token}` }
-                : {};
-
-            try {
-                setCarregando(true);
-                setErro('');
-
-                const respostaReserva = await fetch(
-                    `${API_BASE_URL}/resgates/${id_reserva}`,
-                    { headers }
-                );
-
-                if (!respostaReserva.ok) {
-                    throw new Error('Não foi possível carregar os detalhes do resgate.');
+            async function buscarDetalhesResgate() {
+                if (!id_reserva) {
+                    if (ativo) {
+                        setErro('ID do resgate não informado.');
+                        setCarregando(false);
+                    }
+                    return;
                 }
 
-                const dadosReserva = await respostaReserva.json();
-                setResgate(dadosReserva);
+                const headers: Record<string, string> = token
+                    ? { Authorization: `Bearer ${token}` }
+                    : {};
 
-                if (dadosReserva?.id_item) {
-                    const respostaItem = await fetch(
-                        `${API_BASE_URL}/itens/${dadosReserva.id_item}`,
+                try {
+                    setCarregando(true);
+                    setErro('');
+                    setJaAvaliouResgate(false);
+
+                    const respostaReserva = await fetch(
+                        `${API_BASE_URL}/resgates/${id_reserva}`,
                         { headers }
                     );
 
-                    if (respostaItem.ok) {
-                        setItem(await respostaItem.json());
+                    if (!respostaReserva.ok) {
+                        throw new Error('Não foi possível carregar os detalhes do resgate.');
                     }
+
+                    const dadosReservaRaw = await respostaReserva.json();
+                    if (!ativo) return;
+
+                    const dadosReserva =
+                        dadosReservaRaw?.dados && typeof dadosReservaRaw.dados === 'object'
+                            ? dadosReservaRaw.dados
+                            : dadosReservaRaw;
+
+                    setResgate(dadosReserva);
+
+                    let itemCarregado: any = null;
+                    if (dadosReserva?.id_item) {
+                        const respostaItem = await fetch(
+                            `${API_BASE_URL}/itens/${dadosReserva.id_item}`,
+                            { headers }
+                        );
+
+                        if (respostaItem.ok && ativo) {
+                            const dadosItemRaw = await respostaItem.json();
+                            itemCarregado =
+                                dadosItemRaw?.dados && typeof dadosItemRaw.dados === 'object'
+                                    ? dadosItemRaw.dados
+                                    : dadosItemRaw;
+                            setItem(itemCarregado);
+                        }
+                    }
+
+                    let avaliado =
+                        extrairFlagJaAvaliou(dadosReservaRaw) ||
+                        extrairFlagJaAvaliou(dadosReserva);
+
+                    if (!avaliado && token) {
+                        const payloadJwt = decodeJwtPayload(token);
+                        const idUsuarioLogado =
+                            parseIdPositivo(payloadJwt?.id_usuario) ??
+                            parseIdPositivo(payloadJwt?.sub) ??
+                            parseIdPositivo(payloadJwt?.id);
+
+                        const idAlvoResolvido =
+                            parseIdPositivo(dadosReserva?.id_usuario_avaliado) ??
+                            parseIdPositivo(dadosReserva?.idUsuarioAvaliado) ??
+                            parseIdPositivo(id_usuario_avaliado) ??
+                            (dadosReserva?.eh_resgatante
+                                ? parseIdPositivo(itemCarregado?.id_usuario) ??
+                                  parseIdPositivo(dadosReserva?.id_doador)
+                                : parseIdPositivo(dadosReserva?.id_usuario_resgatante) ??
+                                  parseIdPositivo(dadosReserva?.id_usuario));
+
+                        if (idAlvoResolvido) {
+                            try {
+                                const respAvaliacoes = await fetch(
+                                    `${API_BASE_URL}/avaliacoes/usuario/${idAlvoResolvido}`,
+                                    { headers }
+                                );
+                                if (respAvaliacoes.ok && ativo) {
+                                    const listaAvaliacoes = await respAvaliacoes.json();
+                                    const avaliacoesArray = Array.isArray(listaAvaliacoes)
+                                        ? listaAvaliacoes
+                                        : Array.isArray(listaAvaliacoes?.dados)
+                                          ? listaAvaliacoes.dados
+                                          : [];
+
+                                    const idReservaNum = Number(id_reserva);
+                                    avaliado = avaliacoesArray.some((av: any) => {
+                                        const mesmaReserva =
+                                            Number(av?.id_reserva ?? av?.idReserva) ===
+                                            idReservaNum;
+                                        if (!mesmaReserva) return false;
+                                        if (!idUsuarioLogado) return true;
+                                        return (
+                                            Number(
+                                                av?.id_usuario_avaliador ??
+                                                    av?.idUsuarioAvaliador
+                                            ) === idUsuarioLogado
+                                        );
+                                    });
+                                }
+                            } catch {}
+                        }
+                    }
+
+                    if (ativo) {
+                        setJaAvaliouResgate(avaliado);
+                    }
+                } catch (err: unknown) {
+                    if (ativo) {
+                        setErro(
+                            err instanceof Error
+                                ? err.message
+                                : 'Não foi possível conectar ao servidor.'
+                        );
+                    }
+                } finally {
+                    if (ativo) setCarregando(false);
                 }
-            } catch (err: unknown) {
-                setErro(
-                    err instanceof Error
-                        ? err.message
-                        : 'Não foi possível conectar ao servidor.'
-                );
-            } finally {
-                setCarregando(false);
             }
-        }
 
-        buscarDetalhesResgate();
-    }, [id_reserva, token]);
+            void buscarDetalhesResgate();
 
-    const pendente = resgate?.status === 'PENDENTE';
+            return () => {
+                ativo = false;
+            };
+        }, [id_reserva, token, id_usuario_avaliado])
+    );
+
+    const statusNormalizado = resgate?.status?.trim().toUpperCase();
+    const pendente = statusNormalizado === 'PENDENTE';
+    const concluido =
+        statusNormalizado === 'CONCLUIDO' || statusNormalizado === 'CONCLUIDA';
     const distancia = item?.distancia_estimada || item?.distancia;
     const pontoRetirada =
         resgate?.local_retirada ||
@@ -200,32 +331,55 @@ export default function DetalhesResgateScreen({ route, navigation, token }: Prop
                             </View>
                         </View>
 
-                        {resgate?.eh_resgatante ? (
-                            <TouchableOpacity
-                                style={[styles.botaoValidar, !pendente && styles.botaoDesabilitado]}
-                                disabled={!pendente}
-                                onPress={() =>
-                                    navigation.navigate('GeradorQRCode', {
-                                        itemNome: item?.titulo,
-                                        codigo: resgate.qr_code,
-                                        reservaId: String(resgate.id_reserva),
-                                    })
-                                }
-                            >
-                                <Text style={styles.textoBotaoValidar}>Mostrar QR Code</Text>
-                            </TouchableOpacity>
-                        ) : (
-                            <TouchableOpacity
-                                style={[styles.botaoValidar, !pendente && styles.botaoDesabilitado]}
-                                disabled={!pendente}
-                                onPress={() =>
-                                    navigation.navigate('LeitorQRCode', {
-                                        id_reserva: resgate?.id_reserva,
-                                    })
-                                }
-                            >
-                                <Text style={styles.textoBotaoValidar}>Validar entrega</Text>
-                            </TouchableOpacity>
+                        {pendente && (
+                            resgate?.eh_resgatante ? (
+                                <TouchableOpacity
+                                    style={styles.botaoValidar}
+                                    onPress={() =>
+                                        navigation.navigate('GeradorQRCode', {
+                                            itemNome: item?.titulo,
+                                            codigo: resgate.qr_code,
+                                            reservaId: String(resgate.id_reserva),
+                                        })
+                                    }
+                                >
+                                    <Text style={styles.textoBotaoValidar}>Mostrar QR Code</Text>
+                                </TouchableOpacity>
+                            ) : (
+                                <TouchableOpacity
+                                    style={styles.botaoValidar}
+                                    onPress={() =>
+                                        navigation.navigate('LeitorQRCode', {
+                                            id_reserva: resgate?.id_reserva,
+                                        })
+                                    }
+                                >
+                                    <Text style={styles.textoBotaoValidar}>Validar entrega</Text>
+                                </TouchableOpacity>
+                            )
+                        )}
+
+                        {concluido && (
+                            jaAvaliouResgate ? (
+                                <Text style={styles.avaliacaoFeita}>
+                                    ✓ Você já avaliou este usuário
+                                </Text>
+                            ) : (
+                                <TouchableOpacity
+                                    style={styles.botaoValidar}
+                                    onPress={() =>
+                                        navigation.navigate('AvaliarUsuario', {
+                                            id_reserva: resgate.id_reserva,
+                                            id_usuario_avaliado:
+                                                resgate.id_usuario_avaliado ?? id_usuario_avaliado,
+                                            nomeUsuario:
+                                                resgate.nome_usuario_avaliado || nomeUsuario,
+                                        })
+                                    }
+                                >
+                                    <Text style={styles.textoBotaoValidar}>Avaliar usuário</Text>
+                                </TouchableOpacity>
+                            )
                         )}
                     </>
                 )}
@@ -396,5 +550,12 @@ const styles = StyleSheet.create({
         color: '#FFFDFC',
         fontSize: 16,
         fontWeight: '600',
+    },
+    avaliacaoFeita: {
+        color: '#36865A',
+        fontSize: 15,
+        fontWeight: '600',
+        textAlign: 'center',
+        marginTop: 14,
     },
 });

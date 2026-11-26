@@ -9,7 +9,9 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  Modal,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -28,7 +30,6 @@ import type {
 } from '../navigation/AppNavigator';
 
 import { API_URL } from '../services/api';
-import Menu from '../components/Menu';
 import { useFocusEffect } from '@react-navigation/native';
 
 type ItemDoacao = {
@@ -54,7 +55,7 @@ type Props = BottomTabScreenProps<AbasPrincipais, 'Inicio'> & {
   token: string;
 };
 
-  const categorias = [
+const categorias = [
   { id: 0, nome: 'Todas' },
   { id: 1, nome: 'Alimentos' },
   { id: 2, nome: 'Casa' },
@@ -64,11 +65,19 @@ type Props = BottomTabScreenProps<AbasPrincipais, 'Inicio'> & {
   { id: 6, nome: 'Outros' },
 ];
 
+function IconeLupa() {
+  return (
+    <View style={styles.lupaContainer} accessible={false}>
+      <View style={styles.lupaCirculo} />
+      <View style={styles.lupaHaste} />
+    </View>
+  );
+}
+
 export default function InicioScreen({
   navigation,
   token,
 }: Props) {
-
   const navegacaoStack =
     navigation.getParent<NativeStackNavigationProp<Rotas>>();
 
@@ -76,8 +85,13 @@ export default function InicioScreen({
   const [buscando, setBuscando] = useState(true);
   const [erro, setErro] = useState('');
   const [pesquisa, setPesquisa] = useState('');
+  const [categoriaSelecionada, setCategoriaSelecionada] =
+    useState<number>(0);
+  const [listaCategoriaAberta, setListaCategoriaAberta] =
+    useState(false);
+  const [modalRegrasVisivel, setModalRegrasVisivel] =
+    useState(false);
 
-  // CARREGAR DOAÇÕES DA API
   const carregarItens = useCallback(async () => {
     try {
       setBuscando(true);
@@ -118,7 +132,6 @@ export default function InicioScreen({
     }, [carregarItens])
   );
 
-  // NOME DA CATEGORIA
   function nomeCategoria(item: ItemDoacao) {
     return (
       item.categoria?.nome_categoria ||
@@ -128,29 +141,63 @@ export default function InicioScreen({
     );
   }
 
-  // BUSCA E FILTROS
+  const categoriaAtualObj = useMemo(
+    () =>
+      categorias.find((c) => c.id === categoriaSelecionada) ||
+      categorias[0],
+    [categoriaSelecionada]
+  );
+
   const itensFiltrados = useMemo(() => {
     const textoPesquisa = pesquisa.trim().toLowerCase();
 
     return itens.filter((item) => {
       const correspondePesquisa =
+        !textoPesquisa ||
         item.titulo.toLowerCase().includes(textoPesquisa) ||
         (item.descricao || '')
           .toLowerCase()
           .includes(textoPesquisa);
 
-      return correspondePesquisa && item.status === 'DISPONIVEL';
+      const idItemCategoria = Number(
+        item.id_categoria ?? item.categoria?.id_categoria ?? 0
+      );
+      const nomeItemCategoria = nomeCategoria(item)
+        .trim()
+        .toLowerCase();
+      const nomeFiltroCategoria = categoriaAtualObj.nome
+        .trim()
+        .toLowerCase();
+
+      const correspondeCategoria =
+        categoriaSelecionada === 0 ||
+        idItemCategoria === categoriaSelecionada ||
+        nomeItemCategoria === nomeFiltroCategoria;
+
+      return (
+        correspondePesquisa &&
+        correspondeCategoria &&
+        item.status === 'DISPONIVEL'
+      );
     });
-  }, [itens, pesquisa]);
+  }, [itens, pesquisa, categoriaSelecionada, categoriaAtualObj.nome]);
 
   function abrirDetalhes(item: ItemDoacao) {
     navegacaoStack?.navigate('DetalhesDoacao', { item });
   }
 
-  // CABEÇALHO DO FEED
-  const cabecalho = (
-    <View>
-      {/* LOGO E BORDÃO */}
+  const topoFixo = (
+    <View style={styles.topoFixo}>
+      <TouchableOpacity
+        style={styles.botaoInterrogacaoTopo}
+        activeOpacity={0.75}
+        onPress={() => setModalRegrasVisivel(true)}
+        accessibilityLabel="Como funcionam as fichas e o prazo de 48h"
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      >
+        <Text style={styles.textoInterrogacaoTopo}>?</Text>
+      </TouchableOpacity>
+
       <View style={styles.cabecalho}>
         <Image
           source={require('../../assets/logo-nao-joga-fora-transparente.png')}
@@ -164,49 +211,83 @@ export default function InicioScreen({
         </Text>
       </View>
 
-      {/* BARRA DE BUSCA */}
-      <TextInput
-        style={styles.pesquisa}
-        placeholder="Buscar doações..."
-        placeholderTextColor="#999999"
-        value={pesquisa}
-        onChangeText={setPesquisa}
-      />
-
-      {/* CATEGORIAS */}
-      <Text style={styles.tituloCategorias}>
-        Explore por categoria
-      </Text>
-
-      <View style={styles.containerCategorias}>
-        {categorias.map((categoria) => (
-          <TouchableOpacity
-            key={categoria.id}
-            style={styles.botaoCategoria}
-            activeOpacity={0.8}
-            onPress={() =>
-              navegacaoStack?.navigate('Catalogo', {
-                categoriaInicial: categoria.id,
-              })
-            }
-          >
-            <Text style={styles.textoCategoria}>
-              {categoria.nome}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.caixaPesquisa}>
+        <IconeLupa />
+        <TextInput
+          style={styles.inputPesquisa}
+          placeholder="Buscar doações..."
+          placeholderTextColor="#999999"
+          value={pesquisa}
+          onChangeText={setPesquisa}
+        />
       </View>
 
-      {/* TÍTULO DAS PUBLICAÇÕES */}
-      <View style={styles.linhaTitulo}>
-        <Text style={styles.tituloSecao}>
-          Doações próximas de você
+      <View style={styles.secaoCategoria}>
+        <Text style={styles.tituloCategorias}>
+          Categoria
         </Text>
+
+        <TouchableOpacity
+          style={[
+            styles.selectBox,
+            listaCategoriaAberta && styles.selectBoxAberto,
+          ]}
+          activeOpacity={0.8}
+          onPress={() => setListaCategoriaAberta((prev) => !prev)}
+        >
+          <Text style={styles.selectTexto}>
+            {categoriaAtualObj.nome}
+          </Text>
+          <Text style={styles.selectSeta}>
+            {listaCategoriaAberta ? '▴' : '▾'}
+          </Text>
+        </TouchableOpacity>
+
+        {listaCategoriaAberta ? (
+          <View style={styles.listaOpcoesFlutuante}>
+            {categorias.map((cat, index) => {
+              const selecionada = cat.id === categoriaSelecionada;
+              const ehUltima = index === categorias.length - 1;
+
+              return (
+                <TouchableOpacity
+                  key={cat.id}
+                  style={[
+                    styles.opcaoCategoria,
+                    selecionada && styles.opcaoCategoriaAtiva,
+                    !ehUltima && styles.opcaoSeparador,
+                  ]}
+                  activeOpacity={0.75}
+                  onPress={() => {
+                    setCategoriaSelecionada(cat.id);
+                    setListaCategoriaAberta(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.textoOpcaoCategoria,
+                      selecionada && styles.textoOpcaoCategoriaAtiva,
+                    ]}
+                  >
+                    {cat.nome}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : null}
       </View>
     </View>
   );
 
-  // CARD DE DOAÇÃO
+  const cabecalhoLista = (
+    <View style={styles.linhaTitulo}>
+      <Text style={styles.tituloSecao}>
+        Doações próximas de você
+      </Text>
+    </View>
+  );
+
   function renderItem({ item }: { item: ItemDoacao }) {
     return (
       <View style={styles.card}>
@@ -259,11 +340,14 @@ export default function InicioScreen({
 
   return (
     <View style={styles.container}>
+      {topoFixo}
+
       <FlatList
+        style={styles.flatList}
         data={itensFiltrados.slice(0, 2)}
         keyExtractor={(item) => String(item.id_item)}
         renderItem={renderItem}
-        ListHeaderComponent={cabecalho}
+        ListHeaderComponent={cabecalhoLista}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.lista}
         refreshControl={
@@ -301,7 +385,6 @@ export default function InicioScreen({
         }
         ListFooterComponent={
           <View style={styles.rodapeLista}>
-            {/* BOTÃO PARA ABRIR O CATÁLOGO */}
             <TouchableOpacity
               style={styles.botaoExplorarCatalogo}
               activeOpacity={0.85}
@@ -318,6 +401,76 @@ export default function InicioScreen({
         }
       />
 
+      <Modal
+        visible={modalRegrasVisivel}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalRegrasVisivel(false)}
+      >
+        <TouchableOpacity
+          style={styles.backdropModal}
+          activeOpacity={1}
+          onPress={() => setModalRegrasVisivel(false)}
+        >
+          <TouchableOpacity
+            style={styles.caixaModalRegras}
+            activeOpacity={1}
+            onPress={() => {}}
+          >
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={styles.modalTopo}>
+                <View>
+                  <Text style={styles.modalTag}>COMO FUNCIONA</Text>
+                  <Text style={styles.tituloModalRegras}>
+                    Fichas e regra das 48h
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.botaoFecharX}
+                  activeOpacity={0.75}
+                  onPress={() => setModalRegrasVisivel(false)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Text style={styles.textoFecharX}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.topicoRoxo}>
+                <Text style={styles.subtituloTopicoRoxo}>
+                  Como ganhar fichas
+                </Text>
+                <Text style={styles.textoTopico}>
+                  Ao concluir doações e validar entregas no app, você
+                  acumula fichas para solicitar novos itens no catálogo.
+                </Text>
+              </View>
+
+              <View style={styles.divisorPopup} />
+
+              <View style={styles.topicoCoral}>
+                <Text style={styles.subtituloTopicoCoral}>
+                  Prazo de 48 horas
+                </Text>
+                <Text style={styles.textoTopico}>
+                  Após 48 horas publicada sem resgate, a doação passa a
+                  ter resgate gratuito, sem consumir ficha.
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.botaoFecharModal}
+                activeOpacity={0.85}
+                onPress={() => setModalRegrasVisivel(false)}
+              >
+                <Text style={styles.textoBotaoFecharModal}>
+                  Entendi
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -329,6 +482,44 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFDFC',
   },
 
+  topoFixo: {
+    width: '100%',
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+    backgroundColor: '#FFFDFC',
+    zIndex: 50,
+    elevation: 0,
+  },
+
+  botaoInterrogacaoTopo: {
+    position: 'absolute',
+    top: 14,
+    right: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFFDFC',
+    borderWidth: 1.5,
+    borderColor: '#69445D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 65,
+  },
+
+  textoInterrogacaoTopo: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#69445D',
+    lineHeight: 16,
+  },
+
+  flatList: {
+    flex: 1,
+    width: '100%',
+    zIndex: 1,
+    elevation: 0,
+  },
+
   lista: {
     width: '100%',
     paddingHorizontal: 18,
@@ -337,13 +528,13 @@ const styles = StyleSheet.create({
 
   cabecalho: {
     width: '100%',
-    paddingTop: 24,
-    paddingBottom: 18,
+    paddingTop: 20,
+    paddingBottom: 14,
   },
 
   logo: {
     width: 190,
-    height: 115,
+    height: 110,
     alignSelf: 'center',
     marginBottom: 4,
   },
@@ -353,56 +544,149 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#7F7380',
     marginTop: 2,
-    marginBottom: 12,
+    marginBottom: 20,
     lineHeight: 19,
     textAlign: 'center',
   },
 
-  pesquisa: {
+  caixaPesquisa: {
     width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F7F5F6',
+    borderWidth: 1,
+    borderColor: '#E8E2E5',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    marginBottom: 30,
+  },
+
+  lupaContainer: {
+    width: 18,
+    height: 18,
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  lupaCirculo: {
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#69445D',
+    position: 'absolute',
+    top: 1,
+    left: 1,
+  },
+
+  lupaHaste: {
+    width: 6,
+    height: 2,
+    backgroundColor: '#69445D',
+    borderRadius: 1,
+    position: 'absolute',
+    bottom: 2,
+    right: 1,
+    transform: [{ rotate: '45deg' }],
+  },
+
+  inputPesquisa: {
+    flex: 1,
+    paddingVertical: 13,
+    fontSize: 15,
+    color: '#352B31',
+  },
+
+  secaoCategoria: {
+    width: '100%',
+    marginBottom: 4,
+    position: 'relative',
+    zIndex: 60,
+    elevation: 0,
+    overflow: 'visible',
+  },
+
+  tituloCategorias: {
+    fontSize: 14,
+    color: '#69445D',
+    fontWeight: 'bold',
+    marginBottom: 6,
+  },
+
+  selectBox: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: '#F7F5F6',
     borderWidth: 1,
     borderColor: '#E8E2E5',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 13,
-    fontSize: 15,
-    marginBottom: 20,
   },
 
-  tituloCategorias: {
-    fontSize: 16,
+  selectBoxAberto: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    borderColor: '#69445D',
+  },
+
+  selectTexto: {
+    fontSize: 15,
+    color: '#352B31',
+    fontWeight: '500',
+  },
+
+  selectSeta: {
+    fontSize: 14,
     color: '#69445D',
     fontWeight: 'bold',
-    marginBottom: 10,
   },
 
-  containerCategorias: {
-    width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    marginBottom: 18,
+  listaOpcoesFlutuante: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    backgroundColor: '#FFFDFC',
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: '#69445D',
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+    zIndex: 70,
+    elevation: 0,
+    shadowColor: 'transparent',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
   },
 
-  botaoCategoria: {
-    width: '31.5%',
-    marginRight: '1.5%',
-    marginBottom: 8,
-    minHeight: 40,
-    paddingHorizontal: 5,
-    paddingVertical: 9,
+  opcaoCategoria: {
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    backgroundColor: '#FFFDFC',
+  },
+
+  opcaoSeparador: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0E9ED',
+  },
+
+  opcaoCategoriaAtiva: {
     backgroundColor: '#F0E9ED',
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 
-  textoCategoria: {
-    fontSize: 12,
+  textoOpcaoCategoria: {
+    fontSize: 14,
+    color: '#352B31',
+  },
+
+  textoOpcaoCategoriaAtiva: {
     color: '#69445D',
-    fontWeight: '600',
-    textAlign: 'center',
+    fontWeight: 'bold',
   },
 
   tituloSecao: {
@@ -416,7 +700,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: 15,
     marginBottom: 16,
   },
 
@@ -542,5 +826,112 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 18,
     marginLeft: 9,
+  },
+
+  backdropModal: {
+    flex: 1,
+    backgroundColor: 'rgba(53, 43, 49, 0.5)',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+
+  caixaModalRegras: {
+    backgroundColor: '#FFFDFC',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#EEE5EB',
+    padding: 22,
+    maxHeight: '82%',
+    elevation: 6,
+  },
+
+  modalTopo: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+
+  modalTag: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: '#8E7DBE',
+    marginBottom: 4,
+  },
+
+  tituloModalRegras: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#69445D',
+  },
+
+  botaoFecharX: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#F0E9ED',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  textoFecharX: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#69445D',
+  },
+
+  topicoRoxo: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#69445D',
+    paddingLeft: 14,
+    paddingVertical: 2,
+  },
+
+  subtituloTopicoRoxo: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#69445D',
+    marginBottom: 5,
+  },
+
+  divisorPopup: {
+    height: 1,
+    backgroundColor: '#EEE5EB',
+    marginVertical: 16,
+  },
+
+  topicoCoral: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF6B5A',
+    paddingLeft: 14,
+    paddingVertical: 2,
+  },
+
+  subtituloTopicoCoral: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#FF6B5A',
+    marginBottom: 5,
+  },
+
+  textoTopico: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#352B31',
+  },
+
+  botaoFecharModal: {
+    marginTop: 22,
+    backgroundColor: '#69445D',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+
+  textoBotaoFecharModal: {
+    color: '#FFFDFC',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
 });

@@ -10,6 +10,7 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
+  Modal,
   ScrollView,
   StyleSheet,
 } from 'react-native';
@@ -49,7 +50,7 @@ type PerfilProps = {
   token: string;
   onSair: () => void;
   onEditar: (usuario: UsuarioPerfil) => void;
-  onHistorico: () => void;
+  onHistorico: (abaInicial?: 'Doações' | 'Resgates' | 'Fichas') => void;
   onMinhasDoacoes?: () => void;
   onMinhasSolicitacoes: () => void;
 };
@@ -151,6 +152,7 @@ export default function PerfilScreen({
     useState('');
 
   const [solicitacoesPendentes, setSolicitacoesPendentes] = useState(0);
+  const [modalRegrasVisivel, setModalRegrasVisivel] = useState(false);
 
   // BUSCAR PERFIL E AVALIAÇÕES AO ABRIR A TELA
   useFocusEffect(
@@ -404,7 +406,23 @@ export default function PerfilScreen({
       </View>
 
       {/* SALDO DE FICHAS */}
-      <View style={styles.saldoCard}>
+      <TouchableOpacity
+        style={styles.saldoCard}
+        onPress={() => onHistorico('Fichas')}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel="Ver extrato de fichas"
+      >
+        <TouchableOpacity
+          style={styles.botaoInterrogacaoFichas}
+          activeOpacity={0.75}
+          onPress={() => setModalRegrasVisivel(true)}
+          accessibilityLabel="Como funcionam as fichas e o prazo de 48h"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={styles.textoInterrogacaoFichas}>?</Text>
+        </TouchableOpacity>
+
         <Text style={styles.saldoLabel}>
           Saldo de fichas
         </Text>
@@ -414,9 +432,9 @@ export default function PerfilScreen({
         </Text>
 
         <Text style={styles.saldoDescricao}>
-          Fichas disponíveis
+          Fichas disponíveis ›
         </Text>
-      </View>
+      </TouchableOpacity>
 
       {/* MENU */}
       <View style={styles.menu}>
@@ -431,7 +449,7 @@ export default function PerfilScreen({
             onPress={onMinhasDoacoes}
             activeOpacity={0.7}
           >
-            <Text style={styles.menuIcone}>♻️</Text>
+            <Text style={styles.menuIcone}>⇄</Text>
 
             <Text style={styles.menuTexto}>
               Gerenciar minhas doações
@@ -469,7 +487,7 @@ export default function PerfilScreen({
         {/* MEU HISTÓRICO */}
         <TouchableOpacity
           style={styles.menuItem}
-          onPress={onHistorico}
+          onPress={() => onHistorico()}
           activeOpacity={0.7}
         >
           <Text style={styles.menuIcone}>◷</Text>
@@ -529,6 +547,77 @@ export default function PerfilScreen({
           Sair da conta
         </Text>
       </TouchableOpacity>
+
+      <Modal
+        visible={modalRegrasVisivel}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalRegrasVisivel(false)}
+      >
+        <TouchableOpacity
+          style={styles.backdropModal}
+          activeOpacity={1}
+          onPress={() => setModalRegrasVisivel(false)}
+        >
+          <TouchableOpacity
+            style={styles.caixaModalRegras}
+            activeOpacity={1}
+            onPress={() => {}}
+          >
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={styles.modalTopo}>
+                <View>
+                  <Text style={styles.modalTag}>COMO FUNCIONA</Text>
+                  <Text style={styles.tituloModalRegras}>
+                    Fichas e regra das 48h
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.botaoFecharX}
+                  activeOpacity={0.75}
+                  onPress={() => setModalRegrasVisivel(false)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Text style={styles.textoFecharX}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.topicoRoxo}>
+                <Text style={styles.subtituloTopicoRoxo}>
+                  Como ganhar fichas
+                </Text>
+                <Text style={styles.textoTopico}>
+                  Ao concluir doações e validar entregas no app, você
+                  acumula fichas para solicitar novos itens no catálogo.
+                </Text>
+              </View>
+
+              <View style={styles.divisorPopup} />
+
+              <View style={styles.topicoCoral}>
+                <Text style={styles.subtituloTopicoCoral}>
+                  Prazo de 48 horas
+                </Text>
+                <Text style={styles.textoTopico}>
+                  Após 48 horas publicada sem resgate, a doação passa a
+                  ter resgate gratuito, sem consumir ficha.
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.botaoFecharModal}
+                activeOpacity={0.85}
+                onPress={() => setModalRegrasVisivel(false)}
+              >
+                <Text style={styles.textoBotaoFecharModal}>
+                  Entendi
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </ScrollView>
   );
 }
@@ -592,11 +681,31 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   saldoCard: {
+    position: 'relative',
     backgroundColor: '#F0E7ED',
     marginHorizontal: 20,
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
+  },
+  botaoInterrogacaoFichas: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1.5,
+    borderColor: '#69445D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+  },
+  textoInterrogacaoFichas: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#69445D',
+    lineHeight: 15,
   },
   saldoLabel: {
     fontSize: 16,
@@ -721,5 +830,97 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
+  },
+  backdropModal: {
+    flex: 1,
+    backgroundColor: 'rgba(53, 43, 49, 0.5)',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  caixaModalRegras: {
+    backgroundColor: '#FFFDFC',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#EEE5EB',
+    padding: 22,
+    maxHeight: '82%',
+    elevation: 6,
+  },
+  modalTopo: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  modalTag: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    color: '#8E7DBE',
+    marginBottom: 4,
+  },
+  tituloModalRegras: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#69445D',
+  },
+  botaoFecharX: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#F0E9ED',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoFecharX: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#69445D',
+  },
+  topicoRoxo: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#69445D',
+    paddingLeft: 14,
+    paddingVertical: 2,
+  },
+  subtituloTopicoRoxo: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#69445D',
+    marginBottom: 5,
+  },
+  divisorPopup: {
+    height: 1,
+    backgroundColor: '#EEE5EB',
+    marginVertical: 16,
+  },
+  topicoCoral: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF6B5A',
+    paddingLeft: 14,
+    paddingVertical: 2,
+  },
+  subtituloTopicoCoral: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#FF6B5A',
+    marginBottom: 5,
+  },
+  textoTopico: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#352B31',
+  },
+  botaoFecharModal: {
+    marginTop: 22,
+    backgroundColor: '#69445D',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  textoBotaoFecharModal: {
+    color: '#FFFDFC',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
 });

@@ -410,7 +410,6 @@ export default function EditarDoacaoScreen({
       style={styles.container}
       contentContainerStyle={styles.conteudo}
     >
-      <Text style={styles.titulo}>Editar doação</Text>
       <Text style={styles.subtitulo}>
         Altere as informações da sua doação.
       </Text>
@@ -609,8 +608,8 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   mensagemSucesso: {
-    color: '#2E7D32',
-    backgroundColor: '#E8F5E9',
+    color: '#69445D',
+    backgroundColor: '#F0E9ED',
     padding: 12,
     borderRadius: 8,
     marginBottom: 15,
@@ -620,7 +619,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#5B3A8E',
+    color: '#69445D',
     marginBottom: 8,
   },
   subtitulo: {
@@ -640,7 +639,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F7F5F6',
     marginBottom: 10,
     overflow: 'hidden',
   },
@@ -651,7 +650,7 @@ const styles = StyleSheet.create({
   },
   textoX: {
     fontSize: 50,
-    color: '#8E7DBE',
+    color: '#69445D',
     fontWeight: '300',
   },
   imagemPreview: {
@@ -659,7 +658,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   botaoAdicionarFoto: {
-    backgroundColor: '#E8DDF5',
+    backgroundColor: '#F0E9ED',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
@@ -677,22 +676,22 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333333',
+    color: '#352B31',
     marginBottom: 7,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CCCCCC',
+    borderColor: '#E8E2E5',
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
-    color: '#333333',
+    color: '#352B31',
     backgroundColor: '#FFFFFF',
   },
   secao: {
     fontSize: 19,
     fontWeight: 'bold',
-    color: '#5B3A8E',
+    color: '#69445D',
     marginTop: 15,
     marginBottom: 15,
   },
@@ -703,7 +702,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   textoStatusCep: {
-    color: '#5B3A8E',
+    color: '#69445D',
     fontSize: 13,
     marginBottom: 12,
   },
@@ -716,16 +715,16 @@ const styles = StyleSheet.create({
   },
   opcao: {
     borderWidth: 1,
-    borderColor: '#5B3A8E',
+    borderColor: '#69445D',
     borderRadius: 8,
     padding: 10,
   },
   opcaoAtiva: {
-    backgroundColor: '#E8DDF5',
+    backgroundColor: '#F0E9ED',
     borderWidth: 2,
   },
   textoOpcao: {
-    color: '#5B3A8E',
+    color: '#69445D',
     fontWeight: '600',
   },
   linhaValidade: {
@@ -752,7 +751,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
   },
   botao: {
-    backgroundColor: '#5B3A8E',
+    backgroundColor: '#69445D',
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
@@ -769,7 +768,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   textoVoltar: {
-    color: '#5B3A8E',
+    color: '#69445D',
     fontWeight: 'bold',
   },
   carregando: {

@@ -132,39 +132,96 @@ function verificarUrgenciaItem(item: Item): boolean {
   return diffDias >= 0 && diffDias <= 3;
 }
 
-function verificarGratuitoItem(item: Item): boolean {
-  if (!item.data_publicacao) return false;
+function obterDataPublicacao(item: any): Date | null {
+  const bruto =
+    item?.data_publicacao ??
+    item?.dataPublicacao ??
+    item?.criado_em ??
+    item?.createdAt ??
+    null;
+
+  if (!bruto) return null;
+
+  if (bruto instanceof Date) {
+    return Number.isNaN(bruto.getTime()) ? null : bruto;
+  }
+
+  const texto = String(bruto).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+    const [ano, mes, dia] = texto.split('-').map(Number);
+    return new Date(ano, mes - 1, dia, 0, 0, 0, 0);
+  }
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) {
+    const [dia, mes, ano] = texto.split('/').map(Number);
+    return new Date(ano, mes - 1, dia, 0, 0, 0, 0);
+  }
+
+  const data = new Date(texto);
+  return Number.isNaN(data.getTime()) ? null : data;
+}
+
+function verificarGratuitoItem(item: any): boolean {
+  const bruto =
+    item?.data_publicacao ??
+    item?.data_disponibilizacao ??
+    item?.dataPublicacao ??
+    item?.dataDisponibilizacao ??
+    null;
+
+  if (!bruto) return false;
+
   let ano: number;
   let mes: number;
   let dia: number;
 
-  if (item.data_publicacao.includes('T')) {
-    const [dataParte] = item.data_publicacao.split('T');
-    const partes = dataParte.split('-');
-    if (partes.length !== 3) return false;
-    ano = parseInt(partes[0], 10);
-    mes = parseInt(partes[1], 10) - 1;
-    dia = parseInt(partes[2], 10);
-  } else if (item.data_publicacao.includes('-')) {
-    const partes = item.data_publicacao.split('-');
-    if (partes.length !== 3) return false;
-    ano = parseInt(partes[0], 10);
-    mes = parseInt(partes[1], 10) - 1;
-    dia = parseInt(partes[2], 10);
+  if (bruto instanceof Date) {
+    if (Number.isNaN(bruto.getTime())) return false;
+    ano = bruto.getFullYear();
+    mes = bruto.getMonth();
+    dia = bruto.getDate();
   } else {
-    const partes = item.data_publicacao.split('/');
-    if (partes.length !== 3) return false;
-    dia = parseInt(partes[0], 10);
-    mes = parseInt(partes[1], 10) - 1;
-    ano = parseInt(partes[2], 10);
+    const texto = String(bruto).trim();
+
+    if (texto.includes('T')) {
+      const [dataParte] = texto.split('T');
+      const partes = dataParte.split('-');
+      if (partes.length !== 3) return false;
+      ano = parseInt(partes[0], 10);
+      mes = parseInt(partes[1], 10) - 1;
+      dia = parseInt(partes[2], 10);
+    } else if (/^\d{4}-\d{2}-\d{2}/.test(texto)) {
+      const partes = texto.slice(0, 10).split('-');
+      if (partes.length !== 3) return false;
+      ano = parseInt(partes[0], 10);
+      mes = parseInt(partes[1], 10) - 1;
+      dia = parseInt(partes[2], 10);
+    } else if (texto.includes('/')) {
+      const partes = texto.split('/');
+      if (partes.length !== 3) return false;
+      dia = parseInt(partes[0], 10);
+      mes = parseInt(partes[1], 10) - 1;
+      ano = parseInt(partes[2], 10);
+    } else {
+      const data = new Date(texto);
+      if (Number.isNaN(data.getTime())) return false;
+      ano = data.getFullYear();
+      mes = data.getMonth();
+      dia = data.getDate();
+    }
   }
 
-  const pub = new Date(ano, mes, dia);
-  pub.setHours(0, 0, 0, 0);
+  const publicacao = new Date(ano, mes, dia);
+  publicacao.setHours(0, 0, 0, 0);
+
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-  const diffHoras = (hoje.getTime() - pub.getTime()) / (1000 * 3600);
-  return diffHoras >= 48;
+
+  const diferencaEmMs = hoje.getTime() - publicacao.getTime();
+  const diferencaEmHoras = diferencaEmMs / (1000 * 3600);
+
+  return diferencaEmHoras >= 48;
 }
 
 export default function CatalogoScreen({ navigation, route, token }: any) {

@@ -22,5 +22,5 @@ O projeto foi construído de forma colaborativa e iterativa, passando pelas segu
 
 ## 4. Demonstração em Vídeo
 Confira abaixo o vídeo demonstrando o funcionamento completo da aplicação:
-
-> **[Clique aqui para assistir ao vídeo de demonstração](<videos/Projeto%20Naojogafora.mp4>)**
+> **[Clique aqui para assistir ao vídeo de demonstração](https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e3-proj-mov-t2-naojogafora/blob/main/docs/videos/Projeto%20Naojogafora.mp4)**
+ 

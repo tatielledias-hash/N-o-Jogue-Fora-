@@ -23,4 +23,4 @@ O projeto foi construído de forma colaborativa e iterativa, passando pelas segu
 ## 4. Demonstração em Vídeo
 Confira abaixo o vídeo demonstrando o funcionamento completo da aplicação:
 
-> **[Clique aqui para assistir ao vídeo de demonstração](docs/videos/Projeto%20Naojogafora.mp4)**
+> **[Clique aqui para assistir ao vídeo de demonstração](<videos/Projeto%20Naojogafora.mp4>)**

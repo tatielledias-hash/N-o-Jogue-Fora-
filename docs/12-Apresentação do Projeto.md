@@ -11,6 +11,9 @@ Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do proje
 ## Identidade Visual (Marca, Design)
 
 - **Marca (NJF — Não Joga Fora):** logotipo composto por peças de quebra-cabeça com ícones ligados ao reaproveitamento e às doações (alimentos, livros, vestuário, transporte/mobilidade, casa e plantas), reforçando a conexão entre quem doa e quem precisa.
+
+<img src="img/logo_principal.png" width="600">
+-
 - **Paleta e estética:** composição com tons de roxo/vinho e laranja/pêssego, formas arredondadas e elementos visuais voltados à sustentabilidade, solidariedade e economia circular, cuidando do contraste e da legibilidade à distância (fonte ampla, seguindo a lógica da regra 10-20-30).
 - **Arquivo de slides:** `Não Jogue Fora .pdf` (disponível na pasta `apresentação` do repositório).
 

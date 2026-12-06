@@ -42,7 +42,7 @@ A combinação das cores cria uma identidade visual contemporânea e acolhedora,
 <img src="img/paleta_cores_njf.png" width="600">
 
 
-- **Arquivo de slides:** `Não Jogue Fora .pdf` (disponível na pasta `apresentação` do repositório).
+- **Arquivo de slides:** [`Não Jogue Fora .pdf`](../apresenta%C3%A7%C3%A3o/N%C3%A3o%20Jogue%20Fora%20.pdf) (disponível na pasta `apresentação` do repositório).
 
 > **Links Úteis**:
 > - [10 dicas de design para slides](https://rockcontent.com/blog/design-para-slides/)

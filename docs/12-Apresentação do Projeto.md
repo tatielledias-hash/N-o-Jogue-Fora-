@@ -14,6 +14,10 @@ Conjunto de slides em um arquivo PowerPoint ou PDF com a apresentação do proje
 
 <img src="img/logo_principal.png" width="600">
 
+O símbolo da marca pode ser utilizado de forma independente da logomarca, permitindo sua aplicação em diferentes contextos da plataforma, como ícone do aplicativo, favicon, avatar e outros elementos da interface.
+
+<img src="img/simbolo_nao_joga_fora.jpeg" width="300">
+
 - **Paleta e estética:** composição com tons de roxo/vinho e laranja/pêssego, formas arredondadas e elementos visuais voltados à sustentabilidade, solidariedade e economia circular, cuidando do contraste e da legibilidade à distância (fonte ampla, seguindo a lógica da regra 10-20-30).
 - **Arquivo de slides:** `Não Jogue Fora .pdf` (disponível na pasta `apresentação` do repositório).
 

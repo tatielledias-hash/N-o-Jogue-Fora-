@@ -45,7 +45,7 @@ A combinação das cores cria uma identidade visual contemporânea e acolhedora,
 
 ## Conjunto de Slides (Estrutura)
 
-- **Arquivo de slides:** [`Não Jogue Fora .pdf`](../apresenta%C3%A7%C3%A3o/N%C3%A3o%20Jogue%20Fora%20.pdf) (disponível na pasta `apresentação` do repositório).
+- **Arquivo de slides:** [`Não Jogue Fora .pdf`](presentation/N%C3%A3o%20Jogue%20Fora%20.pdf) (disponível na pasta `presentation` do repositório).
 
 ### Roteiro e Distribuição nos Slides
 1. **Capa e Identidade:** título, marca **NJF — Não Joga Fora**, subtítulo, turma/eixo e integrantes.

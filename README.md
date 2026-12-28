@@ -38,7 +38,8 @@ Para rodar ou acompanhar o projeto localmente:
 
 3. **Instale as dependências e execute**
    ```bash
-  # Consulte src/README.md para os comandos da stack (ex.: npm install / expo start ou flutter pub get)
+   # Exemplo (ajuste conforme src/README.md)
+   npm install
 
   
 ## Telas do Aplicativo

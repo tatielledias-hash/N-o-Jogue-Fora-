@@ -10,7 +10,7 @@ O projeto “Não Joga Fora” consiste no desenvolvimento de uma aplicação m�
 
 A aplicação também contará com um Mural de Demandas, no qual os usuários poderão publicar pedidos de itens que procuram, além de recursos de geolocalização, definição de raio de interesse, sistema de fichas, confirmação da retirada por QR Code e avaliação entre usuários. O projeto busca incentivar práticas sustentáveis, reduzir o desperdício e o descarte desnecessário e contribuir para a economia circular local.
 
-<img src="img/logo_principal.png" width="300">
+<img src="docs/img/logo_principal.png" width="300" alt="Logo principal">
 
 
 ## Integrantes

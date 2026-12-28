@@ -30,7 +30,7 @@ A aplicação também contará com um Mural de Demandas, no qual os usuários po
 
 ### Tela de Login
 <a href="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png">
-  <img src="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png" alt="Tela de login" width="220" />
+  <img src="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png" alt="Tela de login" width="260" />
 </a>
 
 # Documentação

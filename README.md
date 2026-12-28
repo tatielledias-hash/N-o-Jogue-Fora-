@@ -26,6 +26,12 @@ A aplicação também contará com um Mural de Demandas, no qual os usuários po
 
 ## Instruções de utilização
 
+Para rodar ou acompanhar o projeto localmente:
+
+1. **Clone o repositório**
+   ```bash
+   git clone [https://github.com/tatielledias-hash/N-o-Jogue-Fora-.git](https://github.com/tatielledias-hash/N-o-Jogue-Fora-.git)
+
 ## Telas do Aplicativo
 
 ### Tela de Login

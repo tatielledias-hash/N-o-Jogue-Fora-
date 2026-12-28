@@ -28,10 +28,8 @@ A aplicação também contará com um Mural de Demandas, no qual os usuários po
 
 ## Telas do Aplicativo
 
-
-
-
-Assim que a primeira versão do sistema estiver disponível, deverá complementar com as instruções de utilização. Descreva como instalar eventuais dependências e como executar a aplicação.
+### Tela de Login
+![Tela de login do aplicativo Não Joga Fora](docs/telas/01-login.png)
 
 # Documentação
 

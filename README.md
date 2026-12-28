@@ -32,6 +32,15 @@ Para rodar ou acompanhar o projeto localmente:
    ```bash
    git clone [https://github.com/tatielledias-hash/N-o-Jogue-Fora-.git](https://github.com/tatielledias-hash/N-o-Jogue-Fora-.git)
 
+2. **Acesse a pasta do código-fonte**
+   ```bash
+   cd N-o-Jogue-Fora-/src
+
+3. **Instale as dependências e execute**
+   ```bash
+  # Consulte src/README.md para os comandos da stack (ex.: npm install / expo start ou flutter pub get)
+
+  
 ## Telas do Aplicativo
 
 ### Tela de Login

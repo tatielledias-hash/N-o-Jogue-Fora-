@@ -29,7 +29,7 @@ A aplicação também contará com um Mural de Demandas, no qual os usuários po
 ## Telas do Aplicativo
 
 ### Tela de Login
-![Tela de login](docs/tela-login.png)
+![Tela de login](docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png)
 
 # Documentação
 

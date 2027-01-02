@@ -46,13 +46,13 @@ Para rodar ou acompanhar o projeto localmente:
 
 ## Telas do Aplicativo
 
-| Login | Entrada do app |
+| *Login* | *Tela de Entrada* |
 | :---: | :---: |
-| <a href="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png"><img src="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png" alt="Tela de login" width="380" /></a> | <a href="docs/img/Tela%20de%20entrada.png"><img src="docs/img/Tela%20de%20entrada.png" alt="Tela de entrada" width="380" /></a> |
-| **Mural de demandas** | **Nova demanda** |
-| <a href="docs/img/Mural%20de%20demandas.png"><img src="docs/img/Mural%20de%20demandas.png" alt="Mural de demandas" width="380" /></a> | <a href="docs/img/Nova%20Demanda.png"><img src="docs/img/Nova%20Demanda.png" alt="Nova demanda" width="380" /></a> |
-| **Código QR** | **Sobre** |
-| <a href="docs/img/QR%20Code%20de%20Retirada.png"><img src="docs/img/QR%20Code%20de%20Retirada.png" alt="Código QR de Retirada" width="380" /></a> | <a href="docs/img/Sobre%20o%20projeto.png"><img src="docs/img/Sobre%20o%20projeto.png" alt="Sobre o projeto" width="380" /></a> |
+| <a href="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png"><img src="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png" alt="Tela de login" width="320" height="560" /></a> | <a href="docs/img/Tela%20de%20entrada.png"><img src="docs/img/Tela%20de%20entrada.png" alt="Tela de entrada" width="320" height="560" /></a> |
+| *Mural de demandas* | *Nova demanda* |
+| <a href="docs/img/Mural%20de%20demandas.png"><img src="docs/img/Mural%20de%20demandas.png" alt="Mural de demandas" width="320" height="560" /></a> | <a href="docs/img/Nova%20Demanda.png"><img src="docs/img/Nova%20Demanda.png" alt="Nova demanda" width="320" height="560" /></a> |
+| *Código QR* | *Sobre* |
+| <a href="docs/img/QR%20Code%20de%20Retirada.png"><img src="docs/img/QR%20Code%20de%20Retirada.png" alt="Código QR de Retirada" width="320" height="560" /></a> | <a href="docs/img/Sobre%20o%20projeto.png"><img src="docs/img/Sobre%20o%20projeto.png" alt="Sobre o projeto" width="320" height="560" /></a> |
 
 
 # Documentação

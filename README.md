@@ -43,13 +43,16 @@ Para rodar ou acompanhar o projeto localmente:
    # Exemplo (ajuste conforme src/README.md)
    npm install
 
-  
+
 ## Telas do Aplicativo
 
-### Tela de Login
-<a href="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png">
-  <img src="docs/img/Imagem%20n%C3%A3o%20Jogue%20fora.png" alt="Tela de login" width="290" />
-</a>
+| Tela de entrada | QR Code de Retirada |
+| :---: | :---: |
+| <a href="docs/img/Tela%20de%20entrada.png"><img src="docs/img/Tela%20de%20entrada.png" alt="Tela de entrada" width="260" /></a> | <a href="docs/img/QR%20Code%20de%20Retirada.png"><img src="docs/img/QR%20Code%20de%20Retirada.png" alt="QR Code de Retirada" width="260" /></a> |
+| **Nova Demanda** | **Mural de demandas** |
+| <a href="docs/img/Nova%20Demanda.png"><img src="docs/img/Nova%20Demanda.png" alt="Nova Demanda" width="260" /></a> | <a href="docs/img/Mural%20de%20demandas.png"><img src="docs/img/Mural%20de%20demandas.png" alt="Mural de demandas" width="260" /></a> |
+| **Sobre o projeto** | |
+| <a href="docs/img/Sobre%20o%20projeto.png"><img src="docs/img/Sobre%20o%20projeto.png" alt="Sobre o projeto" width="260" /></a> | |
 
 # Documentação
 
